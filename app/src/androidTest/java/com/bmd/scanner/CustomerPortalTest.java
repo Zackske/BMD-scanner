@@ -131,18 +131,16 @@ public class CustomerPortalTest {
             shot(scenario,"portal-continuous-list");
         }
     }
-    @Test public void allSixThemesAndTenLanguagesFitTheRealPhoneViewport()throws Exception{
+    // Keep all 120 combinations; one WebView round trip per combination avoids
+    // spending the test budget on repeated instrumentation handshakes.
+    @Test(timeout=600000) public void allSixThemesAndTenLanguagesFitTheRealPhoneViewport()throws Exception{
         for(String theme:ThemeSkin.IDS){
             try(ActivityScenario<CustomerPortalActivity> scenario=launch(theme,"nl")){
                 ready(scenario);
                 assertEquals("No paging controls in any theme","0",js(scenario,"document.querySelectorAll('.cp-paging,.cp-previous,.cp-next').length"));
                 for(String language:MainActivity.LANGS){
-                    assertEquals("true",js(scenario,"window.BmdCustomerPortal.applyAppearance('"+theme+"','"+language+"',"+JSONObject.quote(brand(language))+")"));
-                    assertEquals(JSONObject.quote(theme),js(scenario,"document.querySelector('.cp-screen').dataset.theme"));
-                    assertEquals(JSONObject.quote(language),js(scenario,"document.querySelector('.cp-screen').lang"));
-                    assertEquals("true",js(scenario,"Array.from(document.querySelectorAll('.cp-name,.cp-shipping-group,.cp-country,.cp-title,.cp-nav,.cp-appbar'),e=>!e.getClientRects().length||e.scrollWidth<=e.clientWidth+2).every(Boolean)"));
-                    assertEquals("true",js(scenario,"Array.from(document.querySelectorAll('.cp-customer'),c=>c.querySelector('.cp-country').getBoundingClientRect().bottom<=c.querySelector('.cp-name').getBoundingClientRect().top+1&&c.querySelector('.cp-name').getBoundingClientRect().bottom<=c.querySelector('.cp-shipping-group').getBoundingClientRect().top+1).every(Boolean)"));
-                    assertEquals("Customer captions stay inside their own tile","true",js(scenario,"Array.from(document.querySelectorAll('.cp-customer'),c=>{const b=c.getBoundingClientRect();return Array.from(c.querySelectorAll('.cp-name,.cp-country,.cp-shipping-group'),e=>{const r=e.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1;}).every(Boolean);}).every(Boolean)"));
+                    String result=js(scenario,"(()=>{if(!window.BmdCustomerPortal.applyAppearance('"+theme+"','"+language+"',"+JSONObject.quote(brand(language))+"))return 'appearance update failed';const screen=document.querySelector('.cp-screen');if(screen.dataset.theme!=='"+theme+"')return 'theme mismatch';if(screen.lang!=='"+language+"')return 'language mismatch';if(!Array.from(document.querySelectorAll('.cp-name,.cp-shipping-group,.cp-country,.cp-title,.cp-nav,.cp-appbar'),e=>!e.getClientRects().length||e.scrollWidth<=e.clientWidth+2).every(Boolean))return 'text overflow';if(!Array.from(document.querySelectorAll('.cp-customer'),c=>c.querySelector('.cp-country').getBoundingClientRect().bottom<=c.querySelector('.cp-name').getBoundingClientRect().top+1&&c.querySelector('.cp-name').getBoundingClientRect().bottom<=c.querySelector('.cp-shipping-group').getBoundingClientRect().top+1).every(Boolean))return 'caption overlap';if(!Array.from(document.querySelectorAll('.cp-customer'),c=>{const b=c.getBoundingClientRect();return Array.from(c.querySelectorAll('.cp-name,.cp-country,.cp-shipping-group'),e=>{const r=e.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1;}).every(Boolean);}).every(Boolean))return 'caption outside tile';return true;})()");
+                    assertEquals("Viewport in "+theme+" / "+language,"true",result);
                 }
                 js(scenario,"window.BmdCustomerPortal.applyAppearance('"+theme+"','nl','ScanTovenaar')");
                 shot(scenario,"portal-theme-"+theme);

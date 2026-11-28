@@ -50,7 +50,7 @@ public class ThemeIntegrationTest {
         try{android.graphics.Canvas canvas=new android.graphics.Canvas(pixels);canvas.scale(128f/flag.getWidth(),96f/flag.getHeight());flag.draw(canvas);int opaque=0;for(int y=0;y<96;y++)for(int x=0;x<128;x++)if(android.graphics.Color.alpha(pixels.getPixel(x,y))>240)opaque++;assertTrue("The large selected flag must actually render visible pixels",opaque>128*96/2);}finally{pixels.recycle();}
     }
     @Before public void before()throws Exception{DeviceSupport.clear();DeviceSupport.permission();}
-    @Test public void allSkinsKeepMenuStructureOriginalTransparentBrandAndPersist()throws Exception{
+    @Test(timeout=600000) public void allSkinsKeepMenuStructureOriginalTransparentBrandAndPersist()throws Exception{
         for(String theme:ThemeSkin.IDS){DeviceSupport.context().getSharedPreferences("MainActivity",0).edit().putString("colourTheme",theme).putString("language","nl").commit();
             try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
                 scenario.onActivity(ThemeIntegrationTest::compactBack);
@@ -109,7 +109,7 @@ public class ThemeIntegrationTest {
             }
         }
     }
-    @Test public void choosingAnyLanguageImmediatelyTranslatesHeadingAndApplyBeforeSaving()throws Exception{
+    @Test(timeout=600000) public void choosingAnyLanguageImmediatelyTranslatesHeadingAndApplyBeforeSaving()throws Exception{
         for(String theme:ThemeSkin.IDS){DeviceSupport.context().getSharedPreferences("MainActivity",0).edit().putString("colourTheme",theme).putString("language","nl").commit();
             try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
                 scenario.onActivity(a->{a.showSettings();a.languages();});
