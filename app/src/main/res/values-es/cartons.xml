@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_cartons">Tamaños de caja</string>
+    <string name="ui_wi_code">Tipo de caja</string>
+    <string name="ui_wi_dimensions">Dimensiones</string>
+    <string name="ui_wi_products">Cajas de producto</string>
+    <string name="ui_wi_weight">Peso</string>
+</resources>

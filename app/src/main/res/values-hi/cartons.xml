@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_cartons">डिब्बों के आकार</string>
+    <string name="ui_wi_code">डिब्बे का प्रकार</string>
+    <string name="ui_wi_dimensions">आयाम</string>
+    <string name="ui_wi_products">उत्पाद डिब्बे</string>
+    <string name="ui_wi_weight">वज़न</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_cartons">مقاسات الصناديق</string>
+    <string name="ui_wi_code">نوع الصندوق</string>
+    <string name="ui_wi_dimensions">الأبعاد</string>
+    <string name="ui_wi_products">علب المنتجات</string>
+    <string name="ui_wi_weight">الوزن</string>
+</resources>

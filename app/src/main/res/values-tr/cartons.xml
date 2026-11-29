@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_cartons">Kutu boyutları</string>
+    <string name="ui_wi_code">Kutu tipi</string>
+    <string name="ui_wi_dimensions">Ölçüler</string>
+    <string name="ui_wi_products">Ürün kutuları</string>
+    <string name="ui_wi_weight">Ağırlık</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_cartons">Розміри коробок</string>
+    <string name="ui_wi_code">Тип коробки</string>
+    <string name="ui_wi_dimensions">Розміри</string>
+    <string name="ui_wi_products">Коробочки</string>
+    <string name="ui_wi_weight">Вага</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_cartons">Dimensiuni cutii</string>
+    <string name="ui_wi_code">Tip cutie</string>
+    <string name="ui_wi_dimensions">Dimensiuni</string>
+    <string name="ui_wi_products">Cutii de produse</string>
+    <string name="ui_wi_weight">Greutate</string>
+</resources>

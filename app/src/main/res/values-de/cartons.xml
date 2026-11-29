@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_cartons">Kartonformate</string>
+    <string name="ui_wi_code">Kartontyp</string>
+    <string name="ui_wi_dimensions">Abmessungen</string>
+    <string name="ui_wi_products">Produktkartons</string>
+    <string name="ui_wi_weight">Gewicht</string>
+</resources>

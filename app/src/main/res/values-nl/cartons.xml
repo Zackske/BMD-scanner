@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_cartons">Doosformaten</string>
+    <string name="ui_wi_code">Doostype</string>
+    <string name="ui_wi_dimensions">Afmetingen</string>
+    <string name="ui_wi_products">Doosjes</string>
+    <string name="ui_wi_weight">Gewicht</string>
+</resources>

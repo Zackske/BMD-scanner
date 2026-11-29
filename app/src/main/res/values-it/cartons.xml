@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_cartons">Formati scatole</string>
+    <string name="ui_wi_code">Tipo scatola</string>
+    <string name="ui_wi_dimensions">Dimensioni</string>
+    <string name="ui_wi_products">Confezioni</string>
+    <string name="ui_wi_weight">Peso</string>
+</resources>

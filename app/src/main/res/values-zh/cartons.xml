@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_cartons">纸箱规格</string>
+    <string name="ui_wi_code">箱型</string>
+    <string name="ui_wi_dimensions">尺寸</string>
+    <string name="ui_wi_products">产品盒数</string>
+    <string name="ui_wi_weight">重量</string>
+</resources>
