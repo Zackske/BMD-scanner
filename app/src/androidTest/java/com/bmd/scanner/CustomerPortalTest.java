@@ -203,7 +203,7 @@ public class CustomerPortalTest {
             assertEquals("true",js(scenario,"window.BmdCustomerPortal.snapshot().selected!==null"));
             assertEquals("true",js(scenario,"(()=>{const email=document.querySelector('.cp-email-text');return email.textContent==='customer.register@example.invalid'&&getComputedStyle(email).whiteSpace==='nowrap'&&email.scrollWidth<=email.clientWidth+2;})()"));
             assertEquals("2",js(scenario,"document.querySelectorAll('.cp-detail-tab').length"));
-            assertEquals("5",js(scenario,"document.querySelectorAll('.cp-shipping-tab').length"));
+            assertEquals("Five shipping sections","5",js(scenario,"document.querySelectorAll('[data-shipping-tab]').length"));assertEquals("One order-history entry","1",js(scenario,"document.querySelectorAll('[data-order-history]').length"));
             js(scenario,"document.querySelector('[data-shipping-tab=\"4\"]').click();true");
             assertEquals("4",js(scenario,"window.BmdCustomerPortal.snapshot().shippingTab"));
             SystemClock.sleep(200);scenario.recreate();ready(scenario);

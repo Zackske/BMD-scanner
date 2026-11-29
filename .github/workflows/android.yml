@@ -15,9 +15,11 @@ concurrency:
 
 jobs:
   build:
-    name: Build Android APK
+    name: Build, lint and unit checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 25
+    outputs:
+      apk_sha: ${{ steps.binary.outputs.sha }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -89,6 +91,10 @@ jobs:
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk
 
+      - name: Record production APK identity
+        id: binary
+        run: echo "sha=$(sha256sum app/build/outputs/apk/debug/app-debug.apk | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
@@ -96,139 +102,6 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
-
-      - name: Enable emulator acceleration
-        run: |
-          sudo chmod 666 /dev/kvm
-          # Ignore unavailable guest performance MSRs on nested CI CPUs.
-          echo 1 | sudo tee /sys/module/kvm/parameters/ignore_msrs
-          cat /sys/module/kvm/parameters/ignore_msrs
-
-      - name: Verify durable order workflow and PC handoff on Android
-        uses: reactivecircus/android-emulator-runner@v2
-        env:
-          BMD_SUITE: order-workflow
-          BMD_ANDROID_CLASSES: com.bmd.scanner.OrderWorkflowTest
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          ram-size: 1536M
-          heap-size: 256M
-          emulator-boot-timeout: 240
-          disable-animations: false
-          emulator-options: -no-window -gpu swangle -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -camera-back imagefile:${{ github.workspace }}/camera-fixture.png -camera-front none
-          script: bash ci/design-tests.sh
-
-      - name: Upload order workflow evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: BMD-Scan-order-workflow-checks
-          path: device-screenshots/
-          if-no-files-found: ignore
-
-      - name: Verify customer portal and menu responsiveness on Android
-        uses: reactivecircus/android-emulator-runner@v2
-        env:
-          BMD_SUITE: portal-menus
-          BMD_ANDROID_CLASSES: com.bmd.scanner.CustomerPortalTest,com.bmd.scanner.ThemeIntegrationTest
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          ram-size: 1536M
-          heap-size: 256M
-          emulator-boot-timeout: 240
-          disable-animations: false
-          emulator-options: -no-window -gpu swangle -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -camera-back imagefile:${{ github.workspace }}/camera-fixture.png -camera-front none
-          script: bash ci/design-tests.sh
-
-      - name: Upload portal and heading evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: BMD-Scan-portal-checks
-          path: device-screenshots/
-          if-no-files-found: ignore
-
-      - name: Verify pinch zoom and settings on Android
-        # Portal and heading checks run first, while camera checks retain a fresh emulator.
-        uses: reactivecircus/android-emulator-runner@v2
-        env:
-          BMD_SUITE: scanner-settings
-          BMD_ANDROID_CLASSES: com.bmd.scanner.PinchCameraZoomTest,com.bmd.scanner.ScannerSettingsTest,com.bmd.scanner.StackThemeScreensTest,com.bmd.scanner.BoxCaptureFlowTest,com.bmd.scanner.PicklistFlowTest,com.bmd.scanner.GenericReaderDeviceTest
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          ram-size: 1536M
-          heap-size: 256M
-          emulator-boot-timeout: 240
-          disable-animations: false
-          emulator-options: -no-window -gpu swangle -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -camera-back imagefile:${{ github.workspace }}/camera-fixture.png -camera-front none
-          script: bash ci/design-tests.sh
-
-      - name: Verify existing features on a fresh Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        env:
-          BMD_ANDROID_CLASSES: com.bmd.scanner.DesignValidationTest,com.bmd.scanner.CameraControlsTest,com.bmd.scanner.NativeBulkTest,com.bmd.scanner.GuidedBoxTest,com.bmd.scanner.ScanWizardTest,com.bmd.scanner.MetalRenderingTest
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          ram-size: 1536M
-          heap-size: 256M
-          emulator-boot-timeout: 240
-          disable-animations: false
-          emulator-options: -no-window -gpu swangle -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -camera-back imagefile:${{ github.workspace }}/camera-fixture.png -camera-front none
-          script: bash ci/design-tests.sh
-
-      - name: Upload native screenshots and test evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: BMD-Scan-native-checks
-          path: device-screenshots/
-          if-no-files-found: ignore
-
-      - name: Save native scanner and lot test screenshots
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          evidence="docs/screenshots/attempt-${GITHUB_RUN_NUMBER}"
-          mkdir -p "$evidence"
-          find device-screenshots -name '*.png' -exec cp {} "$evidence/" \;
-          if [[ "${{ job.status }}" == "success" ]]; then
-            mkdir -p docs/screenshots/build3
-            find device-screenshots -name 'build3-*.png' -exec cp {} docs/screenshots/build3/ \;
-          fi
-          git fetch origin main
-          if [[ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]]; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/screenshots
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "docs: save Android check evidence [skip ci]"
-          git push origin HEAD:main
-
-      - name: Publish APK for phone testing
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          version="$(sed -n "s/.*versionName '\([^']*\)'.*/\1/p" app/build.gradle)"
-          tag="v${version}-build.${GITHUB_RUN_NUMBER}"
-          apk="BMD-Scan-${version}-build.${GITHUB_RUN_NUMBER}.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "$apk"
-          gh release create "$tag" "$apk" --target "$GITHUB_SHA" --title "BMD Scan ${version} – build ${GITHUB_RUN_NUMBER}" --notes-file "docs/releases/${version}.md"
 
       - name: Upload diagnostic reports
         if: always()
@@ -240,3 +113,182 @@ jobs:
             build/reports/
           if-no-files-found: ignore
           retention-days: 7
+
+  tests:
+    name: Android ${{ matrix.suite }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: order-workflow
+            artifact: BMD-Scan-order-workflow-checks
+            classes: com.bmd.scanner.OrderWorkflowTest
+          - suite: portal-menus
+            artifact: BMD-Scan-portal-checks
+            classes: com.bmd.scanner.CustomerPortalTest,com.bmd.scanner.ThemeIntegrationTest
+          - suite: scanner-settings
+            artifact: BMD-Scan-scanner-checks
+            classes: com.bmd.scanner.PinchCameraZoomTest,com.bmd.scanner.ScannerSettingsTest,com.bmd.scanner.StackThemeScreensTest,com.bmd.scanner.BoxCaptureFlowTest,com.bmd.scanner.PicklistFlowTest,com.bmd.scanner.GenericReaderDeviceTest
+          - suite: baseline
+            artifact: BMD-Scan-baseline-checks
+            classes: com.bmd.scanner.DesignValidationTest,com.bmd.scanner.CameraControlsTest,com.bmd.scanner.NativeBulkTest,com.bmd.scanner.GuidedBoxTest,com.bmd.scanner.ScanWizardTest,com.bmd.scanner.MetalRenderingTest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Verify toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          java -version
+          gradle --version
+          gradle --version | grep -Fx 'Gradle 8.9'
+
+      - name: Set test signing path
+        run: echo "BMD_DEBUG_KEYSTORE=${RUNNER_TEMP}/bmd-signing/debug.keystore" >> "$GITHUB_ENV"
+
+      - name: Restore test signing key
+        id: signing-key
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.BMD_DEBUG_KEYSTORE }}
+          key: bmd-debug-signing-v2
+
+      - name: Prepare test signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$(dirname "$BMD_DEBUG_KEYSTORE")"
+          if [[ ! -s "$BMD_DEBUG_KEYSTORE" ]]; then
+            keytool -genkeypair -keystore "$BMD_DEBUG_KEYSTORE" -storetype JKS -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          keytool -list -keystore "$BMD_DEBUG_KEYSTORE" -storepass android -alias androiddebugkey
+
+      - name: Preserve signing key before emulator setup
+        if: steps.signing-key.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.BMD_DEBUG_KEYSTORE }}
+          key: bmd-debug-signing-v2
+
+      - name: Enable emulator acceleration
+        run: |
+          sudo chmod 666 /dev/kvm
+          # Ignore unavailable guest performance MSRs on nested CI CPUs.
+          echo 1 | sudo tee /sys/module/kvm/parameters/ignore_msrs
+          cat /sys/module/kvm/parameters/ignore_msrs
+
+      - name: Run the complete suite on a fresh Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          BMD_SUITE: ${{ matrix.suite }}
+          BMD_ANDROID_CLASSES: ${{ matrix.classes }}
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          ram-size: 1536M
+          heap-size: 256M
+          emulator-boot-timeout: 240
+          disable-animations: false
+          emulator-options: -no-window -gpu swangle -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -camera-back imagefile:${{ github.workspace }}/camera-fixture.png -camera-front none
+          script: bash ci/design-tests.sh
+
+      - name: Verify the tests used the exact production APK
+        if: always()
+        env:
+          EXPECTED_SHA: ${{ needs.build.outputs.apk_sha }}
+        run: test "$(sha256sum app/build/outputs/apk/debug/app-debug.apk | cut -d ' ' -f1)" = "$EXPECTED_SHA"
+
+      - name: Upload native screenshots and test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: device-screenshots/
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    name: Verify all evidence and publish APK
+    needs: [build, tests]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: BMD-ScanTovenaar-APK
+          path: release-apk
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: BMD-Scan-*-checks
+          path: test-evidence
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-build-reports
+          path: verification-reports
+      - name: Require all 86 Android and 78 unit checks without failures or skips
+        run: python3 ci/verify-android-results.py test-evidence verification-reports ci-verification.json
+      - name: Verify release APK identity
+        env:
+          EXPECTED_SHA: ${{ needs.build.outputs.apk_sha }}
+        run: test "$(sha256sum release-apk/app-debug.apk | cut -d ' ' -f1)" = "$EXPECTED_SHA"
+      - name: Save actual Android evidence
+        run: |
+          evidence="docs/screenshots/attempt-${GITHUB_RUN_NUMBER}"
+          mkdir -p "$evidence" docs/screenshots/build3
+          find test-evidence -name '*.png' -exec cp {} "$evidence/" \;
+          find test-evidence -name 'build3-*.png' -exec cp {} docs/screenshots/build3/ \;
+          cp ci-verification.json "$evidence/verification.json"
+          git fetch origin main
+          if [[ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "docs: save Android check evidence [skip ci]"
+          git push origin HEAD:main
+      - name: Publish verified APK for phone testing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n "s/.*versionName '\([^']*\)'.*/\1/p" app/build.gradle)"
+          tag="v${version}-build.${GITHUB_RUN_NUMBER}"
+          apk="BMD-Scan-${version}-build.${GITHUB_RUN_NUMBER}.apk"
+          cp release-apk/app-debug.apk "$apk"
+          gh release create "$tag" "$apk" --target "$GITHUB_SHA" --title "BMD Scan ${version} – build ${GITHUB_RUN_NUMBER}" --notes-file "docs/releases/${version}.md"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BMD-Scan-verification
+          path: ci-verification.json
+          if-no-files-found: ignore
