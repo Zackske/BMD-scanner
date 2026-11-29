@@ -181,9 +181,9 @@ public class CustomerPortalTest {
         try(ActivityScenario<CustomerPortalActivity> scenario=launch("bmd","nl")){
             ready(scenario);js(scenario,"document.querySelector('.cp-customer').click();document.querySelector('[data-shipping-tab=\"2\"]').click();true");
             assertEquals(JSONObject.quote("Benodigde documenten"),js(scenario,"document.querySelector('[data-shipping-tab=\"2\"]').textContent.replace(/\\u00ad/g,'').trim()"));
-            assertEquals("true",js(scenario,"Array.from(document.querySelectorAll('.cp-shipping-panel:not([hidden]) li'),e=>e.textContent).join('|')==='CoO|EUR.1|CoC|Verzendlijst|Klantfactuur|NEFEZA-factuur in Excel-formaat|(H)AWB'"));
+            assertEquals("true",js(scenario,"Array.from(document.querySelectorAll('.cp-shipping-panel:not([hidden]) li'),e=>e.textContent).join('|')==='CoO|EUR.1|CoC|Verzendlijst|Customer Invoice|NEFEZA Invoice · Excel|(H)AWB'"));
             js(scenario,"document.querySelector('[data-shipping-tab=\"3\"]').click();true");
-            assertEquals("true",js(scenario,"Array.from(document.querySelectorAll('.cp-pouch-item>span'),e=>e.textContent).join('|')==='3 × Factuur|3 × Verzendlijst|Originele EUR.1'"));
+            assertEquals("true",js(scenario,"Array.from(document.querySelectorAll('.cp-pouch-item>span'),e=>e.textContent).join('|')==='3 × Invoice|3 × Verzendlijst|Originele EUR.1'"));
             assertEquals("true",js(scenario,"document.querySelectorAll('.cp-pouch-item small').length===3&&Array.from(document.querySelectorAll('.cp-pouch-item small'),e=>e.textContent==='Handtekening + stempel').every(Boolean)"));
             shot(scenario,"portal-document-pouches");
             js(scenario,"document.querySelector('[data-shipping-tab=\"4\"]').click();true");

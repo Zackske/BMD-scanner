@@ -612,6 +612,11 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
   for(const [language,data] of Object.entries(newLanguageCopy))searchCopy[language]=data.searchCopy;
   for(const [language,data] of Object.entries(newLanguageCopy))privateCopy[language]=data.privateCopy;
   for(const [language,data] of Object.entries(newLanguageCopy))shippingWords[language]=data.shippingWords;
+  // Invoice is the same document term in every language; customer records stay unchanged.
+  const invoiceSpellings=[...new Set(Object.values(shippingWords).map(words=>words[10]).filter(Boolean))].sort((a,b)=>b.length-a.length);
+  function invoiceTerm(value){let text=String(value);for(const word of invoiceSpellings)text=text.replace(new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'Invoice');return text;}
+  for(const words of Object.values(shippingWords)){for(let n=0;n<words.length;n++)words[n]=invoiceTerm(words[n]);words[6]='Customer Invoice';words[7]='NEFEZA Invoice · Excel';words[10]='Invoice';}
+
   for(const [language,data] of Object.entries(newLanguageCopy))shippingTabCopy[language]=data.shippingTabCopy;
   for(const [language,data] of Object.entries(newLanguageCopy))pouchCopy[language]=data.pouchCopy;
   restore(bootstrap);render();
