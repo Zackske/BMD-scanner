@@ -108,7 +108,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           BMD_SUITE: order-workflow
-          BMD_ANDROID_CLASSES: com.bmd.scanner.OrderWorkflowTest#zipContainsOriginalsManifestCsvAndOfflinePcVerifier
+          BMD_ANDROID_CLASSES: com.bmd.scanner.OrderWorkflowTest
         with:
           api-level: 35
           target: google_apis
