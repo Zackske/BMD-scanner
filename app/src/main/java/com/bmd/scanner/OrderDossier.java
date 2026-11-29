@@ -93,7 +93,7 @@ final class OrderDossier {
     static void validateDocument(File file,String mime)throws Exception{
         if(mime.equals("application/pdf")){try(android.os.ParcelFileDescriptor fd=android.os.ParcelFileDescriptor.open(file,android.os.ParcelFileDescriptor.MODE_READ_ONLY);android.graphics.pdf.PdfRenderer pdf=new android.graphics.pdf.PdfRenderer(fd)){if(pdf.getPageCount()<1)throw new IOException("PDF pages");}}
         else if(mime.startsWith("image/")){android.graphics.BitmapFactory.Options bounds=new android.graphics.BitmapFactory.Options();bounds.inJustDecodeBounds=true;android.graphics.BitmapFactory.decodeFile(file.getPath(),bounds);if(bounds.outWidth<1||bounds.outHeight<1)throw new IOException("Unreadable photo");}
-        else if(mime.contains("openxmlformats")){try(java.util.zip.ZipFile zip=new java.util.zip.ZipFile(file)){if(zip.getEntry("[Content_Types].xml")==null)throw new IOException("Office document");}}
+        else if(mime.contains("openxmlformats")){try(java.util.zip.ZipFile zip=new java.util.zip.ZipFile(file)){if(zip.getEntry("[Content_Types].xml")==null||(mime.contains("spreadsheetml")&&zip.getEntry("xl/workbook.xml")==null)||(mime.contains("wordprocessingml")&&zip.getEntry("word/document.xml")==null))throw new IOException("Office document");}}
         else if(!mime.equals("text/csv")&&!mime.equals("text/plain"))throw new IOException("Unsupported original");
     }
     void queueEvidence(String id,List<JSONObject> sources)throws Exception{JSONObject item=evidence(id);JSONArray pending=item.optJSONArray("pending");if(pending==null)pending=new JSONArray();for(JSONObject source:sources)pending.put(source);item.put("pending",pending);save(true,false);}
