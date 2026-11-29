@@ -9,7 +9,7 @@ import java.util.*;
 /** Test APK only: a real DocumentsProvider with a deterministic interrupted-write case. */
 public class OrderTestProvider extends DocumentsProvider {
     private File root;private boolean failNext;
-    @Override public boolean onCreate(){root=new File(getContext().getCacheDir(),"company-folder");root.mkdirs();getContext().grantUriPermission("com.bmd.scanner",android.provider.DocumentsContract.buildTreeDocumentUri("com.bmd.scanner.test.orders","root"),android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION|android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION|android.content.Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);return true;}
+    @Override public boolean onCreate(){root=new File(getContext().getCacheDir(),"company-folder");root.mkdirs();return true;}
     private File file(String id)throws FileNotFoundException{try{if(!id.equals("root")&&!id.startsWith("root/"))throw new IOException();File f=id.equals("root")?root:new File(root,id.substring(5));if(!f.getCanonicalPath().startsWith(root.getCanonicalPath()))throw new IOException();return f;}catch(Exception e){throw new FileNotFoundException();}}
     private static String mime(String name){return name.endsWith(".json")?"application/json":name.endsWith(".html")?"text/html":name.endsWith(".csv")?"text/csv":"application/octet-stream";}
     private String id(File file){return file.equals(root)?"root":"root/"+root.toPath().relativize(file.toPath()).toString().replace('\\','/');}

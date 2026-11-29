@@ -121,6 +121,14 @@ jobs:
           emulator-options: -no-window -gpu swangle -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -camera-back imagefile:${{ github.workspace }}/camera-fixture.png -camera-front none
           script: bash ci/design-tests.sh
 
+      - name: Upload order workflow evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BMD-Scan-order-workflow-checks
+          path: device-screenshots/
+          if-no-files-found: ignore
+
       - name: Verify customer portal and menu responsiveness on Android
         uses: reactivecircus/android-emulator-runner@v2
         env:

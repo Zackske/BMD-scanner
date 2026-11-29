@@ -63,4 +63,5 @@
     <string name="ui_wf_customer_invoice">Customer invoice</string>
     <string name="ui_wf_nefeza">NEFEZA invoice in Excel format</string>
     <string name="ui_wf_pc_help">Choose the company folder or use ZIP. On the PC open pc-controle.html, select the extracted dossier folder and verify every file. Save the PC confirmation and import it into this order. Only then is it shown as Available on PC.</string>
+    <string name="ui_wf_wrong_order">The document reference differs from this order. Choose the correct order or source.</string>
 </resources>

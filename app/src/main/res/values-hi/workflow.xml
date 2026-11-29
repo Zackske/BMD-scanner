@@ -63,4 +63,5 @@
     <string name="ui_wf_customer_invoice">ग्राहक का चालान</string>
     <string name="ui_wf_nefeza">Excel प्रारूप में NEFEZA चालान</string>
     <string name="ui_wf_pc_help">कंपनी फ़ोल्डर चुनें या ZIP का उपयोग करें। पीसी पर pc-controle.html खोलें, निकाला गया दस्तावेज़ फ़ोल्डर चुनें और हर फ़ाइल जाँचें। पीसी पुष्टि सहेजकर इस ऑर्डर में आयात करें। तभी पीसी पर उपलब्ध दिखेगा।</string>
+    <string name="ui_wf_wrong_order">दस्तावेज़ का संदर्भ इस ऑर्डर से अलग है। सही ऑर्डर या स्रोत चुनें।</string>
 </resources>

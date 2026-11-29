@@ -63,4 +63,5 @@
     <string name="ui_wf_customer_invoice">Müşteri faturası</string>
     <string name="ui_wf_nefeza">Excel formatında NEFEZA faturası</string>
     <string name="ui_wf_pc_help">Şirket klasörünü seçin veya ZIP kullanın. PC’de pc-controle.html dosyasını açıp çıkarılmış dosya klasörünü seçin ve tüm dosyaları doğrulayın. PC onayını kaydedip bu siparişe aktarın. Ancak bundan sonra PC’de kullanılabilir görünür.</string>
+    <string name="ui_wf_wrong_order">Belge referansı bu siparişle eşleşmiyor. Doğru siparişi veya kaynağı seçin.</string>
 </resources>

@@ -63,4 +63,5 @@
     <string name="ui_wf_customer_invoice">فاتورة العميل</string>
     <string name="ui_wf_nefeza">فاتورة NEFEZA بصيغة Excel</string>
     <string name="ui_wf_pc_help">اختر مجلد الشركة أو ZIP. على الكمبيوتر افتح pc-controle.html، واختر مجلد الملف بعد فك الضغط وتحقق من جميع الملفات. احفظ تأكيد الكمبيوتر واستورده في هذا الطلب. عندئذ فقط تظهر حالة متاح على الكمبيوتر.</string>
+    <string name="ui_wf_wrong_order">مرجع المستند لا يطابق هذا الطلب. اختر الطلب أو المصدر الصحيح.</string>
 </resources>

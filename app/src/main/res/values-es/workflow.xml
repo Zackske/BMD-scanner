@@ -63,4 +63,5 @@
     <string name="ui_wf_customer_invoice">Factura del cliente</string>
     <string name="ui_wf_nefeza">Factura NEFEZA en formato Excel</string>
     <string name="ui_wf_pc_help">Elija la carpeta de empresa o ZIP. En el PC abra pc-controle.html, seleccione la carpeta extraída y verifique todos los archivos. Guarde la confirmación del PC e impórtela en este pedido. Solo entonces aparecerá Disponible en el PC.</string>
+    <string name="ui_wf_wrong_order">La referencia del documento no coincide con este pedido. Elija el pedido o la fuente correctos.</string>
 </resources>
