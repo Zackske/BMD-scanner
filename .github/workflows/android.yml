@@ -140,7 +140,7 @@ jobs:
         include:
           - suite: order-workflow
             artifact: BMD-Scan-order-workflow-checks
-            classes: com.bmd.scanner.OrderWorkflowTest
+            classes: com.bmd.scanner.OrderWorkflowTest,com.bmd.scanner.GuidedControlTest
           - suite: portal-menus
             artifact: BMD-Scan-portal-checks
             classes: com.bmd.scanner.CustomerPortalTest,com.bmd.scanner.ThemeIntegrationTest
@@ -283,7 +283,7 @@ jobs:
         with:
           name: android-build-reports
           path: verification-reports
-      - name: Require all 86 Android and 78 unit checks without failures or skips
+      - name: Require all 93 Android and 90 unit checks without failures or skips
         run: python3 ci/verify-android-results.py test-evidence verification-reports ci-verification.json
       - name: Verify release APK identity
         env:

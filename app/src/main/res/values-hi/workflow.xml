@@ -58,10 +58,10 @@
     <string name="ui_wf_required_help">इस ऑर्डर के लिए कौन से प्रमाण आवश्यक हैं?</string>
     <string name="ui_wf_checklist_rules">इस ऑर्डर की जाँच सूची निर्धारित करें</string>
     <string name="ui_wf_draft_help">हर पृष्ठ की स्पष्टता, क्रम और सही ऑर्डर जाँचें। पुष्टि तक नई तस्वीरें प्रारूप रहेंगी।</string>
-    <string name="ui_wf_invoice">चालान</string>
+    <string name="ui_wf_invoice">Invoice</string>
     <string name="ui_wf_shipment">शिपमेंट सूची</string>
-    <string name="ui_wf_customer_invoice">ग्राहक का चालान</string>
-    <string name="ui_wf_nefeza">Excel प्रारूप में NEFEZA चालान</string>
+    <string name="ui_wf_customer_invoice">Customer Invoice</string>
+    <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">कंपनी फ़ोल्डर चुनें या ZIP का उपयोग करें। पीसी पर pc-controle.html खोलें, निकाला गया दस्तावेज़ फ़ोल्डर चुनें और हर फ़ाइल जाँचें। पीसी पुष्टि सहेजकर इस ऑर्डर में आयात करें। तभी पीसी पर उपलब्ध दिखेगा।</string>
     <string name="ui_wf_wrong_order">दस्तावेज़ का संदर्भ इस ऑर्डर से अलग है। सही ऑर्डर या स्रोत चुनें।</string>
 </resources>

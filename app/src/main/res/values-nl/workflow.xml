@@ -58,10 +58,10 @@
     <string name="ui_wf_required_help">Welke bewijsstukken vereist deze order?</string>
     <string name="ui_wf_checklist_rules">Checklist voor deze order instellen</string>
     <string name="ui_wf_draft_help">Controleer alle pagina’s op scherpte, volgorde en de juiste order. Nieuwe opnamen blijven concept tot je bevestigt.</string>
-    <string name="ui_wf_invoice">Factuur</string>
+    <string name="ui_wf_invoice">Invoice</string>
     <string name="ui_wf_shipment">Verzendlijst</string>
-    <string name="ui_wf_customer_invoice">Klantfactuur</string>
-    <string name="ui_wf_nefeza">NEFEZA-factuur in Excel-formaat</string>
+    <string name="ui_wf_customer_invoice">Customer Invoice</string>
+    <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">Kies de bedrijfsmap of gebruik ZIP. Open pc-controle.html op de pc, selecteer de uitgepakte dossiermap en controleer alle bestanden. Sla de pc-bevestiging op en importeer die in deze order. Pas daarna verschijnt Beschikbaar op pc.</string>
     <string name="ui_wf_wrong_order">De documentreferentie wijkt af van deze order. Kies de juiste order of bron.</string>
 </resources>

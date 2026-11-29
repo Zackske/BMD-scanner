@@ -58,10 +58,10 @@
     <string name="ui_wf_required_help">¿Qué pruebas requiere este pedido?</string>
     <string name="ui_wf_checklist_rules">Configurar lista de este pedido</string>
     <string name="ui_wf_draft_help">Revise la nitidez, el orden de páginas y el pedido correcto. Las nuevas capturas son borradores hasta confirmarlas.</string>
-    <string name="ui_wf_invoice">Factura</string>
+    <string name="ui_wf_invoice">Invoice</string>
     <string name="ui_wf_shipment">Lista de envío</string>
-    <string name="ui_wf_customer_invoice">Factura del cliente</string>
-    <string name="ui_wf_nefeza">Factura NEFEZA en formato Excel</string>
+    <string name="ui_wf_customer_invoice">Customer Invoice</string>
+    <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">Elija la carpeta de empresa o ZIP. En el PC abra pc-controle.html, seleccione la carpeta extraída y verifique todos los archivos. Guarde la confirmación del PC e impórtela en este pedido. Solo entonces aparecerá Disponible en el PC.</string>
     <string name="ui_wf_wrong_order">La referencia del documento no coincide con este pedido. Elija el pedido o la fuente correctos.</string>
 </resources>

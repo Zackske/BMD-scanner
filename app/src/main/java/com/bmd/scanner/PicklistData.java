@@ -7,7 +7,7 @@ import java.time.*;
 /** Conservative table parser: no correction of OCR digits and no inferred product identity. */
 final class PicklistData {
     static final class Row {
-        final String article,lot,expiry;final int quantity;final boolean manual;
+        final String article,lot,expiry;final int quantity;final boolean manual;int sourcePage=-1;
         Row(String a,String l,String e,int q,boolean m){
             article=a.trim().toUpperCase(Locale.ROOT);lot=l.trim();expiry=date(e);quantity=q;manual=m;
             if(!article.matches("[A-Z][A-Z0-9._/-]{2,39}")||lot.isEmpty()||lot.length()>40||expiry.isEmpty()||q<1||q>10000)throw new IllegalArgumentException("row");
@@ -38,7 +38,7 @@ final class PicklistData {
                 Matcher id=Pattern.compile("^(PRO\\d{4})\\b",Pattern.CASE_INSENSITIVE).matcher(line);
                 if(!id.find())continue;
                 Matcher tail=Pattern.compile("(\\d+)\\s+([A-Za-z0-9._/-]+)\\s+(\\d{4}-\\d{2}-\\d{2}|\\d{2}[-/.]\\d{2}[-/.]\\d{4})$").matcher(line);
-                try{if(!tail.find())throw new IllegalArgumentException();out.rows.add(new Row(id.group(1),tail.group(2),tail.group(3),Integer.parseInt(tail.group(1)),false));}catch(Exception e){out.unparsed++;}
+                try{if(!tail.find())throw new IllegalArgumentException();out.rows.add(new Row(id.group(1),tail.group(2),tail.group(3),Integer.parseInt(tail.group(1)),false));out.rows.get(out.rows.size()-1).sourcePage=out.pages.size()-1;}catch(Exception e){out.unparsed++;}
             }
         }
         if(out.requiredPages>0)for(int n=1;n<=out.requiredPages;n++)if(!numbered.contains(n))out.missingPages++;

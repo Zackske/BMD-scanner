@@ -7,8 +7,8 @@ android {
         applicationId 'com.bmd.scanner'
         minSdk 26
         targetSdk 35
-        versionCode 52
-        versionName '4.14.0'
+        versionCode 53
+        versionName '4.15.0'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         testInstrumentationRunnerArguments timeout_msec: '300000'
     }

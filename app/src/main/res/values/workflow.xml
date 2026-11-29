@@ -60,8 +60,8 @@
     <string name="ui_wf_draft_help">Check every page for clarity, order and the correct order reference. New captures stay draft until confirmed.</string>
     <string name="ui_wf_invoice">Invoice</string>
     <string name="ui_wf_shipment">Shipment list</string>
-    <string name="ui_wf_customer_invoice">Customer invoice</string>
-    <string name="ui_wf_nefeza">NEFEZA invoice in Excel format</string>
+    <string name="ui_wf_customer_invoice">Customer Invoice</string>
+    <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">Choose the company folder or use ZIP. On the PC open pc-controle.html, select the extracted dossier folder and verify every file. Save the PC confirmation and import it into this order. Only then is it shown as Available on PC.</string>
     <string name="ui_wf_wrong_order">The document reference differs from this order. Choose the correct order or source.</string>
 </resources>
