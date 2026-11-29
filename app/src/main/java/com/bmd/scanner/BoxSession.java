@@ -8,10 +8,11 @@ final class BoxSession {
     final ProductCatalog products=new ProductCatalog();
     final List<Shot> shots=new ArrayList<>();
     final List<Integer> expectedHistory=new ArrayList<>();
-    int expected; boolean reviewed;final boolean stacked;
+    int expected; boolean reviewed;final boolean stacked,unconstrained;
     BoxSession(int expected){this(expected,false);}
-    BoxSession(int expected,boolean stacked){this.stacked=stacked;setExpected(expected);}
-    void setExpected(int n){if(n<1||n>10000)throw new IllegalArgumentException("count");expected=n;expectedHistory.add(n);reviewed=false;}
+    BoxSession(int expected,boolean stacked){this(expected,stacked,false);}
+    BoxSession(int expected,boolean stacked,boolean unconstrained){this.stacked=stacked;this.unconstrained=unconstrained;setExpected(expected);}
+    void setExpected(int n){if(n<(unconstrained?0:1)||n>10000)throw new IllegalArgumentException("count");expected=n;expectedHistory.add(n);reviewed=false;}
     static boolean marker(String value){return value.matches("BMD-BOX-[ABCD]");}
     static List<ScanTracker.Detection> select(List<ScanTracker.Detection> codes,String mode){List<ScanTracker.Detection> result=new ArrayList<>();for(ScanTracker.Detection d:codes)if(!ControlCodeLinks.isLink(d.value)&&(marker(d.value)||mode.equals("both")||mode.equals("bar")&&d.kind.equals("Barcode")||mode.equals("qr")&&(d.kind.equals("QR")||d.kind.equals("Data Matrix"))))result.add(d);return result;}
     static final class Shot {final String file;final double[] map;final Set<Integer> ids;final Map<Integer,ScanTracker.Detection> observations;Shot(String f,double[] m,Set<Integer> i){this(f,m,i,new LinkedHashMap<>());}Shot(String f,double[] m,Set<Integer> i,Map<Integer,ScanTracker.Detection> o){file=f;map=m.clone();ids=i;observations=o;}}
@@ -26,7 +27,7 @@ final class BoxSession {
             if(match==null){tracker.importCode(d,System.currentTimeMillis());List<ScanTracker.Item> all=tracker.items();int id=all.get(all.size()-1).id;ids.add(id);observations.put(id,originals.get(index));}else{ids.add(match.id);used.add(match.id);observations.put(match.id,originals.get(index));}index++;}
         shots.add(new Shot(file,map,ids,observations));reviewed=false;products.project(tracker.items());return ids;
     }
-    boolean countMatches(){return products.view(tracker.items()).size()==expected;}
+    boolean countMatches(){int count=products.view(tracker.items()).size();return unconstrained&&expected==0?count>0:count==expected;}
     boolean hasRequiredPhotos(){return shots.size()>=(stacked?1:4);}
-    boolean ready(){if(!hasRequiredPhotos()||!reviewed||!countMatches())return false;for(ProductCatalog.Product p:products.view(tracker.items()))if(p.conflict||p.lot.isEmpty())return false;return true;}
+    boolean ready(){if(!hasRequiredPhotos()||!reviewed||!countMatches())return false;for(ProductCatalog.Product p:products.view(tracker.items()))if(p.conflict||(!unconstrained&&p.lot.isEmpty()))return false;return true;}
 }

@@ -45,6 +45,9 @@ if [ "$status" -ne 0 ]; then
   tail -n 120 "device-screenshots/$suite/logcat.txt" || true
   grep -E 'BMD|FATAL|AssertionError' "device-screenshots/$suite/logcat.txt" | tail -n 100 || true
 fi
+if [ "$suite" = "order-workflow" ] && adb shell run-as com.bmd.scanner test -f files/pc-order-test.zip; then
+  adb exec-out run-as com.bmd.scanner cat files/pc-order-test.zip > device-screenshots/workflow-pc-order.zip
+fi
 cp -R app/build/outputs/androidTest-results "device-screenshots/$suite/results" 2>/dev/null || true
 exit "$status"
 

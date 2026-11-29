@@ -37,11 +37,12 @@ public class ScanWizardTest {
             }
         }
     }
-    @Test public void palletAndBoxesRemainWorkInProgressWithoutCreatingAPicklist()throws Exception{
-        Instrumentation inst=InstrumentationRegistry.getInstrumentation();Instrumentation.ActivityMonitor monitor=inst.addMonitor(PicklistActivity.class.getName(),null,true);
+    @Test public void documentCaptureOpensRealOrderEvidenceWithoutCreatingAPicklist()throws Exception{
+        Instrumentation inst=InstrumentationRegistry.getInstrumentation();Instrumentation.ActivityMonitor monitor=inst.addMonitor(OrderWorkflowActivity.class.getName(),null,false);Activity opened=null;
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-            scenario.onActivity(a->{a.chooseScan();View root=wizard(a);assertNull(DeviceSupport.tag(root,"wizard-type-stack"));assertNotNull(DeviceSupport.tag(root,"wizard-type-pallet"));DeviceSupport.tag(root,"wizard-type-pallet").performClick();android.app.Dialog pending=(android.app.Dialog)DeviceSupport.get(a.scanWizard,"palletPending");assertTrue(pending.isShowing());assertTrue(DeviceSupport.hasText(pending.getWindow().getDecorView(),a.s("in_development")));assertFalse(DeviceSupport.tag(wizard(a),"wizard-next").isEnabled());assertEquals(0,monitor.getHits());pending.dismiss();assertTrue(a.scanWizard.isShowing());});
-        }finally{inst.removeMonitor(monitor);}
+            scenario.onActivity(a->{a.chooseScan();View root=wizard(a);assertNull(DeviceSupport.tag(root,"wizard-type-stack"));assertNotNull(DeviceSupport.tag(root,"wizard-type-pallet"));DeviceSupport.tag(root,"wizard-type-pallet").performClick();});
+            opened=monitor.waitForActivityWithTimeout(10000);assertNotNull("Document Capture must open order evidence",opened);assertTrue(opened.getIntent().getBooleanExtra("documents",false));
+        }finally{if(opened!=null){Activity a=opened;inst.runOnMainSync(a::finish);}inst.removeMonitor(monitor);}
     }
     @Test public void productChoiceArtworkIsTransparentAndKeepsItsWideAspect(){
         for(int resource:new int[]{R.drawable.wizard_full_box,R.drawable.wizard_stack}){
@@ -53,11 +54,11 @@ public class ScanWizardTest {
         }
     }
 
-    @Test public void finalCheckOpensTheNewPicklistStage()throws Exception{
-        Instrumentation inst=InstrumentationRegistry.getInstrumentation();Instrumentation.ActivityMonitor monitor=inst.addMonitor(PicklistActivity.class.getName(),null,false);Activity opened=null;
+    @Test public void scanCountOpensOrderWorkflowWithOptionalPicklist()throws Exception{
+        Instrumentation inst=InstrumentationRegistry.getInstrumentation();Instrumentation.ActivityMonitor monitor=inst.addMonitor(OrderWorkflowActivity.class.getName(),null,false);Activity opened=null;
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
             scenario.onActivity(a->{a.chooseScan();DeviceSupport.tag(a.getWindow().getDecorView(),"qr").performClick();DeviceSupport.tag(wizard(a),"wizard-type-box").performClick();DeviceSupport.tag(wizard(a),"wizard-next").performClick();});
-            opened=monitor.waitForActivityWithTimeout(10000);assertNotNull("Final check must open picklist intake before count",opened);
+            opened=monitor.waitForActivityWithTimeout(10000);assertNotNull("Scan and Count must open the resumable order workflow",opened);
         }finally{if(opened!=null){Activity a=opened;inst.runOnMainSync(a::finish);}inst.removeMonitor(monitor);}
     }
     @Test public void stackGoesStraightToCameraCapturesOnceAndRetakeDoesNotAppendDuplicates()throws Exception{

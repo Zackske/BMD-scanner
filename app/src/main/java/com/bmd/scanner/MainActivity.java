@@ -150,7 +150,7 @@ public class MainActivity extends AppCompatActivity {
 
     void showScanStart(Bundle saved){
         if(scanWizard!=null&&scanWizard.isShowing())return;
-        scanWizard=new ScanStartWizard(this,lang,(mode,expected)->{scanWizard=null;startActivity(new Intent(this,BoxScanActivity.class).putExtra("language",lang).putExtra("flowMode",mode).putExtra("expected",expected));},()->scanWizard=null);
+        scanWizard=new ScanStartWizard(this,lang,(mode,expected)->{scanWizard=null;startActivity(new Intent(this,BoxScanActivity.class).putExtra("language",lang).putExtra("flowMode",mode).putExtra("expected",expected));},()->scanWizard=null).workflow();
         if(saved!=null)scanWizard.restore(saved);scanWizard.show();
     }
     void chooseScan(){showScanStart(null);}

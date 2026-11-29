@@ -29,6 +29,7 @@ import static org.junit.Assert.*;
 /** Runs the actual bundled page inside the installed Android APK, with networking blocked. */
 @RunWith(AndroidJUnit4.class)
 public class CustomerPortalTest {
+    private android.app.Instrumentation.ActivityMonitor nativeOrders;
     private CustomerRegister register()throws Exception{
         JSONObject maps;
         try(java.io.InputStream input=DeviceSupport.context().getAssets().open("customer-portal/maps.json")){maps=new JSONObject(CustomerRegister.readText(input));}
@@ -40,8 +41,8 @@ public class CustomerPortalTest {
             .put("customerId",i<2?"TEST-SHARED":"TEST-"+i).put("email","customer.register@example.invalid").put("country",i%2==0?"NL":"CH").put("shippingGroup",i%2==0?"eu":"non-eu"));
         return new JSONObject().put("schema",1).put("customers",rows).toString();
     }
-    @Before public void seedPrivateSyntheticRegister()throws Exception{register().importText(fixture(84));}
-    @After public void reset(){new File(DeviceSupport.context().getNoBackupFilesDir(),CustomerRegister.FILE_NAME).delete();DeviceSupport.clear();}
+    @Before public void seedPrivateSyntheticRegister()throws Exception{register().importText(fixture(84));nativeOrders=InstrumentationRegistry.getInstrumentation().addMonitor(OrderWorkflowActivity.class.getName(),null,true);}
+    @After public void reset(){if(nativeOrders!=null)InstrumentationRegistry.getInstrumentation().removeMonitor(nativeOrders);new File(DeviceSupport.context().getNoBackupFilesDir(),CustomerRegister.FILE_NAME).delete();DeviceSupport.clear();}
     @Test public void portalUsesGpuAndReusesCustomerTilesWhenOpeningDetails()throws Exception{
         try(ActivityScenario<CustomerPortalActivity> scenario=launch("bmd","nl")){
             ready(scenario);

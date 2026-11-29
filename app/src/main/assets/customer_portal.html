@@ -527,7 +527,7 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
     const address='<dl>'+pair(f[10],a.street1)+(a.street2?pair(f[11],a.street2):'')+(a.street3?pair(f[12],a.street3):'')+pair(f[13],a.postalCode)+pair(f[14],a.city)+pair(f[15],country(c.country))+'</dl>';
     const sections=shippingSections(c),subTitles=[f[0],...shippingTabCopy[state.language]],subKeys=['customer','address','customs','documents','info'],subContents=[personal,address,documentList(sections.customs),boxDocumentList(sections.box),documentList(sections.extra,false,true)];
     const shipping='<div class="cp-shipping-tabs" role="tablist" aria-orientation="vertical" aria-label="'+esc(f[2])+'">'+subKeys.map((key,i)=>'<button type="button" class="cp-shipping-tab cursor-interaction" role="tab" id="'+base+'-shipping-tab-'+i+'" data-shipping-tab="'+i+'" aria-selected="'+(state.shippingTab===i)+'" aria-controls="'+base+'-shipping-panel-'+i+'">'+glyph(key)+'<span>'+shippingTabLabel(subTitles[i])+'</span></button>').join('')+'</div>'+subContents.map((html,i)=>'<section class="cp-shipping-panel" role="tabpanel" id="'+base+'-shipping-panel-'+i+'" aria-labelledby="'+base+'-shipping-tab-'+i+'"'+(state.shippingTab===i?'':' hidden')+'><h4>'+glyph(subKeys[i])+'<span>'+esc(subTitles[i])+'</span></h4>'+html+'</section>').join('');
-    const contents=[shipping,'<h4>'+glyph('history')+'<span>'+esc(order[0])+'</span></h4><div class="cp-order-empty">'+glyph('history')+'<span>'+esc(order[1])+'</span></div>'];
+    const contents=[shipping,'<h4>'+glyph('history')+'<span>'+esc(order[0])+'</span></h4><div class="cp-order-empty">'+glyph('history')+'<button type="button" class="cp-shipping-tab" data-order-history>'+esc(order[0])+'</button></div>'];
     return '<div class="cp-detail-tabs" role="tablist" aria-label="'+esc(c.displayName||c.name)+'">'+keys.map((key,i)=>'<button type="button" class="cp-detail-tab cursor-interaction" role="tab" id="'+base+'-tab-'+i+'" data-detail-tab="'+i+'" aria-selected="'+(state.detailTab===i)+'" aria-controls="'+base+'-panel-'+i+'">'+glyph(key)+'<span class="cp-detail-tab-label">'+esc(titles[i])+'</span></button>').join('')+'</div><div class="cp-detail-panels">'+contents.map((html,i)=>'<section class="cp-detail-panel" role="tabpanel" id="'+base+'-panel-'+i+'" aria-labelledby="'+base+'-tab-'+i+'"'+(state.detailTab===i?'':' hidden')+'>'+html+'</section>').join('')+'</div>';
   }
   function fitDetailTabs(){
@@ -543,6 +543,8 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
     }
   }
   function updateDetailTab(animate=false){
+    if(animate&&state.detailTab===1&&window.BmdPortalSession&&window.BmdPortalSession.orderHistory&&state.selected){window.BmdPortalSession.orderHistory(String(state.selected));}
+
     root.querySelectorAll('.cp-detail-tab').forEach(button=>button.setAttribute('aria-selected',String(Number(button.dataset.detailTab)===state.detailTab)));
     root.querySelectorAll('.cp-detail-panel').forEach((panel,index)=>{panel.hidden=index!==state.detailTab;if(animate&&!panel.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.animate([{opacity:.5,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:180,easing:'ease-out'});});
     updateShippingTab();
@@ -558,6 +560,7 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
   grid.addEventListener('click',e=>{const button=e.target.closest('[data-customer]');if(!button)return;state.listScroll=listScroller().scrollTop;state.selected=button.dataset.customer;state.detailTab=0;state.shippingTab=0;lastTrigger=button;render();listScroller().scrollTop=0;const detail=root.querySelector('.cp-detail');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)detail.animate([{opacity:0,transform:'translateY(18px) scale(.96)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});root.querySelector('.cp-detail-tab').focus({preventScroll:true});persist();});
   root.querySelector('.cp-back')?.addEventListener('click',()=>{if(state.selected){close();return;}const back=root.querySelector('.cp-back');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)back.animate([{transform:'scale(1)'},{transform:'scale(.93)'},{transform:'scale(1)'}],{duration:220});});
   layer.addEventListener('click',e=>{if(e.target===layer)close();});
+  root.addEventListener('click',event=>{if(event.target.closest('[data-order-history]')&&state.selected&&window.BmdPortalSession&&window.BmdPortalSession.orderHistory)window.BmdPortalSession.orderHistory(String(state.selected));});
   root.addEventListener('keydown',e=>{if(state.selected&&e.key==='Escape'){e.preventDefault();close();}});
   
   document.fonts.ready.then(()=>{fitNames();restoreListPosition();});
