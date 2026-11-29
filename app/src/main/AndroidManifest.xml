@@ -8,8 +8,6 @@
         <activity android:name=".GenericScanActivity" android:screenOrientation="fullSensor" android:exported="false" />
         <activity android:name=".GuidedControlActivity" android:screenOrientation="portrait" android:exported="false" />
         <activity android:name=".InvoiceIntakeActivity" android:screenOrientation="portrait" android:exported="false" />
-        <activity android:name=".GuidedControlActivity" android:screenOrientation="portrait" android:exported="false" />
-        <activity android:name=".InvoiceIntakeActivity" android:screenOrientation="portrait" android:exported="false" />
         <activity android:name=".OrderWorkflowActivity" android:screenOrientation="portrait" android:exported="false" />
         <activity android:name=".PicklistActivity" android:screenOrientation="portrait" android:exported="false" />
         <activity android:name=".BoxScanActivity" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|smallestScreenSize" android:exported="false" />
