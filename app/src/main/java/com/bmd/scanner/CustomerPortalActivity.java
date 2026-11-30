@@ -130,9 +130,10 @@ public class CustomerPortalActivity extends AppCompatActivity {
     }
 
     public final class SessionBridge {
-        @JavascriptInterface public void orderHistory(String customerId){
-            if(customerId==null||!customerId.matches("[A-Za-z0-9_-]{1,100}"))return;
-            imports.execute(()->{try{JSONArray rows=register.read();boolean exists=false;for(int i=0;i<rows.length();i++)if(customerId.equals(rows.getJSONObject(i).getString("id")))exists=true;if(!exists)return;runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())startActivity(new android.content.Intent(CustomerPortalActivity.this,OrderWorkflowActivity.class).putExtra("language",language).putExtra("customerId",customerId));});}catch(Exception ignored){}});
+        @JavascriptInterface public void orderHistory(String customerId){orderHistoryForProfile(customerId,"");}
+        @JavascriptInterface public void orderHistoryForProfile(String customerId,String deliveryId){
+            if(customerId==null||!customerId.matches("[A-Za-z0-9_-]{1,100}")||deliveryId==null||!deliveryId.matches("[A-Za-z0-9_-]{0,100}"))return;
+            imports.execute(()->{try{JSONObject owner=CustomerIdentity.owner(register.read(),customerId);if(owner==null)return;CustomerIdentity.profile(owner,deliveryId);String id=owner.getString("id");runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())startActivity(new android.content.Intent(CustomerPortalActivity.this,OrderWorkflowActivity.class).putExtra("language",language).putExtra("customerId",id).putExtra("deliveryProfileId",deliveryId));});}catch(Exception ignored){}});
         }
         @JavascriptInterface public void headerCount(String text){
             if(text==null||text.length()>160)return;

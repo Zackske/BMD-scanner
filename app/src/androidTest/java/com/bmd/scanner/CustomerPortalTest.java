@@ -161,20 +161,22 @@ public class CustomerPortalTest {
     // All 8 themes x 15 languages x 6 shipping cases run here; each WebView reply
     // still has its own 8-second limit. Allow the complete matrix to finish.
     @Test(timeout=600000) public void shippingTermsAndProviderStayInSeparateColumnsAcrossThemesAndLanguages()throws Exception{
-        JSONObject data=new JSONObject(fixture(6));JSONArray rows=data.getJSONArray("customers");
+        JSONObject data=new JSONObject(fixture(8));JSONArray rows=data.getJSONArray("customers");
         rows.getJSONObject(0).put("shipping",new JSONArray().put("EX-WORKS").put("Customer arranges Pick-UP - Forwarder"));
         rows.getJSONObject(1).put("shipping",new JSONArray().put("EX-WORKS").put("Customer arranges Pick-UP - DHL"));
         rows.getJSONObject(2).put("shipping",new JSONArray().put("Delivered Duty Paid").put("Use Blue Medical account"));
         rows.getJSONObject(3).put("shipping",new JSONArray().put("EX-WORKS").put("FedEx").put("999000111"));
         rows.getJSONObject(4).put("shipping",new JSONArray().put("EX-WORKS").put("Customer arranges Pick-UP - Forwarder/UPS"));
         rows.getJSONObject(5).put("shipping",new JSONArray().put("EX-WORKS").put("Customer arranges Pick-UP - Forwarder/DHL"));
+        rows.getJSONObject(6).put("deliveryTerm","CPT").put("shipping",new JSONArray().put("EX-WORKS").put("FedEx"));
+        rows.getJSONObject(7).put("deliveryTerm","DAP").put("shipping",new JSONArray().put("DAP").put("DHL"));
         register().importText(data.toString());
         for(String theme:ThemeSkin.IDS){
             try(ActivityScenario<CustomerPortalActivity> scenario=launch(theme,"nl")){
                 ready(scenario);
                 for(String language:MainActivity.LANGS){
                     js(scenario,"window.BmdCustomerPortal.applyAppearance('"+theme+"','"+language+"',"+JSONObject.quote(brand(language))+")");
-                    String result=js(scenario,"(()=>{for(let mode=0;mode<6;mode++){document.querySelector('[data-customer=\"fixture-'+mode+'\"]').click();const card=document.querySelector('.cp-shipping-summary'),term=card.querySelector('.cp-shipping-terms'),main=card.querySelector('.cp-shipping-route-main'),detail=card.querySelector('.cp-shipping-route-detail'),routes=card.querySelector('.cp-shipping-routes');if(!term||!main)return 'missing shipping fields '+mode;const t=term.getBoundingClientRect(),r=routes.getBoundingClientRect(),c=card.getBoundingClientRect();if(t.right>r.left+1||r.right>c.right+1||card.scrollWidth>card.clientWidth+1)return 'shipping columns overflow '+mode;if(main.scrollWidth>main.clientWidth+1||detail&&detail.scrollWidth>detail.clientWidth+1)return 'shipping text overflow '+mode;if(detail){const m=main.getBoundingClientRect(),d=detail.getBoundingClientRect();if(d.top<m.bottom-1||Math.abs(d.right-m.right)>1)return 'provider is not below and right aligned '+mode;}if(mode===0&&(!detail||!detail.textContent.trim()))return 'forwarder missing';if(mode===1&&(!detail||detail.textContent!=='DHL'||card.textContent.includes('UPS')))return 'pickup carrier changed';if(mode===2&&(term.textContent!=='Delivered Duty Paid'||card.textContent.includes('EX-WORKS')||card.textContent.includes('UPS')||detail))return 'DDP account has invented carrier';if(mode===3&&(!detail||!detail.textContent.includes('999000111')))return 'account number missing';if(mode>=4&&(!detail||!detail.textContent.endsWith(mode===4?'/UPS':'/DHL')||!['nl','en'].includes(document.querySelector('.cp-screen').lang)&&detail.textContent.includes('Forwarder')))return 'compound pickup provider is not localized '+mode;window.BmdCustomerPortal.back();}return true;})()");
+                    String result=js(scenario,"(()=>{for(let mode=0;mode<8;mode++){document.querySelector('[data-customer=\"fixture-'+mode+'\"]').click();const card=document.querySelector('.cp-shipping-summary'),term=card.querySelector('.cp-shipping-terms'),main=card.querySelector('.cp-shipping-route-main'),detail=card.querySelector('.cp-shipping-route-detail'),routes=card.querySelector('.cp-shipping-routes');if(!term||!main)return 'missing shipping fields '+mode;const t=term.getBoundingClientRect(),r=routes.getBoundingClientRect(),c=card.getBoundingClientRect();if(t.right>r.left+1||r.right>c.right+1||card.scrollWidth>card.clientWidth+1)return 'shipping columns overflow '+mode;if(main.scrollWidth>main.clientWidth+1||detail&&detail.scrollWidth>detail.clientWidth+1)return 'shipping text overflow '+mode;if(detail){const m=main.getBoundingClientRect(),d=detail.getBoundingClientRect();if(d.top<m.bottom-1||Math.abs(d.right-m.right)>1)return 'provider is not below and right aligned '+mode;}if(mode===0&&(!detail||!detail.textContent.trim()))return 'forwarder missing';if(mode===1&&(!detail||detail.textContent!=='DHL'||card.textContent.includes('UPS')))return 'pickup carrier changed';if(mode===2&&(term.textContent!=='Delivered Duty Paid'||card.textContent.includes('EX-WORKS')||card.textContent.includes('UPS')||detail))return 'DDP account has invented carrier';if(mode===3&&(!detail||!detail.textContent.includes('999000111')))return 'account number missing';if(mode>=4&&mode<=5&&(!detail||!detail.textContent.endsWith(mode===4?'/UPS':'/DHL')||!['nl','en'].includes(document.querySelector('.cp-screen').lang)&&detail.textContent.includes('Forwarder')))return 'compound pickup provider is not localized '+mode;if(mode>=6&&term.textContent!==(mode===6?'CPT':'DAP'))return 'explicit term lost '+mode;window.BmdCustomerPortal.back();}return true;})()");
                     assertEquals("Shipping row in "+theme+" / "+language,"true",result);
                 }
                 js(scenario,"window.BmdCustomerPortal.applyAppearance('"+theme+"','nl','ScanTovenaar');document.querySelector('[data-customer=\"fixture-0\"]').click();true");
@@ -183,7 +185,7 @@ public class CustomerPortalTest {
         }
     }
     @Test public void shippingDocumentsKeepTheirOrderPouchesAndSignatureRequirements()throws Exception{
-        JSONObject data=new JSONObject(fixture(1));JSONObject row=data.getJSONArray("customers").getJSONObject(0);
+        JSONObject data=new JSONObject(fixture(1));JSONObject row=data.getJSONArray("customers").getJSONObject(0);row.put("country","CH");
         row.put("shipping",new JSONArray().put("CoO (Certificate of Origin)").put("EUR.1").put("Shipmentlist").put("Costumer Invoice").put("Invoice NEFEZA in Excel format").put("HAWB (House Air Way Bill)").put("CoA (Certificate of Analysis)"));
         row.put("extraShipping",new JSONArray().put("EX-WORKS").put("* Customer arranges Pick-UP").put("Documents directly to costumer in DHL envelope:").put("Shipmentlist (Signature + Stamp)").put("Invoice (Signature + Stamp)").put("Original CoO (Signature + Stamp)").put("Original CoA (Signature + Stamp)").put("Copy EUR.1 (Signature + Stamp)"));
         row.put("documents",new JSONArray().put("Documents on top of Box").put("3x Shipmentlist (Signature+Stamp)").put("3x Invoice (Signature+Stamp)").put("Original EUR.1 (Signature + Stamp)").put("No Documents in box!"));
@@ -191,7 +193,7 @@ public class CustomerPortalTest {
         try(ActivityScenario<CustomerPortalActivity> scenario=launch("bmd","nl")){
             ready(scenario);js(scenario,"document.querySelector('.cp-customer').click();document.querySelector('[data-shipping-tab=\"2\"]').click();true");
             assertEquals(JSONObject.quote("Benodigde documenten"),js(scenario,"document.querySelector('[data-shipping-tab=\"2\"]').textContent.replace(/\\u00ad/g,'').trim()"));
-            assertEquals("true",js(scenario,"Array.from(document.querySelectorAll('.cp-shipping-panel:not([hidden]) li'),e=>e.textContent).join('|')==='CoO|EUR.1|CoC|Shipmentlist|Customer Invoice|NEFEZA Invoice · Excel|(H)AWB'"));
+            assertEquals("true",js(scenario,"Array.from(document.querySelectorAll('.cp-shipping-panel:not([hidden]) li'),e=>e.textContent).join('|')==='CoO|EUR.1|CoC|3 × Invoice|3 × Shipmentlist|Customer Invoice|NEFEZA Invoice · Excel|(H)AWB'"));
             js(scenario,"document.querySelector('[data-shipping-tab=\"3\"]').click();true");
             assertEquals("true",js(scenario,"Array.from(document.querySelectorAll('.cp-pouch-item>span'),e=>e.textContent).join('|')==='3 × Invoice|3 × Shipmentlist|Originele EUR.1'"));
             assertEquals("true",js(scenario,"document.querySelectorAll('.cp-pouch-item small').length===3&&Array.from(document.querySelectorAll('.cp-pouch-item small'),e=>e.textContent==='Handtekening + stempel').every(Boolean)"));

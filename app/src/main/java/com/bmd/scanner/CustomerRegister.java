@@ -60,6 +60,29 @@ final class CustomerRegister {
                 if(!source.has("rows"))source.put("rows",new JSONArray());else source.getJSONArray("rows");
             }
             for(String key:new String[]{"other","rawCells"})for(int n=0;n<row.getJSONArray(key).length();n++)row.getJSONArray(key).getJSONObject(n);
+            if(row.has("deliveryTerm")&&!row.getString("deliveryTerm").matches("EXW|DDP|CPT|DAP"))throw new IllegalArgumentException("Invalid delivery term");
+            if(row.has("deliveryAddresses")){
+                JSONArray deliveries=row.getJSONArray("deliveryAddresses");if(deliveries.length()>100)throw new IllegalArgumentException("Too many delivery profiles");
+                Set<String> deliveryIds=new HashSet<>();
+                for(int n=0;n<deliveries.length();n++){
+                    JSONObject delivery=deliveries.getJSONObject(n);String deliveryId=delivery.getString("id");
+                    if(!deliveryId.matches("[A-Za-z0-9_-]{1,100}")||!deliveryIds.add(deliveryId)||!countries.has(delivery.getString("country"))||delivery.getString("company").trim().isEmpty())throw new IllegalArgumentException("Invalid delivery identity");
+                    if(delivery.has("customerId")&&(!(delivery.get("customerId") instanceof String)||delivery.getString("customerId").trim().isEmpty()))throw new IllegalArgumentException("Invalid delivery customer code");
+                    if(delivery.has("address"))delivery.getJSONObject("address");
+                    for(String key:new String[]{"shipping","extraShipping","documents"})if(delivery.has(key))delivery.getJSONArray(key);
+                    if(delivery.has("deliveryTerm")&&!delivery.getString("deliveryTerm").matches("EXW|DDP|CPT|DAP"))throw new IllegalArgumentException("Invalid delivery term");
+                }
+            }
+        }
+        Set<String> claimed=new HashSet<>(ids);
+        for(int i=0;i<rows.length();i++){
+            JSONObject row=rows.getJSONObject(i);if(!row.has("legacyCustomerIds"))continue;
+            JSONArray legacy=row.getJSONArray("legacyCustomerIds");
+            for(int n=0;n<legacy.length();n++){
+                if(!(legacy.get(n) instanceof String))throw new IllegalArgumentException("Invalid historical customer identity");
+                String old=legacy.getString(n);if(old.equals(row.getString("id")))continue;
+                if(!old.matches("[A-Za-z0-9_-]{1,100}")||!claimed.add(old))throw new IllegalArgumentException("Ambiguous historical customer ownership");
+            }
         }
         return rows;
     }

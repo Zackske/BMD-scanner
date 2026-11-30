@@ -64,4 +64,7 @@
     <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">Şirket klasörünü seçin veya ZIP kullanın. PC’de pc-controle.html dosyasını açıp çıkarılmış dosya klasörünü seçin ve tüm dosyaları doğrulayın. PC onayını kaydedip bu siparişe aktarın. Ancak bundan sonra PC’de kullanılabilir görünür.</string>
     <string name="ui_wf_wrong_order">Belge referansı bu siparişle eşleşmiyor. Doğru siparişi veya kaynağı seçin.</string>
+    <string name="ui_wf_delivery_profile">Teslimat profili</string>
+    <string name="ui_wf_delivery_profile_help">Bu siparişin teslim edileceği yeri seçin. Siparişler ana müşterinin altında birlikte kalır.</string>
+    <string name="ui_wf_delivery_profile_required">Devam etmeden önce teslimat profilini seçip kontrol edin.</string>
 </resources>

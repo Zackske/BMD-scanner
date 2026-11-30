@@ -64,4 +64,7 @@
     <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">选择公司文件夹或使用 ZIP。在电脑上打开 pc-controle.html，选择解压后的档案文件夹并验证所有文件。保存电脑确认文件，然后将其导入此订单，之后才会显示电脑端可用。</string>
     <string name="ui_wf_wrong_order">文档编号与此订单不一致，请选择正确的订单或来源。</string>
+    <string name="ui_wf_delivery_profile">收货资料</string>
+    <string name="ui_wf_delivery_profile_help">请选择此订单的送货地点。所有订单仍归属于主客户。</string>
+    <string name="ui_wf_delivery_profile_required">继续之前，请选择并核对收货资料。</string>
 </resources>

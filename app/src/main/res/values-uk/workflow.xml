@@ -64,4 +64,7 @@
     <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">Виберіть папку компанії або ZIP. На ПК відкрийте pc-controle.html, виберіть розпаковану папку досьє та перевірте всі файли. Збережіть підтвердження ПК й імпортуйте його в це замовлення. Лише тоді з’явиться статус «Доступно на ПК».</string>
     <string name="ui_wf_wrong_order">Номер документа не відповідає замовленню. Виберіть правильне замовлення або джерело.</string>
+    <string name="ui_wf_delivery_profile">Профіль доставки</string>
+    <string name="ui_wf_delivery_profile_help">Виберіть місце доставки замовлення. Замовлення залишаються разом у головного клієнта.</string>
+    <string name="ui_wf_delivery_profile_required">Виберіть і перевірте профіль доставки, перш ніж продовжити.</string>
 </resources>

@@ -64,4 +64,7 @@
     <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">Scegli la cartella aziendale o usa ZIP. Sul PC apri pc-controle.html, seleziona la cartella estratta e verifica tutti i file. Salva la conferma PC e importala in questo ordine. Solo allora risulta disponibile sul PC.</string>
     <string name="ui_wf_wrong_order">Il riferimento del documento non corrisponde a questo ordine. Scegli l’ordine o la fonte corretta.</string>
+    <string name="ui_wf_delivery_profile">Profilo di consegna</string>
+    <string name="ui_wf_delivery_profile_help">Scegli dove consegnare questo ordine. Gli ordini restano riuniti sotto il cliente principale.</string>
+    <string name="ui_wf_delivery_profile_required">Seleziona e verifica il profilo di consegna prima di continuare.</string>
 </resources>

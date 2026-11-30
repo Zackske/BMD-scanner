@@ -23,6 +23,7 @@ import static org.junit.Assert.*;
 @RunWith(AndroidJUnit4.class)
 public class OrderWorkflowTest {
     @Test public void customerHistoryOpensFilteredNativeOrdersWithPrivateRegister()throws Exception{
+        verifyGroupedCustomerPolicy();
         JSONObject maps;try(InputStream in=c().getAssets().open("customer-portal/maps.json")){maps=new JSONObject(CustomerRegister.readText(in));}
         CustomerRegister register=new CustomerRegister(c(),maps.getJSONObject("countries"));register.importText(new JSONObject().put("schema",1).put("customers",new JSONArray().put(new JSONObject().put("id","workflow-customer").put("name","Synthetic customer").put("customerId","TEST-100").put("country","NL").put("shippingGroup","eu"))).toString());
         android.app.Instrumentation inst=InstrumentationRegistry.getInstrumentation();android.app.Instrumentation.ActivityMonitor monitor=inst.addMonitor(OrderWorkflowActivity.class.getName(),null,false);android.app.Activity opened=null;
@@ -30,6 +31,31 @@ public class OrderWorkflowTest {
             AtomicBoolean ready=new AtomicBoolean();long end=SystemClock.elapsedRealtime()+15000;while(SystemClock.elapsedRealtime()<end){java.util.concurrent.CountDownLatch latch=new java.util.concurrent.CountDownLatch(1);scenario.onActivity(a->a.portal.evaluateJavascript("Boolean(window.BmdCustomerPortal&&document.querySelector('.cp-customer'))",value->{ready.set("true".equals(value));latch.countDown();}));assertTrue(latch.await(5,java.util.concurrent.TimeUnit.SECONDS));if(ready.get())break;SystemClock.sleep(100);}assertTrue(ready.get());
             scenario.onActivity(a->a.portal.evaluateJavascript("document.querySelector('.cp-customer').click();document.querySelector('[data-detail-tab=\"1\"]').click();true",null));opened=monitor.waitForActivityWithTimeout(10000);assertNotNull(opened);assertTrue(opened instanceof OrderWorkflowActivity);OrderWorkflowActivity activity=(OrderWorkflowActivity)opened;assertEquals("workflow-customer",activity.customerFilter);assertEquals(1,activity.customers.length());
         }finally{if(opened!=null){android.app.Activity finish=opened;inst.runOnMainSync(finish::finish);}inst.removeMonitor(monitor);new File(c().getNoBackupFilesDir(),CustomerRegister.FILE_NAME).delete();}
+    }
+    private void verifyGroupedCustomerPolicy()throws Exception{
+        JSONObject parent=new JSONObject().put("id","synthetic-main").put("name","Synthetic parent").put("customerId","TEST-101").put("country","NL").put("shippingGroup","world")
+            .put("portalGroup",new JSONObject().put("showDeliveryProfiles",true).put("showCustomerProfile",false))
+            .put("legacyCustomerIds",new JSONArray().put("synthetic-legacy"))
+            .put("legacyCustomerNumbers",new JSONArray().put("TEST-OLD"));
+        JSONObject first=new JSONObject().put("id","destination-one").put("displayName","Synthetic north").put("company","Synthetic destination north").put("customerId","TEST-201").put("country","CH").put("address",new JSONObject().put("street1","Example Street 1")).put("legacyCustomerId","synthetic-legacy").put("deliveryTerm","CPT");
+        JSONObject second=new JSONObject().put("id","destination-two").put("displayName","Synthetic south").put("company","Synthetic destination south").put("customerId","TEST-202").put("country","BG").put("address",new JSONObject()).put("deliveryTerm","EXW");
+        parent.put("deliveryAddresses",new JSONArray().put(first).put(second));
+        CustomerRegister register=new CustomerRegister(c(),new JSONObject(CustomerRegister.readText(c().getAssets().open("customer-portal/maps.json"))).getJSONObject("countries"));
+        register.importText(new JSONObject().put("schema",1).put("customers",new JSONArray().put(parent)).toString());
+        assertTrue(CustomerIdentity.mentions("CustomerID TEST-OLD",parent));assertTrue(CustomerIdentity.mentions("CustomerID TEST-201",parent));assertTrue(CustomerIdentity.mentions("SHIP TO Synthetic destination south",parent));assertFalse(CustomerIdentity.mentions("Part ID TEST-201 Quantity 3",parent));
+        assertTrue(CustomerIdentity.searchText(parent).contains("test 201"));assertEquals("destination-one",CustomerIdentity.suggestedProfile(parent,"CustomerID TEST-201").getString("deliveryProfileId"));
+        assertNull(CustomerIdentity.suggestedProfile(parent,"CustomerID TEST-201\nSHIP TO Synthetic south"));
+        second.put("customerId","TEST-201");assertNull(CustomerIdentity.suggestedProfile(parent,"CustomerID TEST-201"));assertEquals("destination-one",CustomerIdentity.suggestedProfile(parent,"SHIP TO Synthetic north CustomerID TEST-201").getString("deliveryProfileId"));second.put("customerId","TEST-202");
+        JSONObject profile=CustomerIdentity.profile(parent,"destination-one");assertEquals("CPT",profile.getString("deliveryTerm"));assertEquals(3,OrderRequirements.copiesFor(profile).getInt("invoice"));assertEquals(1,OrderRequirements.copiesFor(CustomerIdentity.profile(parent,"destination-two")).getInt("shipment"));assertFalse(OrderRequirements.copiesFor(CustomerIdentity.profile(parent,"destination-two")).has("invoice"));
+        for(String country:new String[]{"GB","CH","GE"})assertEquals(3,OrderRequirements.copiesFor(new JSONObject().put("country",country)).getInt("invoice"));
+        JSONObject eu=new JSONObject().put("country","BG").put("shippingGroup","non-eu").put("shipping",new JSONArray().put("CoO").put("Invoice").put("NEFEZA"));assertEquals("[\"shipment\",\"closed_box\",\"shipping_label\"]",OrderRequirements.forCustomer(eu).toString());
+        OrderDossier legacy=OrderDossier.create(c(),"synthetic-legacy","TEST-201","Old destination","Synthetic archive",new JSONArray());
+        File record=new File(legacy.directory,"order.json");byte[] before=Files.readAllBytes(record.toPath());
+        assertTrue(OrderDossier.list(c(),"synthetic-main").stream().anyMatch(o->o.data.optString("id").equals(legacy.data.optString("id"))));assertFalse(OrderDossier.list(c(),"unrelated").stream().anyMatch(o->o.data.optString("id").equals(legacy.data.optString("id"))));assertArrayEquals(before,Files.readAllBytes(record.toPath()));
+        assertEquals("destination-one",CustomerIdentity.forOrder(parent,legacy.data).getString("deliveryProfileId"));
+        JSONObject data=new JSONObject();CustomerIdentity.stamp(data,profile);assertEquals("CPT",data.getString("deliveryTerm"));assertEquals(3,data.getJSONObject("requiredCopies").getInt("shipment"));try{CustomerIdentity.stamp(data,CustomerIdentity.profile(parent,"destination-two"));fail("A destination cannot change silently");}catch(IllegalArgumentException expected){}
+        JSONObject conflict=new JSONObject(parent.toString()).put("id","another-main");try{register.validate(new JSONObject().put("schema",1).put("customers",new JSONArray().put(parent).put(conflict)).toString());fail("Legacy owner collision");}catch(IllegalArgumentException expected){}assertEquals(1,register.read().length());
+        JSONObject broken=new JSONObject(parent.toString());broken.getJSONArray("deliveryAddresses").getJSONObject(0).put("deliveryTerm","INVALID");try{register.importText(new JSONObject().put("schema",1).put("customers",new JSONArray().put(broken)).toString());fail("Malformed destination");}catch(IllegalArgumentException expected){}assertEquals("CPT",register.read().getJSONObject(0).getJSONArray("deliveryAddresses").getJSONObject(0).getString("deliveryTerm"));
     }
     private static Context c(){return DeviceSupport.context();}
     private static OrderDossier order()throws Exception{return OrderDossier.create(c(),"","","","Synthetic-"+UUID.randomUUID(),new JSONArray());}

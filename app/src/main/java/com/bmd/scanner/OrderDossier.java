@@ -28,7 +28,8 @@ final class OrderDossier {
     }
     static List<OrderDossier> list(Context c,String customerId)throws Exception{
         List<OrderDossier> result=new ArrayList<>();File[] dirs=root(c).listFiles();if(dirs==null)return result;
-        for(File dir:dirs)if(dir.isDirectory())try{OrderDossier order=load(c,dir.getName());if(customerId==null||order.data.optString("customerId").equals(customerId))result.add(order);}catch(Exception damagedRecord){/* Keep all original files; one damaged draft must not hide other orders. */}
+        Set<String> owners=customerId==null?Collections.emptySet():CustomerIdentity.historyIds(c,customerId);
+        for(File dir:dirs)if(dir.isDirectory())try{OrderDossier order=load(c,dir.getName());if(customerId==null||owners.contains(order.data.optString("customerId")))result.add(order);}catch(Exception damagedRecord){/* Keep all original files; one damaged draft must not hide other orders. */}
         result.sort((a,b)->Long.compare(b.data.optLong("updated"),a.data.optLong("updated")));return result;
     }
     static List<String> unavailable(Context c){List<String> result=new ArrayList<>();File[] dirs=root(c).listFiles();if(dirs!=null)for(File dir:dirs)if(dir.isDirectory())try{load(c,dir.getName());}catch(Exception damaged){File[] contents=dir.listFiles();if(contents!=null&&contents.length>0)result.add(dir.getName());}return result;}

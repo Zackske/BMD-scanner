@@ -64,4 +64,7 @@
     <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">Choisissez le dossier d’entreprise ou ZIP. Sur le PC, ouvrez pc-controle.html, sélectionnez le dossier extrait et vérifiez tous les fichiers. Enregistrez la confirmation PC et importez-la dans cette commande. Le statut Disponible sur PC apparaît ensuite.</string>
     <string name="ui_wf_wrong_order">La référence du document diffère de cette commande. Choisissez la bonne commande ou source.</string>
+    <string name="ui_wf_delivery_profile">Profil de livraison</string>
+    <string name="ui_wf_delivery_profile_help">Choisissez le lieu de livraison. Les commandes restent regroupées sous le client principal.</string>
+    <string name="ui_wf_delivery_profile_required">Sélectionnez et vérifiez le profil de livraison avant de continuer.</string>
 </resources>

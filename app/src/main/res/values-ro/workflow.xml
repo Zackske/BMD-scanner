@@ -64,4 +64,7 @@
     <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">Alege dosarul firmei sau ZIP. Pe PC deschide pc-controle.html, selectează dosarul extras și verifică toate fișierele. Salvează confirmarea PC și import-o în această comandă. Abia apoi apare Disponibil pe PC.</string>
     <string name="ui_wf_wrong_order">Referința documentului diferă de comandă. Alege comanda sau sursa corectă.</string>
+    <string name="ui_wf_delivery_profile">Profil de livrare</string>
+    <string name="ui_wf_delivery_profile_help">Alege destinația acestei comenzi. Comenzile rămân grupate la clientul principal.</string>
+    <string name="ui_wf_delivery_profile_required">Selectează și verifică profilul de livrare înainte de a continua.</string>
 </resources>

@@ -64,4 +64,7 @@
     <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">Choose the company folder or use ZIP. On the PC open pc-controle.html, select the extracted dossier folder and verify every file. Save the PC confirmation and import it into this order. Only then is it shown as Available on PC.</string>
     <string name="ui_wf_wrong_order">The document reference differs from this order. Choose the correct order or source.</string>
+    <string name="ui_wf_delivery_profile">Delivery profile</string>
+    <string name="ui_wf_delivery_profile_help">Choose where this order will be delivered. Orders stay together under the main customer.</string>
+    <string name="ui_wf_delivery_profile_required">Select and check the delivery profile before continuing.</string>
 </resources>
