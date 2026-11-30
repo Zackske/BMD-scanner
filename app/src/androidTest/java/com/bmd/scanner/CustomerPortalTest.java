@@ -131,6 +131,16 @@ public class CustomerPortalTest {
             assertEquals("true",js(scenario,"Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0)"));
             shot(scenario,"portal-continuous-list");
         }
+        JSONObject kg=new JSONObject(fixture(1));kg.getJSONArray("customers").getJSONObject(0).put("country","KG").put("shippingGroup","world");register().importText(kg.toString());
+        try(ActivityScenario<CustomerPortalActivity> scenario=launch("bmd","nl")){
+            ready(scenario);
+            assertEquals("true",js(scenario,"document.querySelector('.cp-country-label').textContent==='Kirgizië'&&document.querySelector('.cp-national-map path').getAttribute('d').length>0"));
+            long end=SystemClock.elapsedRealtime()+5000;while(SystemClock.elapsedRealtime()<end&&!"true".equals(js(scenario,"Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0)")))SystemClock.sleep(100);
+            assertEquals("true",js(scenario,"document.querySelector('.cp-flag').src.endsWith('art-flags-kg.webp')&&Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0)"));
+            js(scenario,"document.querySelector('.cp-customer').click();true");
+            assertEquals("true",js(scenario,"document.querySelector('.cp-detail-country').textContent.includes('Kirgizië')&&document.querySelector('.cp-customer-details').textContent.includes('TEST-SHARED')"));
+            shot(scenario,"portal-kyrgyzstan");
+        }
     }
     // Keep all 120 combinations; one WebView round trip per combination avoids
     // spending the test budget on repeated instrumentation handshakes.

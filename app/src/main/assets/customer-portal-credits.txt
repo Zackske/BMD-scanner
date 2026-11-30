@@ -13,3 +13,8 @@ Graphics are resized to fit country silhouettes; original SVG designs are bundle
 
 Nunito / Lobster font license files are provided in assets/fonts/.
 Other logos were supplied by the repository owner. Customer records are imported privately and are not bundled.
+
+Kyrgyzstan flag: flag-icons by Panayiotis Lipiridis, MIT license.
+https://github.com/lipis/flag-icons/blob/main/flags/4x3/kg.svg
+Original SVG: customer-portal/flag-sources/kg.svg
+License: customer-portal-flag-icons-LICENSE.txt
