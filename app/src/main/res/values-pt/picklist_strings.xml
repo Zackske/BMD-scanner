@@ -12,7 +12,7 @@
     <string name="ui_pl_review">Conferir lista</string>
     <string name="ui_pl_rows_total">%1$d linhas · %2$d unidades</string>
     <string name="ui_pl_pending">Dados reconhecidos · por confirmar</string>
-    <string name="ui_pl_source_warning">A origem parece uma Shipmentlist ou fatura. Confirme a referência correta.</string>
+    <string name="ui_pl_source_warning">A origem parece uma Shipmentlist ou Invoice. Confirme a referência correta.</string>
     <string name="ui_pl_uncertain">Alguns dados não foram lidos. Adicione páginas em falta e confira todas as linhas.</string>
     <string name="ui_pl_source_total">Total da origem: %1$d</string>
     <string name="ui_pl_edit">Editar linha</string>

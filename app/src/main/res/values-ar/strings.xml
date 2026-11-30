@@ -230,7 +230,7 @@
     <string name="ui_pl_review" formatted="false">مراجعة قائمة التجهيز</string>
     <string name="ui_pl_rows_total" formatted="false">%1$d بنود منتجات · %2$d وحدات</string>
     <string name="ui_pl_pending" formatted="false">بيانات معرّف عليها · لم تُؤكّد بعد</string>
-    <string name="ui_pl_source_warning" formatted="false">يبدو أن المصدر Shipmentlist أو فاتورة. تحقق من أنه المرجع الصحيح لهذا الفحص.</string>
+    <string name="ui_pl_source_warning" formatted="false">يبدو أن المصدر Shipmentlist أو Invoice. تحقق من أنه المرجع الصحيح لهذا الفحص.</string>
     <string name="ui_pl_uncertain" formatted="false">تعذرت قراءة بعض البيانات. أضف الصفحات المفقودة وقارن كل بند بالمصدر.</string>
     <string name="ui_pl_source_total" formatted="false">إجمالي المصدر: %1$d</string>
     <string name="ui_pl_edit" formatted="false">تعديل البند</string>

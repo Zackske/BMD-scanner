@@ -230,7 +230,7 @@
     <string name="ui_pl_review" formatted="false">Έλεγχος λίστας συλλογής</string>
     <string name="ui_pl_rows_total" formatted="false">%1$d γραμμές προϊόντων · %2$d τεμάχια</string>
     <string name="ui_pl_pending" formatted="false">Αναγνωρισμένα δεδομένα · δεν επιβεβαιώθηκαν ακόμη</string>
-    <string name="ui_pl_source_warning" formatted="false">Η πηγή φαίνεται να είναι Shipmentlist ή τιμολόγιο. Βεβαιωθείτε ότι είναι το σωστό έγγραφο αναφοράς για αυτόν τον έλεγχο.</string>
+    <string name="ui_pl_source_warning" formatted="false">Η πηγή φαίνεται να είναι Shipmentlist ή Invoice. Βεβαιωθείτε ότι είναι το σωστό έγγραφο αναφοράς για αυτόν τον έλεγχο.</string>
     <string name="ui_pl_uncertain" formatted="false">Ορισμένα δεδομένα δεν διαβάστηκαν. Προσθέστε τις σελίδες που λείπουν και συγκρίνετε κάθε γραμμή με την πηγή.</string>
     <string name="ui_pl_source_total" formatted="false">Σύνολο πηγής: %1$d</string>
     <string name="ui_pl_edit" formatted="false">Επεξεργασία γραμμής</string>

@@ -230,7 +230,7 @@
     <string name="ui_pl_review" formatted="false">核查拣货单</string>
     <string name="ui_pl_rows_total" formatted="false">%1$d 行产品 · %2$d 件</string>
     <string name="ui_pl_pending" formatted="false">已识别的数据 · 尚未确认</string>
-    <string name="ui_pl_source_warning" formatted="false">源文件似乎是Shipmentlist或发票。请核实它是否为此次核查的正确参考文件。</string>
+    <string name="ui_pl_source_warning" formatted="false">源文件似乎是Shipmentlist或Invoice。请核实它是否为此次核查的正确参考文件。</string>
     <string name="ui_pl_uncertain" formatted="false">部分数据无法读取。请添加缺失页面，并逐行与源文件核对。</string>
     <string name="ui_pl_source_total" formatted="false">源文件总数：%1$d</string>
     <string name="ui_pl_edit" formatted="false">编辑行</string>

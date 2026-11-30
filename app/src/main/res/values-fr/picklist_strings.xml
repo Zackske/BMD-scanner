@@ -12,7 +12,7 @@
     <string name="ui_pl_review">Vérifier la liste</string>
     <string name="ui_pl_rows_total">%1$d lignes · %2$d unités</string>
     <string name="ui_pl_pending">Données reconnues · à confirmer</string>
-    <string name="ui_pl_source_warning">La source semble être une Shipmentlist ou facture. Vérifiez la référence.</string>
+    <string name="ui_pl_source_warning">La source semble être une Shipmentlist ou Invoice. Vérifiez la référence.</string>
     <string name="ui_pl_uncertain">Des données sont illisibles. Ajoutez les pages manquantes et vérifiez toutes les lignes.</string>
     <string name="ui_pl_source_total">Total de la source : %1$d</string>
     <string name="ui_pl_edit">Modifier la ligne</string>

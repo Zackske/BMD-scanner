@@ -230,7 +230,7 @@
     <string name="ui_pl_review" formatted="false">Sprawdź listę kompletacyjną</string>
     <string name="ui_pl_rows_total" formatted="false">%1$d pozycji · %2$d sztuk</string>
     <string name="ui_pl_pending" formatted="false">Rozpoznane dane · jeszcze niepotwierdzone</string>
-    <string name="ui_pl_source_warning" formatted="false">Źródło wygląda na Shipmentlist lub fakturę. Sprawdź, czy to właściwy dokument odniesienia dla tej kontroli.</string>
+    <string name="ui_pl_source_warning" formatted="false">Źródło wygląda na Shipmentlist lub Invoice. Sprawdź, czy to właściwy dokument odniesienia dla tej kontroli.</string>
     <string name="ui_pl_uncertain" formatted="false">Nie udało się odczytać części danych. Dodaj brakujące strony i porównaj każdą pozycję ze źródłem.</string>
     <string name="ui_pl_source_total" formatted="false">Suma w źródle: %1$d</string>
     <string name="ui_pl_edit" formatted="false">Edytuj pozycję</string>

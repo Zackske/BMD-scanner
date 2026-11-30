@@ -12,7 +12,7 @@
     <string name="ui_pl_review">Перевірте лист</string>
     <string name="ui_pl_rows_total">%1$d рядків · %2$d одиниць</string>
     <string name="ui_pl_pending">Зчитані дані · ще не підтверджені</string>
-    <string name="ui_pl_source_warning">Схоже, це Shipmentlist або рахунок. Перевірте правильність джерела.</string>
+    <string name="ui_pl_source_warning">Схоже, це Shipmentlist або Invoice. Перевірте правильність джерела.</string>
     <string name="ui_pl_uncertain">Не всі дані зчитано. Додайте відсутні сторінки й перевірте всі рядки.</string>
     <string name="ui_pl_source_total">Підсумок джерела: %1$d</string>
     <string name="ui_pl_edit">Редагувати рядок</string>

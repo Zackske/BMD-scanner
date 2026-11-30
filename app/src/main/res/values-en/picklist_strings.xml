@@ -12,7 +12,7 @@
     <string name="ui_pl_review">Review the picklist</string>
     <string name="ui_pl_rows_total">%1$d product lines · %2$d units</string>
     <string name="ui_pl_pending">Recognized data · not yet confirmed</string>
-    <string name="ui_pl_source_warning">The source appears to be a Shipmentlist or invoice. Verify that it is the correct reference for this check.</string>
+    <string name="ui_pl_source_warning">The source appears to be a Shipmentlist or Invoice. Verify that it is the correct reference for this check.</string>
     <string name="ui_pl_uncertain">Some data could not be read. Add missing pages and compare every line with the source.</string>
     <string name="ui_pl_source_total">Source total: %1$d</string>
     <string name="ui_pl_edit">Edit line</string>

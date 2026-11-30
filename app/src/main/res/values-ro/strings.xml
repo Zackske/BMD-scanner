@@ -230,7 +230,7 @@
     <string name="ui_pl_review" formatted="false">Verifică lista de pregătire</string>
     <string name="ui_pl_rows_total" formatted="false">%1$d linii de produse · %2$d bucăți</string>
     <string name="ui_pl_pending" formatted="false">Date recunoscute · încă neconfirmate</string>
-    <string name="ui_pl_source_warning" formatted="false">Sursa pare a fi o Shipmentlist sau o factură. Verifică dacă este referința corectă pentru această verificare.</string>
+    <string name="ui_pl_source_warning" formatted="false">Sursa pare a fi o Shipmentlist sau o Invoice. Verifică dacă este referința corectă pentru această verificare.</string>
     <string name="ui_pl_uncertain" formatted="false">Unele date nu au putut fi citite. Adaugă paginile lipsă și compară fiecare linie cu sursa.</string>
     <string name="ui_pl_source_total" formatted="false">Total sursă: %1$d</string>
     <string name="ui_pl_edit" formatted="false">Editează linia</string>

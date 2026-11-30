@@ -12,7 +12,7 @@
     <string name="ui_pl_review">Listeyi kontrol edin</string>
     <string name="ui_pl_rows_total">%1$d ürün satırı · %2$d adet</string>
     <string name="ui_pl_pending">Okunan veriler · henüz onaylanmadı</string>
-    <string name="ui_pl_source_warning">Kaynak Shipmentlist veya fatura gibi görünüyor. Doğru belgeyi kullandığınızı doğrulayın.</string>
+    <string name="ui_pl_source_warning">Kaynak Shipmentlist veya Invoice gibi görünüyor. Doğru belgeyi kullandığınızı doğrulayın.</string>
     <string name="ui_pl_uncertain">Bazı veriler okunamadı. Eksik sayfaları ekleyin ve tüm satırları kaynakla karşılaştırın.</string>
     <string name="ui_pl_source_total">Kaynak toplamı: %1$d</string>
     <string name="ui_pl_edit">Satırı düzenle</string>
