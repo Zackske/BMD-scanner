@@ -59,7 +59,7 @@
     <string name="ui_wf_checklist_rules">Ustaw listę kontrolną zamówienia</string>
     <string name="ui_wf_draft_help">Sprawdź ostrość, kolejność stron i właściwe zamówienie. Nowe zdjęcia są robocze do zatwierdzenia.</string>
     <string name="ui_wf_invoice">Invoice</string>
-    <string name="ui_wf_shipment">Lista wysyłkowa</string>
+    <string name="ui_wf_shipment">Shipmentlist</string>
     <string name="ui_wf_customer_invoice">Customer Invoice</string>
     <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">Wybierz folder firmowy lub ZIP. Na komputerze otwórz pc-controle.html, wybierz rozpakowany folder i sprawdź wszystkie pliki. Zapisz potwierdzenie i zaimportuj je do tego zamówienia. Dopiero wtedy pojawi się Dostępne na komputerze.</string>

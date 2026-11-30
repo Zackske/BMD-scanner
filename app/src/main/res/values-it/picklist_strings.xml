@@ -12,7 +12,7 @@
     <string name="ui_pl_review">Controlla la lista</string>
     <string name="ui_pl_rows_total">%1$d righe · %2$d pezzi</string>
     <string name="ui_pl_pending">Dati rilevati · da confermare</string>
-    <string name="ui_pl_source_warning">La fonte sembra una lista di spedizione o fattura. Verifica che sia il riferimento corretto.</string>
+    <string name="ui_pl_source_warning">La fonte sembra una Shipmentlist o fattura. Verifica che sia il riferimento corretto.</string>
     <string name="ui_pl_uncertain">Alcuni dati non sono leggibili. Aggiungi le pagine mancanti e verifica tutte le righe.</string>
     <string name="ui_pl_source_total">Totale fonte: %1$d</string>
     <string name="ui_pl_edit">Modifica riga</string>

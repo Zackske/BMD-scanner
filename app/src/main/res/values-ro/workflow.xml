@@ -59,7 +59,7 @@
     <string name="ui_wf_checklist_rules">Configurează lista acestei comenzi</string>
     <string name="ui_wf_draft_help">Verifică claritatea, ordinea paginilor și comanda corectă. Noile capturi rămân ciorne până la confirmare.</string>
     <string name="ui_wf_invoice">Invoice</string>
-    <string name="ui_wf_shipment">Listă de expediere</string>
+    <string name="ui_wf_shipment">Shipmentlist</string>
     <string name="ui_wf_customer_invoice">Customer Invoice</string>
     <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">Alege dosarul firmei sau ZIP. Pe PC deschide pc-controle.html, selectează dosarul extras și verifică toate fișierele. Salvează confirmarea PC și import-o în această comandă. Abia apoi apare Disponibil pe PC.</string>

@@ -12,7 +12,7 @@
     <string name="ui_pl_review">पिकलिस्ट जाँचें</string>
     <string name="ui_pl_rows_total">%1$d उत्पाद पंक्तियाँ · %2$d इकाइयाँ</string>
     <string name="ui_pl_pending">पहचाना डेटा · पुष्टि बाकी है</string>
-    <string name="ui_pl_source_warning">स्रोत शिपमेंट सूची या इनवॉइस लगता है। जाँच के लिए सही संदर्भ सुनिश्चित करें।</string>
+    <string name="ui_pl_source_warning">स्रोत Shipmentlist या इनवॉइस लगता है। जाँच के लिए सही संदर्भ सुनिश्चित करें।</string>
     <string name="ui_pl_uncertain">कुछ डेटा पढ़ा नहीं गया। छूटे पृष्ठ जोड़ें और हर पंक्ति स्रोत से जाँचें।</string>
     <string name="ui_pl_source_total">स्रोत का कुल: %1$d</string>
     <string name="ui_pl_edit">पंक्ति बदलें</string>

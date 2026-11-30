@@ -59,7 +59,7 @@
     <string name="ui_wf_checklist_rules">إعداد قائمة التحقق لهذا الطلب</string>
     <string name="ui_wf_draft_help">راجع وضوح كل الصفحات وترتيبها والطلب الصحيح. تبقى الصور الجديدة مسودات حتى تأكيدها.</string>
     <string name="ui_wf_invoice">Invoice</string>
-    <string name="ui_wf_shipment">قائمة الشحن</string>
+    <string name="ui_wf_shipment">Shipmentlist</string>
     <string name="ui_wf_customer_invoice">Customer Invoice</string>
     <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">اختر مجلد الشركة أو ZIP. على الكمبيوتر افتح pc-controle.html، واختر مجلد الملف بعد فك الضغط وتحقق من جميع الملفات. احفظ تأكيد الكمبيوتر واستورده في هذا الطلب. عندئذ فقط تظهر حالة متاح على الكمبيوتر.</string>

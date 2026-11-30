@@ -59,7 +59,7 @@
     <string name="ui_wf_checklist_rules">Configurar checklist deste pedido</string>
     <string name="ui_wf_draft_help">Verifique nitidez, ordem das páginas e pedido correto. As novas capturas são rascunhos até serem confirmadas.</string>
     <string name="ui_wf_invoice">Invoice</string>
-    <string name="ui_wf_shipment">Lista de expedição</string>
+    <string name="ui_wf_shipment">Shipmentlist</string>
     <string name="ui_wf_customer_invoice">Customer Invoice</string>
     <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">Escolha a pasta da empresa ou ZIP. No PC abra pc-controle.html, selecione a pasta extraída e verifique todos os ficheiros. Guarde a confirmação do PC e importe-a neste pedido. Só depois aparece Disponível no PC.</string>

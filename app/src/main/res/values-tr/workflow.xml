@@ -59,7 +59,7 @@
     <string name="ui_wf_checklist_rules">Bu siparişin kontrol listesini ayarla</string>
     <string name="ui_wf_draft_help">Her sayfanın netliğini, sırasını ve siparişini kontrol edin. Yeni çekimler onaylanana kadar taslaktır.</string>
     <string name="ui_wf_invoice">Invoice</string>
-    <string name="ui_wf_shipment">Sevkiyat listesi</string>
+    <string name="ui_wf_shipment">Shipmentlist</string>
     <string name="ui_wf_customer_invoice">Customer Invoice</string>
     <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">Şirket klasörünü seçin veya ZIP kullanın. PC’de pc-controle.html dosyasını açıp çıkarılmış dosya klasörünü seçin ve tüm dosyaları doğrulayın. PC onayını kaydedip bu siparişe aktarın. Ancak bundan sonra PC’de kullanılabilir görünür.</string>

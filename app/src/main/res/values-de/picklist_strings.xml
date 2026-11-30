@@ -12,7 +12,7 @@
     <string name="ui_pl_review">Liste prüfen</string>
     <string name="ui_pl_rows_total">%1$d Positionen · %2$d Stück</string>
     <string name="ui_pl_pending">Erkannte Daten · noch bestätigen</string>
-    <string name="ui_pl_source_warning">Die Quelle scheint eine Versandliste oder Rechnung zu sein. Prüfen Sie die richtige Referenz.</string>
+    <string name="ui_pl_source_warning">Die Quelle scheint eine Shipmentlist oder Rechnung zu sein. Prüfen Sie die richtige Referenz.</string>
     <string name="ui_pl_uncertain">Nicht alles wurde erkannt. Fehlende Seiten hinzufügen und alle Positionen prüfen.</string>
     <string name="ui_pl_source_total">Quellensumme: %1$d</string>
     <string name="ui_pl_edit">Position bearbeiten</string>

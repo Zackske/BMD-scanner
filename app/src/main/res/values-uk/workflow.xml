@@ -59,7 +59,7 @@
     <string name="ui_wf_checklist_rules">Налаштувати список перевірки замовлення</string>
     <string name="ui_wf_draft_help">Перевірте чіткість, порядок усіх сторінок і замовлення. Нові знімки залишаються чернетками до підтвердження.</string>
     <string name="ui_wf_invoice">Invoice</string>
-    <string name="ui_wf_shipment">Відвантажувальний список</string>
+    <string name="ui_wf_shipment">Shipmentlist</string>
     <string name="ui_wf_customer_invoice">Customer Invoice</string>
     <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">Виберіть папку компанії або ZIP. На ПК відкрийте pc-controle.html, виберіть розпаковану папку досьє та перевірте всі файли. Збережіть підтвердження ПК й імпортуйте його в це замовлення. Лише тоді з’явиться статус «Доступно на ПК».</string>

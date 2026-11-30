@@ -59,7 +59,7 @@
     <string name="ui_wf_checklist_rules">Configura checklist di questo ordine</string>
     <string name="ui_wf_draft_help">Controlla nitidezza, sequenza e ordine di ogni pagina. Le nuove riprese restano bozze fino alla conferma.</string>
     <string name="ui_wf_invoice">Invoice</string>
-    <string name="ui_wf_shipment">Lista di spedizione</string>
+    <string name="ui_wf_shipment">Shipmentlist</string>
     <string name="ui_wf_customer_invoice">Customer Invoice</string>
     <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">Scegli la cartella aziendale o usa ZIP. Sul PC apri pc-controle.html, seleziona la cartella estratta e verifica tutti i file. Salva la conferma PC e importala in questo ordine. Solo allora risulta disponibile sul PC.</string>

@@ -59,7 +59,7 @@
     <string name="ui_wf_checklist_rules">Configurer la liste de cette commande</string>
     <string name="ui_wf_draft_help">Vérifiez la netteté, l’ordre des pages et la bonne commande. Les nouvelles prises restent provisoires jusqu’à confirmation.</string>
     <string name="ui_wf_invoice">Invoice</string>
-    <string name="ui_wf_shipment">Liste d’expédition</string>
+    <string name="ui_wf_shipment">Shipmentlist</string>
     <string name="ui_wf_customer_invoice">Customer Invoice</string>
     <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">Choisissez le dossier d’entreprise ou ZIP. Sur le PC, ouvrez pc-controle.html, sélectionnez le dossier extrait et vérifiez tous les fichiers. Enregistrez la confirmation PC et importez-la dans cette commande. Le statut Disponible sur PC apparaît ensuite.</string>

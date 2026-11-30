@@ -59,7 +59,7 @@
     <string name="ui_wf_checklist_rules">Checkliste für diesen Auftrag einstellen</string>
     <string name="ui_wf_draft_help">Alle Seiten auf Schärfe, Reihenfolge und richtigen Auftrag prüfen. Neue Aufnahmen bleiben bis zur Bestätigung Entwürfe.</string>
     <string name="ui_wf_invoice">Invoice</string>
-    <string name="ui_wf_shipment">Versandliste</string>
+    <string name="ui_wf_shipment">Shipmentlist</string>
     <string name="ui_wf_customer_invoice">Customer Invoice</string>
     <string name="ui_wf_nefeza">NEFEZA Invoice · Excel</string>
     <string name="ui_wf_pc_help">Firmenordner wählen oder ZIP verwenden. Am PC pc-controle.html öffnen, den entpackten Aktenordner wählen und alle Dateien prüfen. PC-Bestätigung speichern und in diesen Auftrag importieren. Erst dann erscheint Am PC verfügbar.</string>
