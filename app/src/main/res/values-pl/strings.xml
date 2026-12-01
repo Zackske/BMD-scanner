@@ -107,7 +107,7 @@
     <string name="ui_theme_violet" formatted="false">Magia</string>
     <string name="ui_theme_blue" formatted="false">Ocean</string>
     <string name="ui_theme_red" formatted="false">Żar</string>
-    <string name="ui_box_scan" formatted="false">Skanuj i licz</string>
+    <string name="ui_box_scan" formatted="false">Kontrola skanowania</string>
     <string name="ui_live_scan" formatted="false">Skanowanie na żywo</string>
     <string name="ui_count_question" formatted="false">Ilu produktów oczekujesz w tym kartonie?</string>
     <string name="ui_expected_count" formatted="false">Oczekiwana liczba</string>
@@ -146,9 +146,9 @@
     <string name="ui_marker_setup" formatted="false">Najpierw umieść 4 znaczniki</string>
     <string name="ui_marker_ack" formatted="false">Rozumiem · zdjęcie 1</string>
     <string name="ui_marker_info" formatted="false">Instrukcja znaczników</string>
-    <string name="ui_bmd_control" formatted="false">Skanuj i licz</string>
+    <string name="ui_bmd_control" formatted="false">Kontrola produktów</string>
     <string name="ui_generic_scan" formatted="false">Skaner QR</string>
-    <string name="ui_pallet_scanner" formatted="false">Rejestruj dokumenty</string>
+    <string name="ui_pallet_scanner" formatted="false">Dokumenty i dowody</string>
     <string name="ui_document_scanner" formatted="false">Skaner kontroli dokumentów</string>
     <string name="ui_picking_control" formatted="false">Kontrola kompletacji</string>
     <string name="ui_picking_control_hint" formatted="false">Odczytaj listę kompletacyjną, sprawdź produkty i ilości</string>
@@ -204,7 +204,7 @@
     <string name="ui_wizard_type" formatted="false">Typ</string>
     <string name="ui_wizard_count" formatted="false">Ilość</string>
     <string name="ui_wizard_type_question" formatted="false">Co chcesz zeskanować?</string>
-    <string name="ui_wizard_box" formatted="false">Skanuj i licz</string>
+    <string name="ui_wizard_box" formatted="false">Kontrola skanowania</string>
     <string name="ui_wizard_stack" formatted="false">Luźny stos</string>
     <string name="ui_wizard_box_hint" formatted="false">Ze znacznikami i zdjęciami szczegółowymi</string>
     <string name="ui_wizard_stack_hint" formatted="false">Skanuj bezpośrednio, bez znaczników</string>
@@ -261,7 +261,7 @@
     <string name="ui_pl_not_scanned" formatted="false">Jeszcze nie zeskanowano</string>
     <string name="ui_pl_adjust" formatted="false">Edytuj listę kompletacyjną</string>
     <string name="ui_pl_continue" formatted="false">Przejdź do produktów</string>
-    <string name="ui_pl_control" formatted="false">Skanuj i licz</string>
+    <string name="ui_pl_control" formatted="false">Kontrola skanowania</string>
     <string name="ui_pl_reviewed" formatted="false">Sprawdzono ręcznie</string>
     <string name="ui_pl_matched" formatted="false">Wszystkie kartony i pozycje listy są zgodne.</string>
     <string name="ui_pl_not_complete" formatted="false">Kontrola nie jest jeszcze zakończona</string>

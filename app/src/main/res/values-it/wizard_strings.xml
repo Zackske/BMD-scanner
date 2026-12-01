@@ -4,7 +4,7 @@
     <string name="ui_wizard_type" formatted="false">Tipo</string>
     <string name="ui_wizard_count" formatted="false">Quantità</string>
     <string name="ui_wizard_type_question" formatted="false">Cosa vuoi scansionare?</string>
-    <string name="ui_wizard_box" formatted="false">Scansiona e conta</string>
+    <string name="ui_wizard_box" formatted="false">Controllo scansione</string>
     <string name="ui_wizard_stack" formatted="false">Pila singola</string>
     <string name="ui_wizard_box_hint" formatted="false">Con marcatori e foto di dettaglio</string>
     <string name="ui_wizard_stack_hint" formatted="false">Scansione diretta, senza marcatori</string>

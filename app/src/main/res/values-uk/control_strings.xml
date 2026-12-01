@@ -1,7 +1,7 @@
 <resources>
-    <string name="ui_bmd_control" formatted="false">Сканування й підрахунок</string>
+    <string name="ui_bmd_control" formatted="false">Перевірка продукції</string>
     <string name="ui_generic_scan" formatted="false">QR-сканер</string>
-    <string name="ui_pallet_scanner" formatted="false">Оцифрування документів</string>
+    <string name="ui_pallet_scanner" formatted="false">Документи та докази</string>
     <string name="ui_document_scanner" formatted="false">Сканер перевірки документів</string>
     <string name="ui_picking_control" formatted="false">Контроль комплектування</string>
     <string name="ui_picking_control_hint" formatted="false">Зчитайте список і перевірте товари та кількість</string>

@@ -1,7 +1,7 @@
 <resources>
-    <string name="ui_bmd_control" formatted="false">Scannen en tellen</string>
+    <string name="ui_bmd_control" formatted="false">Productcontrole</string>
     <string name="ui_generic_scan" formatted="false">QR scanner</string>
-    <string name="ui_pallet_scanner" formatted="false">Documenten vastleggen</string>
+    <string name="ui_pallet_scanner" formatted="false">Documenten en bewijs</string>
     <string name="ui_document_scanner" formatted="false">Documenten controle scanner</string>
     <string name="ui_picking_control" formatted="false">Picking controle</string>
     <string name="ui_picking_control_hint" formatted="false">Lees de picklist en controleer producten en aantallen</string>

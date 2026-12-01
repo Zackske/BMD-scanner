@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_boxes_menu">Caixas e quantidades</string>
+    <string name="ui_wi_address_book">Livro de endereços</string>
+    <string name="ui_wi_return">Envios de devolução</string>
+    <string name="ui_wi_shipment">Criar um envio</string>
+    <string name="ui_wi_packing">Embalar caixas</string>
+    <string name="ui_wi_folders">Pastas de clientes Outlook</string>
+    <string name="ui_wi_shipping_email">Email de confirmação de envio</string>
+    <string name="ui_wi_pickup_email">Enviar pedido de recolha</string>
+    <string name="ui_wi_signature">Assinatura do Outlook</string>
+    <string name="ui_wi_import_pack">Importar instruções</string>
+    <string name="ui_wi_missing_pack">Importe primeiro o pacote privado de instruções.</string>
+    <string name="ui_wi_pack_error">Falha na importação. As instruções anteriores foram mantidas.</string>
+    <string name="ui_wi_no_viewer">Não há aplicação para abrir o documento.</string>
+    <string name="ui_wi_importing">A importar instruções…</string>
+</resources>

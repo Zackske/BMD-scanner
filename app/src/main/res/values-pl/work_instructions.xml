@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_boxes_menu">Pudła i ilości</string>
+    <string name="ui_wi_address_book">Książka adresowa</string>
+    <string name="ui_wi_return">Przesyłki zwrotne</string>
+    <string name="ui_wi_shipment">Utwórz przesyłkę</string>
+    <string name="ui_wi_packing">Pakowanie pudełek</string>
+    <string name="ui_wi_folders">Foldery klientów w Outlook</string>
+    <string name="ui_wi_shipping_email">Email z potwierdzeniem wysyłki</string>
+    <string name="ui_wi_pickup_email">Wyślij prośbę o odbiór</string>
+    <string name="ui_wi_signature">Podpis Outlook</string>
+    <string name="ui_wi_import_pack">Importuj instrukcje</string>
+    <string name="ui_wi_missing_pack">Najpierw zaimportuj prywatny pakiet instrukcji.</string>
+    <string name="ui_wi_pack_error">Import nieudany. Zachowano poprzednie instrukcje.</string>
+    <string name="ui_wi_no_viewer">Brak aplikacji do otwarcia dokumentu.</string>
+    <string name="ui_wi_importing">Importowanie instrukcji…</string>
+</resources>

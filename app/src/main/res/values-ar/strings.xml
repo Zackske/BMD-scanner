@@ -107,7 +107,7 @@
     <string name="ui_theme_violet" formatted="false">سحر</string>
     <string name="ui_theme_blue" formatted="false">المحيط</string>
     <string name="ui_theme_red" formatted="false">الجمر</string>
-    <string name="ui_box_scan" formatted="false">المسح والعد</string>
+    <string name="ui_box_scan" formatted="false">فحص المسح</string>
     <string name="ui_live_scan" formatted="false">مسح مباشر</string>
     <string name="ui_count_question" formatted="false">كم عدد المنتجات المتوقع في هذا الصندوق؟</string>
     <string name="ui_expected_count" formatted="false">العدد المتوقع</string>
@@ -146,9 +146,9 @@
     <string name="ui_marker_setup" formatted="false">ضع العلامات الأربع أولًا</string>
     <string name="ui_marker_ack" formatted="false">فهمت · الصورة 1</string>
     <string name="ui_marker_info" formatted="false">تعليمات العلامات</string>
-    <string name="ui_bmd_control" formatted="false">المسح والعد</string>
+    <string name="ui_bmd_control" formatted="false">فحص المنتجات</string>
     <string name="ui_generic_scan" formatted="false">ماسح QR</string>
-    <string name="ui_pallet_scanner" formatted="false">التقاط المستندات</string>
+    <string name="ui_pallet_scanner" formatted="false">المستندات والإثباتات</string>
     <string name="ui_document_scanner" formatted="false">ماسح التحقق من المستندات</string>
     <string name="ui_picking_control" formatted="false">فحص تجهيز الطلب</string>
     <string name="ui_picking_control_hint" formatted="false">اقرأ قائمة التجهيز وتحقق من المنتجات والكميات</string>
@@ -204,7 +204,7 @@
     <string name="ui_wizard_type" formatted="false">النوع</string>
     <string name="ui_wizard_count" formatted="false">الكمية</string>
     <string name="ui_wizard_type_question" formatted="false">ماذا تريد مسحه؟</string>
-    <string name="ui_wizard_box" formatted="false">المسح والعد</string>
+    <string name="ui_wizard_box" formatted="false">فحص المسح</string>
     <string name="ui_wizard_stack" formatted="false">رصة منفصلة</string>
     <string name="ui_wizard_box_hint" formatted="false">مع علامات وصور تفصيلية</string>
     <string name="ui_wizard_stack_hint" formatted="false">مسح مباشر دون علامات</string>
@@ -261,7 +261,7 @@
     <string name="ui_pl_not_scanned" formatted="false">لم يُمسح بعد</string>
     <string name="ui_pl_adjust" formatted="false">تعديل قائمة التجهيز</string>
     <string name="ui_pl_continue" formatted="false">المتابعة إلى المنتجات</string>
-    <string name="ui_pl_control" formatted="false">المسح والعد</string>
+    <string name="ui_pl_control" formatted="false">فحص المسح</string>
     <string name="ui_pl_reviewed" formatted="false">تمت المراجعة يدويًا</string>
     <string name="ui_pl_matched" formatted="false">جميع الصناديق وبنود قائمة التجهيز متطابقة.</string>
     <string name="ui_pl_not_complete" formatted="false">الفحص لم يكتمل بعد</string>

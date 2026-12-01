@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_boxes_menu">Kartons &amp; Mengen</string>
+    <string name="ui_wi_address_book">Adressbuch</string>
+    <string name="ui_wi_return">Rücksendungen</string>
+    <string name="ui_wi_shipment">Sendung erstellen</string>
+    <string name="ui_wi_packing">Kartons packen</string>
+    <string name="ui_wi_folders">Kundenordner in Outlook</string>
+    <string name="ui_wi_shipping_email">Versandbestätigung per E-Mail</string>
+    <string name="ui_wi_pickup_email">Abholanfrage mailen</string>
+    <string name="ui_wi_signature">Outlook-Signatur</string>
+    <string name="ui_wi_import_pack">Anleitungen importieren</string>
+    <string name="ui_wi_missing_pack">Importiere zuerst das private Anleitungspaket.</string>
+    <string name="ui_wi_pack_error">Import fehlgeschlagen. Vorherige Anleitungen bleiben erhalten.</string>
+    <string name="ui_wi_no_viewer">Keine App zum Öffnen dieses Dokuments verfügbar.</string>
+    <string name="ui_wi_importing">Anleitungen werden importiert…</string>
+</resources>

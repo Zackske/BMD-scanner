@@ -1,7 +1,7 @@
 <resources>
-    <string name="ui_bmd_control" formatted="false">Scanner et compter</string>
+    <string name="ui_bmd_control" formatted="false">Contrôle des produits</string>
     <string name="ui_generic_scan" formatted="false">Scanner QR</string>
-    <string name="ui_pallet_scanner" formatted="false">Capture de documents</string>
+    <string name="ui_pallet_scanner" formatted="false">Documents et preuves</string>
     <string name="ui_document_scanner" formatted="false">Scanner contrôle documentaire</string>
     <string name="ui_picking_control" formatted="false">Contrôle de préparation</string>
     <string name="ui_picking_control_hint" formatted="false">Lire la liste et vérifier les produits et quantités</string>

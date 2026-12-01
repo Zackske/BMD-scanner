@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_boxes_menu">Коробки й кількість</string>
+    <string name="ui_wi_address_book">Адресна книга</string>
+    <string name="ui_wi_return">Повернення відправлень</string>
+    <string name="ui_wi_shipment">Створити відправлення</string>
+    <string name="ui_wi_packing">Пакування коробок</string>
+    <string name="ui_wi_folders">Папки клієнтів в Outlook</string>
+    <string name="ui_wi_shipping_email">Лист про відправлення</string>
+    <string name="ui_wi_pickup_email">Надіслати запит на забір</string>
+    <string name="ui_wi_signature">Підпис Outlook</string>
+    <string name="ui_wi_import_pack">Імпорт інструкцій</string>
+    <string name="ui_wi_missing_pack">Спочатку імпортуйте приватний пакет інструкцій.</string>
+    <string name="ui_wi_pack_error">Імпорт не вдався. Попередні інструкції збережено.</string>
+    <string name="ui_wi_no_viewer">Немає програми для відкриття документа.</string>
+    <string name="ui_wi_importing">Імпорт інструкцій…</string>
+</resources>

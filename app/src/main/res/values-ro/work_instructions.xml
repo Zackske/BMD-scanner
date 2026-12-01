@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_boxes_menu">Cutii și cantități</string>
+    <string name="ui_wi_address_book">Agendă de adrese</string>
+    <string name="ui_wi_return">Expedieri de retur</string>
+    <string name="ui_wi_shipment">Creează o expediere</string>
+    <string name="ui_wi_packing">Ambalarea cutiilor</string>
+    <string name="ui_wi_folders">Foldere clienți Outlook</string>
+    <string name="ui_wi_shipping_email">Email de confirmare a expedierii</string>
+    <string name="ui_wi_pickup_email">Trimite cererea de ridicare</string>
+    <string name="ui_wi_signature">Semnătură Outlook</string>
+    <string name="ui_wi_import_pack">Importă instrucțiuni</string>
+    <string name="ui_wi_missing_pack">Importă mai întâi pachetul privat de instrucțiuni.</string>
+    <string name="ui_wi_pack_error">Import nereușit. Instrucțiunile anterioare sunt păstrate.</string>
+    <string name="ui_wi_no_viewer">Nu există aplicație pentru deschiderea documentului.</string>
+    <string name="ui_wi_importing">Se importă instrucțiunile…</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_boxes_menu">Boxes &amp; quantities</string>
+    <string name="ui_wi_address_book">Address book</string>
+    <string name="ui_wi_return">Return shipments</string>
+    <string name="ui_wi_shipment">Create a shipment</string>
+    <string name="ui_wi_packing">Packing boxes</string>
+    <string name="ui_wi_folders">Outlook customer folders</string>
+    <string name="ui_wi_shipping_email">Shipping email</string>
+    <string name="ui_wi_pickup_email">Email a pickup request</string>
+    <string name="ui_wi_signature">Outlook signature</string>
+    <string name="ui_wi_import_pack">Import instructions</string>
+    <string name="ui_wi_missing_pack">Import the private instruction package first.</string>
+    <string name="ui_wi_pack_error">Import failed. The previous instructions are retained.</string>
+    <string name="ui_wi_no_viewer">No app is available to open this document.</string>
+    <string name="ui_wi_importing">Importing instructions…</string>
+</resources>

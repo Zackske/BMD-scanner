@@ -107,7 +107,7 @@
     <string name="ui_theme_violet" formatted="false">魔法</string>
     <string name="ui_theme_blue" formatted="false">海洋</string>
     <string name="ui_theme_red" formatted="false">余烬</string>
-    <string name="ui_box_scan" formatted="false">扫描并计数</string>
+    <string name="ui_box_scan" formatted="false">扫描核对</string>
     <string name="ui_live_scan" formatted="false">实时扫描</string>
     <string name="ui_count_question" formatted="false">此箱中预计有多少件产品？</string>
     <string name="ui_expected_count" formatted="false">预计数量</string>
@@ -146,9 +146,9 @@
     <string name="ui_marker_setup" formatted="false">请先放置 4 个标记</string>
     <string name="ui_marker_ack" formatted="false">明白 · 第 1 张照片</string>
     <string name="ui_marker_info" formatted="false">标记说明</string>
-    <string name="ui_bmd_control" formatted="false">扫描并计数</string>
+    <string name="ui_bmd_control" formatted="false">产品检查</string>
     <string name="ui_generic_scan" formatted="false">二维码扫描器</string>
-    <string name="ui_pallet_scanner" formatted="false">拍摄文档</string>
+    <string name="ui_pallet_scanner" formatted="false">文件与凭证</string>
     <string name="ui_document_scanner" formatted="false">文档核查扫描器</string>
     <string name="ui_picking_control" formatted="false">拣货核查</string>
     <string name="ui_picking_control_hint" formatted="false">读取拣货单，核查全部产品和数量</string>
@@ -204,7 +204,7 @@
     <string name="ui_wizard_type" formatted="false">类型</string>
     <string name="ui_wizard_count" formatted="false">数量</string>
     <string name="ui_wizard_type_question" formatted="false">您想扫描什么？</string>
-    <string name="ui_wizard_box" formatted="false">扫描并计数</string>
+    <string name="ui_wizard_box" formatted="false">扫描核对</string>
     <string name="ui_wizard_stack" formatted="false">散放堆叠</string>
     <string name="ui_wizard_box_hint" formatted="false">使用标记和细节照片</string>
     <string name="ui_wizard_stack_hint" formatted="false">直接扫描，无需标记</string>
@@ -261,7 +261,7 @@
     <string name="ui_pl_not_scanned" formatted="false">尚未扫描</string>
     <string name="ui_pl_adjust" formatted="false">编辑拣货单</string>
     <string name="ui_pl_continue" formatted="false">继续核查产品</string>
-    <string name="ui_pl_control" formatted="false">扫描并计数</string>
+    <string name="ui_pl_control" formatted="false">扫描核对</string>
     <string name="ui_pl_reviewed" formatted="false">已人工核查</string>
     <string name="ui_pl_matched" formatted="false">所有箱子与拣货单各行均相符。</string>
     <string name="ui_pl_not_complete" formatted="false">核查尚未完成</string>

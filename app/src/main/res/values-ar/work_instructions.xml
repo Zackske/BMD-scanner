@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_boxes_menu">الصناديق والكميات</string>
+    <string name="ui_wi_address_book">دفتر العناوين</string>
+    <string name="ui_wi_return">شحنات الإرجاع</string>
+    <string name="ui_wi_shipment">إنشاء شحنة</string>
+    <string name="ui_wi_packing">تعبئة الصناديق</string>
+    <string name="ui_wi_folders">مجلدات العملاء في Outlook</string>
+    <string name="ui_wi_shipping_email">رسالة تأكيد الشحن</string>
+    <string name="ui_wi_pickup_email">إرسال طلب استلام بالبريد</string>
+    <string name="ui_wi_signature">توقيع Outlook</string>
+    <string name="ui_wi_import_pack">استيراد التعليمات</string>
+    <string name="ui_wi_missing_pack">استورد حزمة التعليمات الخاصة أولاً.</string>
+    <string name="ui_wi_pack_error">فشل الاستيراد. تم الاحتفاظ بالتعليمات السابقة.</string>
+    <string name="ui_wi_no_viewer">لا يوجد تطبيق لفتح هذا المستند.</string>
+    <string name="ui_wi_importing">جارٍ استيراد التعليمات…</string>
+</resources>

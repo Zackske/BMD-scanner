@@ -4,7 +4,7 @@
     <string name="ui_wizard_type" formatted="false">प्रकार</string>
     <string name="ui_wizard_count" formatted="false">संख्या</string>
     <string name="ui_wizard_type_question" formatted="false">आप क्या स्कैन करना चाहते हैं?</string>
-    <string name="ui_wizard_box" formatted="false">स्कैन करें और गिनें</string>
+    <string name="ui_wizard_box" formatted="false">स्कैन जाँच</string>
     <string name="ui_wizard_stack" formatted="false">अलग ढेर</string>
     <string name="ui_wizard_box_hint" formatted="false">मार्कर और विस्तृत फ़ोटो के साथ</string>
     <string name="ui_wizard_stack_hint" formatted="false">बिना मार्कर सीधे स्कैन करें</string>

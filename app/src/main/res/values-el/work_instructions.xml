@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_boxes_menu">Κουτιά και ποσότητες</string>
+    <string name="ui_wi_address_book">Βιβλίο διευθύνσεων</string>
+    <string name="ui_wi_return">Αποστολές επιστροφής</string>
+    <string name="ui_wi_shipment">Δημιουργία αποστολής</string>
+    <string name="ui_wi_packing">Συσκευασία κιβωτίων</string>
+    <string name="ui_wi_folders">Φάκελοι πελατών Outlook</string>
+    <string name="ui_wi_shipping_email">Email επιβεβαίωσης αποστολής</string>
+    <string name="ui_wi_pickup_email">Αίτημα παραλαβής με email</string>
+    <string name="ui_wi_signature">Υπογραφή Outlook</string>
+    <string name="ui_wi_import_pack">Εισαγωγή οδηγιών</string>
+    <string name="ui_wi_missing_pack">Εισαγάγετε πρώτα το ιδιωτικό πακέτο οδηγιών.</string>
+    <string name="ui_wi_pack_error">Η εισαγωγή απέτυχε. Οι προηγούμενες οδηγίες διατηρούνται.</string>
+    <string name="ui_wi_no_viewer">Δεν υπάρχει εφαρμογή για το έγγραφο.</string>
+    <string name="ui_wi_importing">Εισαγωγή οδηγιών…</string>
+</resources>

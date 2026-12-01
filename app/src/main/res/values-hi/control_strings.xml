@@ -1,7 +1,7 @@
 <resources>
-    <string name="ui_bmd_control" formatted="false">स्कैन करें और गिनें</string>
+    <string name="ui_bmd_control" formatted="false">उत्पाद जाँच</string>
     <string name="ui_generic_scan" formatted="false">QR स्कैनर</string>
-    <string name="ui_pallet_scanner" formatted="false">दस्तावेज़ कैप्चर</string>
+    <string name="ui_pallet_scanner" formatted="false">दस्तावेज़ और प्रमाण</string>
     <string name="ui_document_scanner" formatted="false">दस्तावेज़ जाँच स्कैनर</string>
     <string name="ui_picking_control" formatted="false">पिकिंग जाँच</string>
     <string name="ui_picking_control_hint" formatted="false">पिकलिस्ट पढ़ें और उत्पाद व मात्रा जाँचें</string>

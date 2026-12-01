@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_boxes_menu">डिब्बे और संख्या</string>
+    <string name="ui_wi_address_book">पता पुस्तिका</string>
+    <string name="ui_wi_return">वापसी शिपमेंट</string>
+    <string name="ui_wi_shipment">शिपमेंट बनाएँ</string>
+    <string name="ui_wi_packing">डिब्बे पैक करना</string>
+    <string name="ui_wi_folders">Outlook ग्राहक फ़ोल्डर</string>
+    <string name="ui_wi_shipping_email">शिपिंग पुष्टि ईमेल</string>
+    <string name="ui_wi_pickup_email">पिकअप अनुरोध ईमेल करें</string>
+    <string name="ui_wi_signature">Outlook हस्ताक्षर</string>
+    <string name="ui_wi_import_pack">निर्देश आयात करें</string>
+    <string name="ui_wi_missing_pack">पहले निजी निर्देश पैकेज आयात करें।</string>
+    <string name="ui_wi_pack_error">आयात विफल। पिछले निर्देश सुरक्षित हैं।</string>
+    <string name="ui_wi_no_viewer">यह दस्तावेज़ खोलने के लिए कोई ऐप नहीं है।</string>
+    <string name="ui_wi_importing">निर्देश आयात हो रहे हैं…</string>
+</resources>

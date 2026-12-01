@@ -4,7 +4,7 @@
     <string name="ui_wizard_type" formatted="false">Tür</string>
     <string name="ui_wizard_count" formatted="false">Adet</string>
     <string name="ui_wizard_type_question" formatted="false">Ne taramak istiyorsunuz?</string>
-    <string name="ui_wizard_box" formatted="false">Tara ve say</string>
+    <string name="ui_wizard_box" formatted="false">Tarama kontrolü</string>
     <string name="ui_wizard_stack" formatted="false">Tek yığın</string>
     <string name="ui_wizard_box_hint" formatted="false">İşaretler ve ayrıntı fotoğraflarıyla</string>
     <string name="ui_wizard_stack_hint" formatted="false">İşaret olmadan doğrudan tarama</string>

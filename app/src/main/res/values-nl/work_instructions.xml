@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_boxes_menu">Dozen &amp; aantallen</string>
+    <string name="ui_wi_address_book">Adresboek</string>
+    <string name="ui_wi_return">Retourzendingen</string>
+    <string name="ui_wi_shipment">Zending maken</string>
+    <string name="ui_wi_packing">Dozen inpakken</string>
+    <string name="ui_wi_folders">Klantmappen in Outlook</string>
+    <string name="ui_wi_shipping_email">Verzendbevestiging mailen</string>
+    <string name="ui_wi_pickup_email">Ophaling aanvraag mailen</string>
+    <string name="ui_wi_signature">Handtekening Outlook</string>
+    <string name="ui_wi_import_pack">Instructies importeren</string>
+    <string name="ui_wi_missing_pack">Importeer eerst het privé-instructiepakket.</string>
+    <string name="ui_wi_pack_error">Importeren mislukt. De vorige instructies blijven behouden.</string>
+    <string name="ui_wi_no_viewer">Er is geen app beschikbaar om dit document te openen.</string>
+    <string name="ui_wi_importing">Instructies importeren…</string>
+</resources>

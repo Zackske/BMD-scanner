@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_boxes_menu">Cartons et quantités</string>
+    <string name="ui_wi_address_book">Carnet d’adresses</string>
+    <string name="ui_wi_return">Envois de retour</string>
+    <string name="ui_wi_shipment">Créer un envoi</string>
+    <string name="ui_wi_packing">Emballer les cartons</string>
+    <string name="ui_wi_folders">Dossiers clients Outlook</string>
+    <string name="ui_wi_shipping_email">E-mail de confirmation d’envoi</string>
+    <string name="ui_wi_pickup_email">Envoyer une demande d’enlèvement</string>
+    <string name="ui_wi_signature">Signature Outlook</string>
+    <string name="ui_wi_import_pack">Importer les instructions</string>
+    <string name="ui_wi_missing_pack">Importez d’abord le paquet privé d’instructions.</string>
+    <string name="ui_wi_pack_error">Échec de l’importation. Les instructions précédentes sont conservées.</string>
+    <string name="ui_wi_no_viewer">Aucune application ne peut ouvrir ce document.</string>
+    <string name="ui_wi_importing">Importation des instructions…</string>
+</resources>

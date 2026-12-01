@@ -1,7 +1,7 @@
 <resources>
-    <string name="ui_bmd_control" formatted="false">Tara ve say</string>
+    <string name="ui_bmd_control" formatted="false">Ürün kontrolü</string>
     <string name="ui_generic_scan" formatted="false">QR tarayıcı</string>
-    <string name="ui_pallet_scanner" formatted="false">Belge yakalama</string>
+    <string name="ui_pallet_scanner" formatted="false">Belgeler ve kanıtlar</string>
     <string name="ui_document_scanner" formatted="false">Belge kontrol tarayıcı</string>
     <string name="ui_picking_control" formatted="false">Toplama kontrolü</string>
     <string name="ui_picking_control_hint" formatted="false">Toplama listesini oku, ürünleri ve adetleri kontrol et</string>

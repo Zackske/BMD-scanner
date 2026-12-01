@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_boxes_menu">Kutular ve adetler</string>
+    <string name="ui_wi_address_book">Adres defteri</string>
+    <string name="ui_wi_return">İade gönderileri</string>
+    <string name="ui_wi_shipment">Gönderi oluşturma</string>
+    <string name="ui_wi_packing">Kutu paketleme</string>
+    <string name="ui_wi_folders">Outlook müşteri klasörleri</string>
+    <string name="ui_wi_shipping_email">Gönderi onay e-postası</string>
+    <string name="ui_wi_pickup_email">Teslim alma talebi gönderme</string>
+    <string name="ui_wi_signature">Outlook imzası</string>
+    <string name="ui_wi_import_pack">Talimatları içe aktar</string>
+    <string name="ui_wi_missing_pack">Önce özel talimat paketini içe aktarın.</string>
+    <string name="ui_wi_pack_error">İçe aktarma başarısız. Önceki talimatlar korundu.</string>
+    <string name="ui_wi_no_viewer">Bu belgeyi açacak uygulama yok.</string>
+    <string name="ui_wi_importing">Talimatlar içe aktarılıyor…</string>
+</resources>

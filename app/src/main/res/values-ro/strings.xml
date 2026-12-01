@@ -107,7 +107,7 @@
     <string name="ui_theme_violet" formatted="false">Magie</string>
     <string name="ui_theme_blue" formatted="false">Ocean</string>
     <string name="ui_theme_red" formatted="false">Jar</string>
-    <string name="ui_box_scan" formatted="false">Scanează și numără</string>
+    <string name="ui_box_scan" formatted="false">Control scanare</string>
     <string name="ui_live_scan" formatted="false">Scanare în timp real</string>
     <string name="ui_count_question" formatted="false">Câte produse aștepți în această cutie?</string>
     <string name="ui_expected_count" formatted="false">Număr așteptat</string>
@@ -146,9 +146,9 @@
     <string name="ui_marker_setup" formatted="false">Așază mai întâi cele 4 marcaje</string>
     <string name="ui_marker_ack" formatted="false">Am înțeles · fotografia 1</string>
     <string name="ui_marker_info" formatted="false">Instrucțiuni pentru marcaje</string>
-    <string name="ui_bmd_control" formatted="false">Scanează și numără</string>
+    <string name="ui_bmd_control" formatted="false">Control produse</string>
     <string name="ui_generic_scan" formatted="false">Scaner QR</string>
-    <string name="ui_pallet_scanner" formatted="false">Captură documente</string>
+    <string name="ui_pallet_scanner" formatted="false">Documente și dovezi</string>
     <string name="ui_document_scanner" formatted="false">Scaner verificare documente</string>
     <string name="ui_picking_control" formatted="false">Verificare pregătire comandă</string>
     <string name="ui_picking_control_hint" formatted="false">Citește lista de pregătire și verifică produsele și cantitățile</string>
@@ -204,7 +204,7 @@
     <string name="ui_wizard_type" formatted="false">Tip</string>
     <string name="ui_wizard_count" formatted="false">Cantitate</string>
     <string name="ui_wizard_type_question" formatted="false">Ce dorești să scanezi?</string>
-    <string name="ui_wizard_box" formatted="false">Scanează și numără</string>
+    <string name="ui_wizard_box" formatted="false">Control scanare</string>
     <string name="ui_wizard_stack" formatted="false">Stivă separată</string>
     <string name="ui_wizard_box_hint" formatted="false">Cu marcaje și fotografii de detaliu</string>
     <string name="ui_wizard_stack_hint" formatted="false">Scanează direct, fără marcaje</string>
@@ -261,7 +261,7 @@
     <string name="ui_pl_not_scanned" formatted="false">Încă nescanat</string>
     <string name="ui_pl_adjust" formatted="false">Editează lista de pregătire</string>
     <string name="ui_pl_continue" formatted="false">Continuă la produse</string>
-    <string name="ui_pl_control" formatted="false">Scanează și numără</string>
+    <string name="ui_pl_control" formatted="false">Control scanare</string>
     <string name="ui_pl_reviewed" formatted="false">Verificat manual</string>
     <string name="ui_pl_matched" formatted="false">Toate cutiile și liniile listei de pregătire corespund.</string>
     <string name="ui_pl_not_complete" formatted="false">Verificarea nu este încă finalizată</string>

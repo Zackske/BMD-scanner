@@ -107,7 +107,7 @@
     <string name="ui_theme_violet" formatted="false">Μαγεία</string>
     <string name="ui_theme_blue" formatted="false">Ωκεανός</string>
     <string name="ui_theme_red" formatted="false">Φλόγα</string>
-    <string name="ui_box_scan" formatted="false">Σάρωση και καταμέτρηση</string>
+    <string name="ui_box_scan" formatted="false">Έλεγχος σάρωσης</string>
     <string name="ui_live_scan" formatted="false">Ζωντανή σάρωση</string>
     <string name="ui_count_question" formatted="false">Πόσα προϊόντα αναμένετε σε αυτό το κουτί;</string>
     <string name="ui_expected_count" formatted="false">Αναμενόμενος αριθμός</string>
@@ -146,9 +146,9 @@
     <string name="ui_marker_setup" formatted="false">Τοποθετήστε πρώτα τις 4 σημάνσεις</string>
     <string name="ui_marker_ack" formatted="false">Κατάλαβα · φωτογραφία 1</string>
     <string name="ui_marker_info" formatted="false">Οδηγίες σημάνσεων</string>
-    <string name="ui_bmd_control" formatted="false">Σάρωση και καταμέτρηση</string>
+    <string name="ui_bmd_control" formatted="false">Έλεγχος προϊόντων</string>
     <string name="ui_generic_scan" formatted="false">Σαρωτής QR</string>
-    <string name="ui_pallet_scanner" formatted="false">Καταγραφή εγγράφων</string>
+    <string name="ui_pallet_scanner" formatted="false">Έγγραφα και αποδεικτικά</string>
     <string name="ui_document_scanner" formatted="false">Σαρωτής ελέγχου εγγράφων</string>
     <string name="ui_picking_control" formatted="false">Έλεγχος συλλογής</string>
     <string name="ui_picking_control_hint" formatted="false">Διαβάστε τη λίστα συλλογής και ελέγξτε προϊόντα και ποσότητες</string>
@@ -204,7 +204,7 @@
     <string name="ui_wizard_type" formatted="false">Τύπος</string>
     <string name="ui_wizard_count" formatted="false">Ποσότητα</string>
     <string name="ui_wizard_type_question" formatted="false">Τι θέλετε να σαρώσετε;</string>
-    <string name="ui_wizard_box" formatted="false">Σάρωση και καταμέτρηση</string>
+    <string name="ui_wizard_box" formatted="false">Έλεγχος σάρωσης</string>
     <string name="ui_wizard_stack" formatted="false">Μεμονωμένη στοίβα</string>
     <string name="ui_wizard_box_hint" formatted="false">Με σημάνσεις και λεπτομερείς φωτογραφίες</string>
     <string name="ui_wizard_stack_hint" formatted="false">Άμεση σάρωση, χωρίς σημάνσεις</string>
@@ -261,7 +261,7 @@
     <string name="ui_pl_not_scanned" formatted="false">Δεν σαρώθηκε ακόμη</string>
     <string name="ui_pl_adjust" formatted="false">Επεξεργασία λίστας συλλογής</string>
     <string name="ui_pl_continue" formatted="false">Συνέχεια στα προϊόντα</string>
-    <string name="ui_pl_control" formatted="false">Σάρωση και καταμέτρηση</string>
+    <string name="ui_pl_control" formatted="false">Έλεγχος σάρωσης</string>
     <string name="ui_pl_reviewed" formatted="false">Ελέγχθηκε χειροκίνητα</string>
     <string name="ui_pl_matched" formatted="false">Όλα τα κουτιά και οι γραμμές της λίστας συλλογής συμφωνούν.</string>
     <string name="ui_pl_not_complete" formatted="false">Ο έλεγχος δεν ολοκληρώθηκε ακόμη</string>

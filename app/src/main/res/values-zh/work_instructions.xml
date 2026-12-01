@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_boxes_menu">纸箱与数量</string>
+    <string name="ui_wi_address_book">地址簿</string>
+    <string name="ui_wi_return">退货运输</string>
+    <string name="ui_wi_shipment">创建货件</string>
+    <string name="ui_wi_packing">装箱</string>
+    <string name="ui_wi_folders">Outlook 客户文件夹</string>
+    <string name="ui_wi_shipping_email">发送发货确认邮件</string>
+    <string name="ui_wi_pickup_email">发送取件申请邮件</string>
+    <string name="ui_wi_signature">Outlook 签名</string>
+    <string name="ui_wi_import_pack">导入操作指南</string>
+    <string name="ui_wi_missing_pack">请先导入私人操作指南包。</string>
+    <string name="ui_wi_pack_error">导入失败，已保留原有指南。</string>
+    <string name="ui_wi_no_viewer">没有可打开此文档的应用。</string>
+    <string name="ui_wi_importing">正在导入指南…</string>
+</resources>
