@@ -27,7 +27,14 @@ adb emu sensor set acceleration 0:9.8:0
 sensor_pid=$!
 status=0
 classes="${BMD_ANDROID_CLASSES:-com.bmd.scanner.DesignValidationTest,com.bmd.scanner.CameraControlsTest,com.bmd.scanner.NativeBulkTest,com.bmd.scanner.GuidedBoxTest,com.bmd.scanner.ThemeIntegrationTest,com.bmd.scanner.ScanWizardTest,com.bmd.scanner.MetalRenderingTest}"
-timeout 45m gradle --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx1024m -Dfile.encoding=UTF-8" :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="$classes" || status=$?
+# Check translated header bounds before the slower portal/theme walkthroughs.
+# The complete suite still runs and supplies the final evidence on success.
+if [ "$suite" = "portal-menus" ]; then
+  timeout 5m gradle --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx1024m -Dfile.encoding=UTF-8" :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="com.bmd.scanner.CustomerPortalTest#menuTitlesFitTheirMeasuredBoundsInEveryLanguage" || status=$?
+fi
+if [ "$status" -eq 0 ]; then
+  timeout 45m gradle --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx1024m -Dfile.encoding=UTF-8" :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="$classes" || status=$?
+fi
 kill "$sensor_pid" 2>/dev/null || true
 kill "$log_pid" 2>/dev/null || true
 pull_status=0
@@ -53,4 +60,5 @@ if [ "$suite" = "order-workflow" ] && [ "$status" -eq 0 ]; then
 fi
 cp -R app/build/outputs/androidTest-results "device-screenshots/$suite/results" 2>/dev/null || true
 exit "$status"
+
 

@@ -67,14 +67,16 @@ final class MenuHeader extends ViewGroup {
         float maxSize=(homeSpacing?36:prominent?34:26)*visualScale,maxArt=(homeSpacing?76:prominent?52:38)*visualScale;
         int button=dp(available<=dp(360)?48:84),art=titleOnly?0:dp(maxArt),reserved=button+dp(24),gap=titleOnly?0:dp(8);
         back.measure(MeasureSpec.makeMeasureSpec(button,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(button,MeasureSpec.EXACTLY));
-        int titleLimit=Math.max(dp(32),available-2*reserved-art-gap),inkLimit=Math.max(1,titleLimit-dp(8));
+        int titleLimit=Math.max(dp(32),available-2*reserved-art-gap),inkLimit=Math.max(1,titleLimit-dp(12));
         float scaled=getResources().getDisplayMetrics().scaledDensity,size=maxSize;
         android.text.TextPaint probe=new android.text.TextPaint(title.getPaint());
         probe.setTextSize(size*scaled);
-        while(size>16*visualScale&&android.text.Layout.getDesiredWidth(title.getText(),probe)>inkLimit){size-=.5f;probe.setTextSize(size*scaled);if(prominent&&!titleOnly){art=dp(Math.max(32*visualScale,maxArt*size/maxSize));titleLimit=Math.max(dp(32),available-2*reserved-art-gap);inkLimit=Math.max(1,titleLimit-dp(8));}}
+        while(size>16*visualScale&&android.text.Layout.getDesiredWidth(title.getText(),probe)>inkLimit){size-=.5f;probe.setTextSize(size*scaled);if(prominent&&!titleOnly){art=dp(Math.max(32*visualScale,maxArt*size/maxSize));titleLimit=Math.max(dp(32),available-2*reserved-art-gap);inkLimit=Math.max(1,titleLimit-dp(12));}}
         icon.measure(MeasureSpec.makeMeasureSpec(art,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(art,MeasureSpec.EXACTLY));
         if(Math.abs(title.getTextSize()-size*scaled)>.1f)title.setTextSize(TypedValue.COMPLEX_UNIT_PX,size*scaled);
-        int titleWidth=Math.min(titleLimit,(int)Math.ceil(android.text.Layout.getDesiredWidth(title.getText(),probe))+dp(8)+2);
+        // Use the full symmetric title slot. Tight desired-width bounds can lose
+        // pixels when Android applies italic shaping and integer line metrics.
+        int titleWidth=titleLimit;
         title.measure(MeasureSpec.makeMeasureSpec(Math.max(1,titleWidth),MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(dp(160),MeasureSpec.AT_MOST));
         boolean hasSubtitle=subtitle.getVisibility()!=GONE;
         subtitle.setGravity(Gravity.CENTER);
