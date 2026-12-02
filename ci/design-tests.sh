@@ -30,10 +30,10 @@ classes="${BMD_ANDROID_CLASSES:-com.bmd.scanner.DesignValidationTest,com.bmd.sca
 # Check translated header bounds before the slower portal/theme walkthroughs.
 # The complete suite still runs and supplies the final evidence on success.
 if [ "$suite" = "portal-menus" ]; then
-  timeout 5m gradle --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx1024m -Dfile.encoding=UTF-8" :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="com.bmd.scanner.CustomerPortalTest#menuTitlesFitTheirMeasuredBoundsInEveryLanguage" || status=$?
+  timeout 5m gradle --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx2048m -Dfile.encoding=UTF-8" :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="com.bmd.scanner.CustomerPortalTest#menuTitlesFitTheirMeasuredBoundsInEveryLanguage" || status=$?
 fi
 if [ "$status" -eq 0 ]; then
-  timeout 45m gradle --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx1024m -Dfile.encoding=UTF-8" :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="$classes" || status=$?
+  timeout 45m gradle --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx2048m -Dfile.encoding=UTF-8" :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="$classes" || status=$?
 fi
 kill "$sensor_pid" 2>/dev/null || true
 kill "$log_pid" 2>/dev/null || true
