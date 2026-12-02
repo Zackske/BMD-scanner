@@ -5,10 +5,10 @@ import android.graphics.*;
 import android.text.Layout;
 import android.text.TextPaint;
 import android.view.Gravity;
-import android.widget.TextView;
+import androidx.appcompat.widget.AppCompatTextView;
 
 /** Shaped, translated menu text with the shared silver-rule wordmark treatment. */
-final class HeaderWordmark extends TextView {
+final class HeaderWordmark extends AppCompatTextView {
     private static final int[] SILVER={0xffffffff,0xffd7e5ef,0xff9bb0c0,0xfff3f8fc};
     HeaderWordmark(Context context){super(context);}
     static void rules(Canvas canvas,float left,float right,float top,float bottom,float stroke){
@@ -34,3 +34,4 @@ final class HeaderWordmark extends TextView {
         drawRules(canvas,4*density,getWidth()-4*density,2*density,getHeight()-2*density,density,SILVER);
     }
 }
+
