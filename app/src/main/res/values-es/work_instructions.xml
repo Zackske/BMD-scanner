@@ -14,4 +14,5 @@
     <string name="ui_wi_pack_error">Error al importar. Se conservan las instrucciones anteriores.</string>
     <string name="ui_wi_no_viewer">No hay una aplicación para abrir el documento.</string>
     <string name="ui_wi_importing">Importando instrucciones…</string>
+    <string name="ui_wi_cancel">Cancelar envío</string>
 </resources>

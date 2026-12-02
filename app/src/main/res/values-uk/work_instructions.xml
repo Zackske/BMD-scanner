@@ -14,4 +14,5 @@
     <string name="ui_wi_pack_error">Імпорт не вдався. Попередні інструкції збережено.</string>
     <string name="ui_wi_no_viewer">Немає програми для відкриття документа.</string>
     <string name="ui_wi_importing">Імпорт інструкцій…</string>
+    <string name="ui_wi_cancel">Скасувати відправлення</string>
 </resources>

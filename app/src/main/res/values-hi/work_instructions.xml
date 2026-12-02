@@ -14,4 +14,5 @@
     <string name="ui_wi_pack_error">आयात विफल। पिछले निर्देश सुरक्षित हैं।</string>
     <string name="ui_wi_no_viewer">यह दस्तावेज़ खोलने के लिए कोई ऐप नहीं है।</string>
     <string name="ui_wi_importing">निर्देश आयात हो रहे हैं…</string>
+    <string name="ui_wi_cancel">शिपमेंट रद्द करें</string>
 </resources>

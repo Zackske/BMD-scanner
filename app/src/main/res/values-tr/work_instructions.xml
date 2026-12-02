@@ -14,4 +14,5 @@
     <string name="ui_wi_pack_error">İçe aktarma başarısız. Önceki talimatlar korundu.</string>
     <string name="ui_wi_no_viewer">Bu belgeyi açacak uygulama yok.</string>
     <string name="ui_wi_importing">Talimatlar içe aktarılıyor…</string>
+    <string name="ui_wi_cancel">Gönderiyi iptal et</string>
 </resources>

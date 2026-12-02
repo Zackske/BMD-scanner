@@ -14,4 +14,5 @@
     <string name="ui_wi_pack_error">Import fehlgeschlagen. Vorherige Anleitungen bleiben erhalten.</string>
     <string name="ui_wi_no_viewer">Keine App zum Öffnen dieses Dokuments verfügbar.</string>
     <string name="ui_wi_importing">Anleitungen werden importiert…</string>
+    <string name="ui_wi_cancel">Sendung stornieren</string>
 </resources>

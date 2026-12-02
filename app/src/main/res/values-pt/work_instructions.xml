@@ -14,4 +14,5 @@
     <string name="ui_wi_pack_error">Falha na importação. As instruções anteriores foram mantidas.</string>
     <string name="ui_wi_no_viewer">Não há aplicação para abrir o documento.</string>
     <string name="ui_wi_importing">A importar instruções…</string>
+    <string name="ui_wi_cancel">Cancelar envio</string>
 </resources>

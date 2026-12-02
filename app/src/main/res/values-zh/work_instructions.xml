@@ -14,4 +14,5 @@
     <string name="ui_wi_pack_error">导入失败，已保留原有指南。</string>
     <string name="ui_wi_no_viewer">没有可打开此文档的应用。</string>
     <string name="ui_wi_importing">正在导入指南…</string>
+    <string name="ui_wi_cancel">取消货件</string>
 </resources>

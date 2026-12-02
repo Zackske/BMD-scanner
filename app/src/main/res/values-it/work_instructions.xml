@@ -14,4 +14,5 @@
     <string name="ui_wi_pack_error">Importazione non riuscita. Le istruzioni precedenti sono conservate.</string>
     <string name="ui_wi_no_viewer">Nessuna app disponibile per aprire il documento.</string>
     <string name="ui_wi_importing">Importazione istruzioni…</string>
+    <string name="ui_wi_cancel">Annulla spedizione</string>
 </resources>
