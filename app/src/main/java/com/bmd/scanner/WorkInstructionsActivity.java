@@ -13,25 +13,50 @@ import androidx.core.view.*;
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.text.Normalizer;
+import android.text.Editable;
+import android.text.TextWatcher;
 
 /** Individual offline instruction destinations; original documents stay in private storage. */
 public class WorkInstructionsActivity extends AppCompatActivity {
     WorkflowText words;private String language;private LinearLayout root,grid;private boolean busy;
+    private String query="";private int listY;private ScrollView instructionScroll;private boolean imported;private View importer;
+    private final Map<String,View> tiles=new LinkedHashMap<>();
+    private static final String[] MENU_IDS={"cartons","packing","fedex-shipment","fedex-return","fedex-address","fedex-cancel","dhl-shipment","dhl-return","dhl-address","dhl-cancel","ups-shipment","ups-return","ups-address","ups-cancel","outlook-folders","outlook-signature","pickup-email","shipping-email"};
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final ActivityResultLauncher<String[]> picker=registerForActivityResult(new ActivityResultContracts.OpenDocument(),uri->{if(uri==null)return;busy=true;toast("wi_importing");worker.execute(()->{boolean success=false;try(InputStream in=getContentResolver().openInputStream(uri)){if(in==null)throw new IOException();new WorkInstructionStore(this).importZip(in);success=true;}catch(Exception invalid){/* A rejected package never replaces the previous package. */}boolean ok=success;runOnUiThread(()->{busy=false;if(!isFinishing()&&!isDestroyed()){if(!ok)toast("wi_pack_error");else show();}});});});
-    @Override public void onCreate(Bundle state){ThemeSkin.prepare(this);super.onCreate(state);language=getIntent().getStringExtra("language");if(!Arrays.asList(MainActivity.LANGS).contains(language))language="nl";words=new WorkflowText(this,language);LocaleUi.apply(this,language);ThemeSkin.window(this);setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);WindowCompat.setDecorFitsSystemWindows(getWindow(),false);show();}
+    @Override public void onCreate(Bundle state){ThemeSkin.prepare(this);super.onCreate(state);language=getIntent().getStringExtra("language");if(!Arrays.asList(MainActivity.LANGS).contains(language))language="nl";words=new WorkflowText(this,language);LocaleUi.apply(this,language);ThemeSkin.window(this);setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);WindowCompat.setDecorFitsSystemWindows(getWindow(),false);if(state!=null){query=state.getString("wi-query","");listY=state.getInt("wi-scroll",0);}show();}
+    @Override protected void onSaveInstanceState(Bundle state){state.putString("wi-query",query);state.putInt("wi-scroll",instructionScroll==null?listY:instructionScroll.getScrollY());super.onSaveInstanceState(state);}
     private int dp(float n){return Math.round(n*getResources().getDisplayMetrics().density);}
     private void toast(String key){Toast.makeText(this,words.s(key),Toast.LENGTH_LONG).show();}
     private TextView label(String value){TextView v=new TextView(this);v.setText(value);v.setTextColor(ThemeSkin.active.text);v.setTypeface(ReferenceArt.face(this,false,850));v.setGravity(Gravity.CENTER);v.setIncludeFontPadding(false);v.setPadding(dp(7),dp(5),dp(7),dp(5));return v;}
     private void show(){
+        if(instructionScroll!=null)listY=instructionScroll.getScrollY();
+        imported=new WorkInstructionStore(this).hasImportedPackage();
         root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(14),0,dp(14),dp(12));FrameLayout shell=new FrameLayout(this);shell.addView(new UiArt.Backdrop(this),new FrameLayout.LayoutParams(-1,-1));shell.addView(root,new FrameLayout.LayoutParams(-1,-1));ViewCompat.setOnApplyWindowInsetsListener(shell,(v,i)->{androidx.core.graphics.Insets in=i.getInsets(WindowInsetsCompat.Type.systemBars()|WindowInsetsCompat.Type.displayCutout());v.setPadding(in.left,in.top,in.right,in.bottom);return WindowInsetsCompat.CONSUMED;});setContentView(shell);ViewCompat.requestApplyInsets(shell);
         root.addView(new MenuHeader(this,"book",words.s("work_instructions"),words.s("back"),this::finish),new LinearLayout.LayoutParams(-1,-2));
-        TextView importer=label(words.s("wi_import_pack"));importer.setTextSize(14);importer.setTag("instructions-import");importer.setMinHeight(dp(44));importer.setClickable(true);importer.setFocusable(true);importer.setOnClickListener(v->{if(!busy)picker.launch(new String[]{"application/zip","application/x-zip-compressed","application/octet-stream"});});root.addView(importer,new LinearLayout.LayoutParams(-1,-2));
-        ScrollView scroll=new ScrollView(this);scroll.setTag("work-instructions-scroll");grid=new LinearLayout(this);grid.setOrientation(LinearLayout.VERTICAL);scroll.addView(grid);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        String[] ids={"cartons","packing","fedex-shipment","fedex-return","fedex-address","fedex-cancel","dhl-shipment","dhl-return","dhl-address","dhl-cancel","ups-shipment","ups-return","ups-address","ups-cancel","outlook-folders","shipping-email","pickup-email","outlook-signature"};
-        for(int i=0;i<ids.length;i+=2){LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.TOP);for(int j=0;j<2;j++){if(i+j>=ids.length){row.addView(new View(this),new LinearLayout.LayoutParams(0,dp(180),1));break;}String id=ids[i+j];LinearLayout.LayoutParams cell=new LinearLayout.LayoutParams(0,dp(180),1);if(j==0)cell.setMarginEnd(dp(10));row.addView(tile(id),cell);}LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(12);grid.addView(row,p);}
-        UiArt.Brand brand=new UiArt.Brand(this);LinearLayout.LayoutParams footer=new LinearLayout.LayoutParams(dp(220),dp(68));footer.gravity=Gravity.CENTER;footer.topMargin=dp(12);footer.bottomMargin=dp(20);grid.addView(brand,footer);
+        FrameLayout results=new FrameLayout(this);root.addView(results,new LinearLayout.LayoutParams(-1,0,1));
+        importer=InstructionControls.importer(this,words,()->{if(!busy)picker.launch(new String[]{"application/zip","application/x-zip-compressed","application/octet-stream"});});
+        instructionScroll=new ScrollView(this);instructionScroll.setTag("work-instructions-scroll");instructionScroll.setFillViewport(!imported);instructionScroll.setPadding(0,dp(imported?70:0),0,0);instructionScroll.setClipToPadding(false);grid=new LinearLayout(this);grid.setOrientation(LinearLayout.VERTICAL);grid.setGravity(imported?Gravity.TOP:Gravity.CENTER);instructionScroll.addView(grid);results.addView(instructionScroll,new FrameLayout.LayoutParams(-1,-1));
+        tiles.clear();if(imported)for(String id:MENU_IDS)tiles.put(id,tile(id));renderTiles();
+        InstructionControls.SearchBar search=new InstructionControls.SearchBar(this,words);search.input.setText(query);search.setHasQuery(!query.isEmpty());FrameLayout.LayoutParams searchSpace=new FrameLayout.LayoutParams(-1,dp(52),Gravity.TOP);searchSpace.topMargin=dp(6);results.addView(search,searchSpace);
+        search.setVisibility(imported?View.VISIBLE:View.GONE);
+        search.input.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){query=s.toString();search.setHasQuery(!query.isEmpty());renderTiles();instructionScroll.scrollTo(0,0);listY=0;}public void afterTextChanged(Editable s){}});
+        instructionScroll.post(()->instructionScroll.scrollTo(0,listY));
         if(android.animation.ValueAnimator.areAnimatorsEnabled()){grid.setAlpha(0);grid.setTranslationY(dp(12));grid.animate().alpha(1).translationY(0).setDuration(650).start();}
+    }
+    static String normalized(String value){return Normalizer.normalize(value,Normalizer.Form.NFKD).replaceAll("\\p{M}+","").toLowerCase(Locale.ROOT).replace('\u0131','i').trim();}
+    private void renderTiles(){
+        // Reuse decoded artwork and tile views while filtering; keep keyboard focus in the overlay.
+        for(View tile:tiles.values())if(tile.getParent() instanceof ViewGroup)((ViewGroup)tile.getParent()).removeView(tile);
+        if(importer.getParent() instanceof ViewGroup)((ViewGroup)importer.getParent()).removeView(importer);
+        grid.removeAllViews();List<String> matching=new ArrayList<>();String clean=normalized(query);
+        if(!imported){TextView empty=label(words.s("wi_empty_import"));empty.setTag("work-instructions-import-empty");empty.setTextSize(17);empty.setPadding(dp(20),dp(20),dp(20),dp(20));grid.addView(empty,new LinearLayout.LayoutParams(-1,-2));grid.addView(importer,new LinearLayout.LayoutParams(-1,-2));return;}
+        for(String id:MENU_IDS){String haystack=normalized(title(id)+" "+id+((id.startsWith("outlook")||id.contains("email"))?" Outlook mail":""));boolean match=true;for(String token:clean.split("\\s+"))if(!haystack.contains(token)){match=false;break;}if(match)matching.add(id);}
+        if(matching.isEmpty()){TextView empty=label(words.s("wi_no_results"));empty.setTag("work-instructions-empty");empty.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);empty.setPadding(dp(12),dp(32),dp(12),dp(32));grid.addView(empty,new LinearLayout.LayoutParams(-1,-2));}
+        for(int i=0;i<matching.size();i+=2){LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.TOP);for(int j=0;j<2;j++){LinearLayout.LayoutParams cell=new LinearLayout.LayoutParams(0,dp(180),1);if(j==0)cell.setMarginEnd(dp(10));row.addView(i+j<matching.size()?tiles.get(matching.get(i+j)):new View(this),cell);}LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(12);grid.addView(row,p);}
+        LinearLayout.LayoutParams importSpace=new LinearLayout.LayoutParams(-1,-2);importSpace.topMargin=dp(12);importSpace.bottomMargin=dp(12);grid.addView(importer,importSpace);
+        UiArt.Brand brand=new UiArt.Brand(this);LinearLayout.LayoutParams footer=new LinearLayout.LayoutParams(dp(220),dp(68));footer.gravity=Gravity.CENTER;footer.topMargin=dp(12);footer.bottomMargin=dp(20);grid.addView(brand,footer);
     }
     String title(String id){
         if(id.equals("cartons"))return words.s("wi_boxes_menu");

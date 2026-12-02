@@ -15,4 +15,8 @@
     <string name="ui_wi_no_viewer">Δεν υπάρχει εφαρμογή για το έγγραφο.</string>
     <string name="ui_wi_importing">Εισαγωγή οδηγιών…</string>
     <string name="ui_wi_cancel">Ακύρωση αποστολής</string>
+    <string name="ui_wi_search">Αναζήτηση οδηγιών εργασίας…</string>
+    <string name="ui_wi_no_results">Δεν βρέθηκαν οδηγίες εργασίας</string>
+    <string name="ui_wi_clear_search">Εκκαθάριση αναζήτησης</string>
+    <string name="ui_wi_empty_import">Δεν υπάρχουν ακόμη οδηγίες εργασίας. Εισαγάγετε το πακέτο οδηγιών για να ξεκινήσετε.</string>
 </resources>

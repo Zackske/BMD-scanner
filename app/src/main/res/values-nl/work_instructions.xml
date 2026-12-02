@@ -15,4 +15,8 @@
     <string name="ui_wi_no_viewer">Er is geen app beschikbaar om dit document te openen.</string>
     <string name="ui_wi_importing">Instructies importeren…</string>
     <string name="ui_wi_cancel">Zending annuleren</string>
+    <string name="ui_wi_search">Zoek werkinstructies…</string>
+    <string name="ui_wi_no_results">Geen werkinstructies gevonden</string>
+    <string name="ui_wi_clear_search">Zoekopdracht wissen</string>
+    <string name="ui_wi_empty_import">Nog geen werkinstructies. Importeer je instructiepakket om te beginnen.</string>
 </resources>

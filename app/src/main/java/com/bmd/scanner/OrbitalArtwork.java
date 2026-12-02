@@ -6,7 +6,7 @@ import android.util.LruCache;
 import android.view.View;
 import java.util.HashMap;
 
-/** Approved ring and gold sparkle for four Home tiles and two scan-choice tiles only. */
+/** Shared high-resolution orbit and gold sparkle; subject mappings remain explicit. */
 final class OrbitalArtwork {
     private static final HashMap<Integer,Rect> crops=new HashMap<>();
     private static final LruCache<Integer,Bitmap> rings=new LruCache<Integer,Bitmap>(8*1024){
@@ -22,7 +22,6 @@ final class OrbitalArtwork {
         throw new IllegalArgumentException("Orbital artwork is reserved for the six approved tiles");
     }
     static int surfaceInk(int requested){
-        // The orbit belongs to its tile, independently of the surrounding theme.
         return requested;
     }
     private static synchronized Rect crop(Context context,int resource){
@@ -39,14 +38,14 @@ final class OrbitalArtwork {
         for(int i=0;i<pixels.length;i++){int alpha=Color.alpha(pixels[i]);if(alpha==0)continue;Color.colorToHSV(pixels[i],hsv);if(hsv[1]>.08f){hsv[0]=target[0];hsv[1]*=Math.min(1,target[1]/.8f);pixels[i]=Color.HSVToColor(alpha,hsv);}}
         found=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);rings.put(colour,found);return found;
     }
-    private static void orbit(Canvas canvas,Context context,RectF bounds,int colour,boolean front){
+    static void orbit(Canvas canvas,Context context,RectF bounds,int colour,boolean front){
         Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
         float w=bounds.width(),h=bounds.height();RectF dest=new RectF(bounds.left+w*.035f,bounds.top+h*.53f,bounds.right-w*.035f,bounds.top+h*.82f);
         canvas.save();canvas.rotate(-18,bounds.centerX(),bounds.top+h*.65f);
         canvas.clipRect(dest.left-w*.03f,front?dest.centerY():dest.top-h*.05f,dest.right+w*.03f,front?dest.bottom+h*.05f:dest.centerY());
         canvas.drawBitmap(ring(context,colour),null,dest,paint);canvas.restore();
     }
-    private static void star(Canvas canvas,Context context,RectF bounds){
+    static void star(Canvas canvas,Context context,RectF bounds){
         canvas.drawBitmap(ReferenceArt.bitmap(context,R.drawable.orbit_star),crop(context,R.drawable.orbit_star),bounds,new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG));
     }
     static void draw(Canvas canvas,Context context,int resource,RectF bounds,int colour){

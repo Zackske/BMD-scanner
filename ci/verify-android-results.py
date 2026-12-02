@@ -19,7 +19,7 @@ with zipfile.ZipFile(archives[0]) as archive:
  assert manifest['schema']==1 and files
  for file in files:
   data=archive.read(file['path']);assert len(data)==file['bytes'] and hashlib.sha256(data).hexdigest()==file['sha256'],'Changed original export file'
-report={'androidTests':len(cases),'androidFailures':failures,'androidSkipped':skips,'unitTests':units,'passed':len(cases)==107 and not failures and not skips and units=={'tests':90,'failures':0,'ignored':0},'originalExportFilesVerified':len(files),'cases':sorted(cases)}
+report={'androidTests':len(cases),'androidFailures':failures,'androidSkipped':skips,'unitTests':units,'passed':len(cases)==111 and not failures and not skips and units=={'tests':90,'failures':0,'ignored':0},'originalExportFilesVerified':len(files),'cases':sorted(cases)}
 out.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
 assert report['passed'],report
-print('107 Android and 90 unit checks passed; no failures or skipped tests; original Android export retained')
+print('111 Android and 90 unit checks passed; no failures or skipped tests; original Android export retained')

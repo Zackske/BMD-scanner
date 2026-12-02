@@ -17,7 +17,7 @@ import android.widget.TextView;
 import android.util.TypedValue;
 import java.util.HashMap;
 
-/** One menu identity: the original tile artwork, a translated title and a compact chevron. */
+/** Shared menu identity: centred silver title, optional artwork and the silver back button. */
 final class MenuHeader extends ViewGroup {
     private final BackButton back;
     private final View icon;
@@ -27,18 +27,21 @@ final class MenuHeader extends ViewGroup {
     private final TextView subtitle;
     private int rowHeight;
     private boolean compact,prominent,homeSpacing;
+    private final boolean titleOnly;
 
     MenuHeader(Context context,String key,String caption,String backLabel,Runnable navigate){
         super(context);setTag("menu-header");setClipChildren(false);
+        titleOnly="settings".equals(key)||"portal".equals(key)||"book".equals(key);
         smoke=new Smoke(context);
         back=new BackButton(context,backLabel);back.setTag("menu-back");back.setOnClickListener(v->navigate.run());
         icon=icon(context,key);icon.setTag("menu-header-icon-"+key);
-        title=new TextView(context);title.setTag("page-title");title.setText(caption);
-        title.setTextColor(ThemeSkin.active.text);title.setTypeface(ReferenceArt.face(context,false,900));
-        title.setGravity(Gravity.CENTER_VERTICAL);title.setIncludeFontPadding(false);title.setMaxLines(2);
+        if(titleOnly)icon.setVisibility(GONE);
+        title=new HeaderWordmark(context);title.setTag("page-title");title.setText(caption);
+        title.setTextColor(ThemeSkin.active.text);title.setTypeface(ReferenceArt.headerFace(context,caption));
+        title.setGravity(Gravity.CENTER);title.setIncludeFontPadding(false);title.setMaxLines(3);
         if(android.os.Build.VERSION.SDK_INT>=29)title.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_SIMPLE);
         title.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
-        title.setPadding(dp(4),0,dp(4),0);title.setTextSize(TypedValue.COMPLEX_UNIT_SP,26);
+        title.setPadding(dp(4),dp(7),dp(4),dp(7));title.setTextSize(TypedValue.COMPLEX_UNIT_SP,26);
         subtitle=new TextView(context);subtitle.setTag("menu-header-subtitle");subtitle.setVisibility(GONE);
         subtitle.setTextColor(ThemeSkin.active==ThemeSkin.LIGHT?0xff8d6200:0xffffd166);
         subtitle.setTypeface(ReferenceArt.face(context,false,800));subtitle.setIncludeFontPadding(false);
@@ -62,19 +65,20 @@ final class MenuHeader extends ViewGroup {
         int width=MeasureSpec.getSize(widthSpec),available=Math.max(1,width-getPaddingLeft()-getPaddingRight());
         float visualScale=homeSpacing?width/(float)dp(360):1;
         float maxSize=(homeSpacing?36:prominent?34:26)*visualScale,maxArt=(homeSpacing?76:prominent?52:38)*visualScale;
-        int button=dp(available<=dp(360)?44:48),art=dp(maxArt),reserved=button+dp(24),gap=dp(8);
+        int button=dp(available<=dp(360)?48:84),art=titleOnly?0:dp(maxArt),reserved=button+dp(24),gap=titleOnly?0:dp(8);
         back.measure(MeasureSpec.makeMeasureSpec(button,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(button,MeasureSpec.EXACTLY));
-        int titleLimit=Math.max(1,available-reserved-art-gap-dp(4)),inkLimit=Math.max(1,titleLimit-dp(8));
+        int titleLimit=Math.max(dp(32),available-2*reserved-art-gap),inkLimit=Math.max(1,titleLimit-dp(8));
         float scaled=getResources().getDisplayMetrics().scaledDensity,size=maxSize;
         android.text.TextPaint probe=new android.text.TextPaint(title.getPaint());
         probe.setTextSize(size*scaled);
-        while(size>18*visualScale&&android.text.Layout.getDesiredWidth(title.getText(),probe)>inkLimit){size-=.5f;probe.setTextSize(size*scaled);if(prominent){art=dp(Math.max(38*visualScale,maxArt*size/maxSize));titleLimit=Math.max(1,available-reserved-art-gap-dp(4));inkLimit=Math.max(1,titleLimit-dp(8));}}
+        while(size>16*visualScale&&android.text.Layout.getDesiredWidth(title.getText(),probe)>inkLimit){size-=.5f;probe.setTextSize(size*scaled);if(prominent&&!titleOnly){art=dp(Math.max(32*visualScale,maxArt*size/maxSize));titleLimit=Math.max(dp(32),available-2*reserved-art-gap);inkLimit=Math.max(1,titleLimit-dp(8));}}
         icon.measure(MeasureSpec.makeMeasureSpec(art,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(art,MeasureSpec.EXACTLY));
         if(Math.abs(title.getTextSize()-size*scaled)>.1f)title.setTextSize(TypedValue.COMPLEX_UNIT_PX,size*scaled);
         int titleWidth=Math.min(titleLimit,(int)Math.ceil(android.text.Layout.getDesiredWidth(title.getText(),probe))+dp(8)+2);
-        title.measure(MeasureSpec.makeMeasureSpec(Math.max(1,titleWidth),MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(dp(64),MeasureSpec.AT_MOST));
+        title.measure(MeasureSpec.makeMeasureSpec(Math.max(1,titleWidth),MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(dp(160),MeasureSpec.AT_MOST));
         boolean hasSubtitle=subtitle.getVisibility()!=GONE;
-        subtitle.measure(MeasureSpec.makeMeasureSpec(titleLimit,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(hasSubtitle?dp(24):0,MeasureSpec.AT_MOST));
+        subtitle.setGravity(Gravity.CENTER);
+        subtitle.measure(MeasureSpec.makeMeasureSpec(title.getMeasuredWidth(),MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(hasSubtitle?dp(24):0,MeasureSpec.AT_MOST));
         int groupHeight=title.getMeasuredHeight()+(hasSubtitle?subtitle.getMeasuredHeight()+dp(3):0);
         rowHeight=Math.max(homeSpacing?Math.round(width*300f/868)-dp(24):dp(69),Math.max(art,groupHeight)+dp(12));
         smoke.measure(MeasureSpec.makeMeasureSpec(Math.round(available*.92f),MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(rowHeight+dp(8),MeasureSpec.EXACTLY));
@@ -86,10 +90,13 @@ final class MenuHeader extends ViewGroup {
     @Override protected void onLayout(boolean changed,int l,int t,int r,int b){
         int left=getPaddingLeft(),top=getPaddingTop(),available=getWidth()-left-getPaddingRight();
         smoke.layout(left+Math.round(available*.04f),top,getWidth()-getPaddingRight()-Math.round(available*.04f),top+rowHeight+dp(8));
-        int button=back.getMeasuredWidth(),art=icon.getMeasuredWidth(),gap=dp(8);
+        int button=back.getMeasuredWidth(),art=icon.getMeasuredWidth(),gap=titleOnly?0:dp(8);
         back.layout(left,top+(rowHeight-button)/2,left+button,top+(rowHeight+button)/2);
-        int x=left+button+dp(24),y=top+(rowHeight-art)/2;
-        icon.layout(x,y,x+art,y+art);x+=art+gap;
+        int groupWidth=art+gap+title.getMeasuredWidth();
+        int x=left+(available-groupWidth)/2,y=top+(rowHeight-art)/2;
+        if(titleOnly)icon.layout(left+button+dp(24),y,left+button+dp(24),y);
+        else icon.layout(x,y,x+art,y+art);
+        x+=art+gap;
         boolean hasSubtitle=subtitle.getVisibility()!=GONE;
         int groupHeight=title.getMeasuredHeight()+(hasSubtitle?subtitle.getMeasuredHeight()+dp(3):0);
         y=top+(rowHeight-groupHeight)/2;

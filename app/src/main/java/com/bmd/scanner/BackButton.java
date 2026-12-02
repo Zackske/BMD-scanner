@@ -2,53 +2,63 @@ package com.bmd.scanner;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.Path;
+import android.graphics.*;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.FrameLayout;
 
-/** Shared compact, unframed chevron. Navigation remains owned by each screen. */
+/** Silver outlined capsule, with the same circular arrow in compact camera toolbars. */
 final class BackButton extends FrameLayout {
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final boolean camera;
     private final float density;
-
+    private final Path arrow=new Path(),capsule=new Path();
+    private final String caption;
+    private Shader silver;
     BackButton(Context context,String label){this(context,label,false);}
     BackButton(Context context,String label,boolean camera){
-        super(context);this.camera=camera;density=getResources().getDisplayMetrics().density;
+        super(context);density=getResources().getDisplayMetrics().density;
         setWillNotDraw(false);setContentDescription(label);setClickable(true);setFocusable(true);
-        setMinimumWidth(Math.round(44*density));setMinimumHeight(Math.round(44*density));
-        setTag("back-button");
+        setMinimumWidth(Math.round(44*density));setMinimumHeight(Math.round(44*density));setTag("back-button");
+        String text=label==null?"":label.trim();caption=text.length()>14?context.getString(R.string.ui_back):text;
     }
-
+    @Override protected void onSizeChanged(int w,int h,int oldw,int oldh){super.onSizeChanged(w,h,oldw,oldh);silver=null;}
     @Override public void setPressed(boolean pressed){
-        super.setPressed(pressed);animate().cancel();
-        float scale=pressed?.92f:1;
+        super.setPressed(pressed);animate().cancel();float scale=pressed?.94f:1;
         if(ValueAnimator.areAnimatorsEnabled())animate().scaleX(scale).scaleY(scale).setDuration(pressed?90:180).start();
-        else{setScaleX(scale);setScaleY(scale);}
-        invalidate();
+        else{setScaleX(scale);setScaleY(scale);}invalidate();
     }
-
     @Override protected void onDraw(Canvas canvas){
-        super.onDraw(canvas);ThemeSkin skin=ThemeSkin.active;
-        int ink=camera?Color.WHITE:skin.text;
-        int accent=camera?ScannerControls.accent():skin.accent;
-        float size=Math.max(0,Math.min(28*density,Math.min(getWidth(),getHeight())-16*density));
-        if(size==0)return;
-        float x=getWidth()/2f,y=getHeight()/2f;
-        paint.setStyle(Paint.Style.FILL);paint.setColor(accent);
-        if(isPressed()){paint.setAlpha(26);canvas.drawRoundRect(x-15*density,y-15*density,x+15*density,y+15*density,10*density,10*density,paint);}
-        if(isFocused()){paint.setStyle(Paint.Style.STROKE);paint.setAlpha(210);paint.setStrokeWidth(1.5f*density);canvas.drawRoundRect(x-15*density,y-15*density,x+15*density,y+15*density,10*density,10*density,paint);}
-        paint.setStyle(Paint.Style.STROKE);paint.setColor(UiArt.mix(accent,ink,.60f));paint.setAlpha(isEnabled()?255:125);paint.setStrokeWidth(size*1.6f/24);
-        paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeJoin(Paint.Join.ROUND);
-        float direction=getLayoutDirection()==LAYOUT_DIRECTION_RTL?-1:1;
-        Path arrow=new Path();arrow.moveTo(x+direction*size*.125f,y-size*.25f);
-        arrow.lineTo(x-direction*size*.125f,y);arrow.lineTo(x+direction*size*.125f,y+size*.25f);
-        canvas.drawPath(arrow,paint);paint.setAlpha(255);
+        super.onDraw(canvas);
+        float size=Math.max(0,Math.min(40*density,Math.min(getWidth(),getHeight())-4*density));if(size==0)return;
+        float visualWidth=Math.min(getWidth(),84*density),offset=(getWidth()-visualWidth)/2f;
+        boolean wide=visualWidth>=68*density,rtl=getLayoutDirection()==LAYOUT_DIRECTION_RTL;
+        float radius=size/2f,x=wide?radius+2*density:visualWidth/2f,y=getHeight()/2f;int alpha=isEnabled()?255:125;
+        if(silver==null)silver=new LinearGradient(0,y-radius,visualWidth,y+radius,new int[]{0xffffffff,0xffd7e5ef,0xff8297a9,0xfff3f8fc},null,Shader.TileMode.CLAMP);
+        canvas.save();canvas.translate(offset,0);if(rtl){canvas.translate(visualWidth,0);canvas.scale(-1,1);}
+        paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeJoin(Paint.Join.ROUND);paint.setAlpha(alpha);
+        if(wide){
+            float top=y-radius*.77f,bottom=y+radius*.77f,right=visualWidth-3*density,curve=radius*.77f;
+            capsule.reset();capsule.moveTo(x+radius*.73f,top);capsule.lineTo(right-curve,top);
+            capsule.cubicTo(right+curve*.34f,top,right+curve*.34f,bottom,right-curve,bottom);capsule.lineTo(x+radius*.73f,bottom);
+            paint.setShader(null);paint.setStyle(Paint.Style.FILL);paint.setColor(0xff061d2f);canvas.drawRoundRect(x,top,right,bottom,curve,curve,paint);
+            canvas.save();canvas.translate(0,1.8f*density);paint.setStyle(Paint.Style.STROKE);paint.setColor(0xff000911);paint.setStrokeWidth(4*density);canvas.drawPath(capsule,paint);canvas.restore();
+            paint.setShader(silver);paint.setStrokeWidth(2.6f*density);canvas.drawPath(capsule,paint);paint.setShader(null);
+        }
+        paint.setStyle(Paint.Style.FILL);paint.setColor(0xff000911);canvas.drawCircle(x,y+1.5f*density,radius+density,paint);
+        paint.setColor(0xff061d2f);canvas.drawCircle(x,y,radius,paint);
+        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(2.6f*density);paint.setShader(silver);canvas.drawCircle(x,y,radius-.6f*density,paint);
+        paint.setStrokeWidth(.65f*density);paint.setShader(null);paint.setColor(0xfff4fbff);paint.setAlpha(alpha*155/255);canvas.drawCircle(x,y,radius-2.2f*density,paint);
+        paint.setAlpha(alpha);paint.setShader(silver);paint.setStrokeWidth(2.8f*density);
+        arrow.reset();arrow.moveTo(x+size*.015f,y-size*.19f);arrow.lineTo(x-size*.19f,y);arrow.lineTo(x+size*.015f,y+size*.19f);
+        arrow.moveTo(x-size*.19f,y);arrow.lineTo(x+size*.21f,y);canvas.drawPath(arrow,paint);paint.setShader(null);
+        if(isFocused()){paint.setColor(ThemeSkin.active.accent);paint.setStrokeWidth(1.5f*density);canvas.drawCircle(x,y,radius+1.5f*density,paint);}canvas.restore();
+        if(wide&&!caption.isEmpty()){
+            paint.setStyle(Paint.Style.FILL);paint.setTypeface(ReferenceArt.face(getContext(),false,900));paint.setTextAlign(Paint.Align.CENTER);paint.setTextSize(11*density);
+            float available=visualWidth-(x+radius)-5*density;while(paint.getTextSize()>9*density&&paint.measureText(caption)>available)paint.setTextSize(paint.getTextSize()-.25f*density);
+            float centre=(x+radius+visualWidth-2*density)/2f;if(rtl)centre=visualWidth-centre;
+            Paint.FontMetrics metrics=paint.getFontMetrics();paint.setShader(silver);paint.setAlpha(alpha);canvas.drawText(caption,centre+offset,y-(metrics.ascent+metrics.descent)/2,paint);
+        }
+        paint.setShader(null);paint.setAlpha(255);paint.setTextAlign(Paint.Align.LEFT);
     }
-
     @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info){super.onInitializeAccessibilityNodeInfo(info);info.setClassName("android.widget.Button");}
     @Override protected void onDetachedFromWindow(){animate().cancel();super.onDetachedFromWindow();}
 }

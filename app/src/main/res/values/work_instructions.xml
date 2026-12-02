@@ -15,4 +15,8 @@
     <string name="ui_wi_no_viewer">No app is available to open this document.</string>
     <string name="ui_wi_importing">Importing instructions…</string>
     <string name="ui_wi_cancel">Cancel a shipment</string>
+    <string name="ui_wi_search">Search work instructions…</string>
+    <string name="ui_wi_no_results">No work instructions found</string>
+    <string name="ui_wi_clear_search">Clear search</string>
+    <string name="ui_wi_empty_import">No work instructions yet. Import your instruction package to get started.</string>
 </resources>

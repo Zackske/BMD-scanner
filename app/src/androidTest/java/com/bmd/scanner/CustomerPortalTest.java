@@ -77,6 +77,8 @@ public class CustomerPortalTest {
                         assertEquals("Every submenu keeps the Settings gap",expectedGap,icon.getLeft()-back.getRight());
                         assertTrue("Title follows the icon",header.title.getLeft()>=icon.getRight());
                         assertTrue("Title stays inside header",header.title.getRight()<=header.getWidth()-header.getPaddingRight());
+                        assertEquals("Menu title is centred in the viewport",header.getWidth()/2f,(header.title.getLeft()+header.title.getRight())/2f,1f);
+                        assertEquals("Portal header has no small tile icon",View.GONE,icon.getVisibility());
                         android.text.Layout layout=header.title.getLayout();assertNotNull(layout);
                         assertEquals("Every title character is laid out in "+language,header.title.length(),layout.getLineEnd(layout.getLineCount()-1));
                         assertTrue("Title height must include all text lines in "+language,layout.getHeight()<=header.title.getHeight());
@@ -247,6 +249,7 @@ public class CustomerPortalTest {
                 js(scenario,"window.BmdCustomerPortal.applyAppearance('bmd','"+language+"',"+JSONObject.quote(brand(language))+")");
                 assertEquals("true",js(scenario,"document.querySelector('.cp-import-button').textContent.length>5"));
                 assertEquals("true",js(scenario,"document.querySelector('.cp-import-button').scrollWidth<=document.querySelector('.cp-import-button').clientWidth+2"));
+                assertEquals("true",js(scenario,"document.querySelector('.cp-screen').dataset.empty==='true'&&Math.abs((document.querySelector('.cp-import').getBoundingClientRect().top+document.querySelector('.cp-import').getBoundingClientRect().bottom)/2-innerHeight/2)<innerHeight*.15"));
             }
             js(scenario,"document.querySelector('.cp-import-button').click();true");
             UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());device.waitForIdle();SystemClock.sleep(500);device.pressBack();ready(scenario);

@@ -112,12 +112,12 @@ final class UiArt {
             }
         }
         private RectF roundedRect(float l,float t,float r,float b){return new RectF(l,t,r,b);}
-        private void orbit(Canvas c,boolean front){p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.ROUND);c.save();c.rotate(-18,50,53);RectF oval=new RectF(5,52,96,79);float start=front?7:184,sweep=front?167:164;for(int i=4;i>=1;i--){p.setStrokeWidth(i*2.2f);p.setColor((i==1?0xee000000:0x16000000)|(tint&0xffffff));c.drawArc(oval,start,sweep,false,p);}p.setStrokeWidth(.9f);p.setColor(0xffe7ffff);c.drawArc(oval,start,sweep,false,p);c.restore();p.setStyle(Paint.Style.FILL);}
+        private void orbit(Canvas c,boolean front){OrbitalArtwork.orbit(c,getContext(),new RectF(0,0,100,100),tint,front);}
         private void spark(Canvas c,float x,float y,float r,int colour){p.setColor(colour);Path q=new Path();q.moveTo(x,y-r);q.quadTo(x+r*.18f,y-r*.18f,x+r,y);q.quadTo(x+r*.18f,y+r*.18f,x,y+r);q.quadTo(x-r*.18f,y+r*.18f,x-r,y);q.quadTo(x-r*.18f,y-r*.18f,x,y-r);c.drawPath(q,p);}
         @Override protected void onDraw(Canvas c){float size=Math.min(getWidth(),getHeight());c.save();c.translate((getWidth()-size)/2,(getHeight()-size)/2);c.scale(size/100,size/100);ThemeSkin skin=ThemeSkin.active;
-            if(boxed){p.setShader(new LinearGradient(0,0,100,100,new int[]{mix(tint,skin.top,.75f),skin.bottom},null,Shader.TileMode.CLAMP));c.drawRoundRect(1,1,99,99,23,23,p);p.setShader(null);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1);p.setColor(tint);c.drawRoundRect(1,1,99,99,23,23,p);p.setStyle(Paint.Style.FILL);p.setShader(new LinearGradient(0,0,0,48,new int[]{0x75ffffff,0x00ffffff},null,Shader.TileMode.CLAMP));c.drawRoundRect(3,3,97,48,20,20,p);p.setShader(null);}
+            if(boxed){p.setShader(new LinearGradient(0,0,100,100,new int[]{mix(tint,0xff05253c,.75f),0xff001725},null,Shader.TileMode.CLAMP));c.drawRoundRect(1,1,99,99,23,23,p);p.setShader(null);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1);p.setColor(tint);c.drawRoundRect(1,1,99,99,23,23,p);p.setStyle(Paint.Style.FILL);p.setShader(new LinearGradient(0,0,0,48,new int[]{0x75ffffff,0x00ffffff},null,Shader.TileMode.CLAMP));c.drawRoundRect(3,3,97,48,20,20,p);p.setShader(null);}
             boolean navigation="back".equals(kind);
-            if(!navigation)orbit(c,false);glyph(c);if(!navigation){orbit(c,true);spark(c,85,18,8,boxed?tint:0xffffd434);spark(c,94,29,3,0xffe7fcff);}c.restore();
+            if(!navigation)orbit(c,false);glyph(c);if(!navigation){orbit(c,true);OrbitalArtwork.star(c,getContext(),new RectF(76,8,94,26));}c.restore();
         }
     }
 
@@ -154,6 +154,9 @@ final class UiArt {
                 case "reset":canvas.drawArc(9,9,55,55,-50,290,false,p);canvas.drawLine(48,8,53,23,p);canvas.drawLine(53,23,38,21,p);break;
                 case "delete":canvas.drawLine(12,16,52,16,p);canvas.drawRoundRect(18,17,46,55,3,3,p);canvas.drawLine(25,8,39,8,p);canvas.drawLine(27,26,27,46,p);canvas.drawLine(37,26,37,46,p);break;
                 case "document":canvas.drawRoundRect(15,6,49,58,4,4,p);canvas.drawLine(23,23,41,23,p);canvas.drawLine(23,34,41,34,p);canvas.drawLine(23,45,36,45,p);break;
+                case "search":canvas.drawCircle(27,27,17,p);canvas.drawLine(40,40,56,56,p);break;
+                case "upload":canvas.drawLine(32,43,32,8,p);canvas.drawLine(20,20,32,8,p);canvas.drawLine(32,8,44,20,p);Path upload=new Path();upload.moveTo(9,39);upload.lineTo(9,55);upload.lineTo(55,55);upload.lineTo(55,39);canvas.drawPath(upload,p);break;
+                case "folder-archive":Path folder=new Path();folder.moveTo(7,53);folder.lineTo(7,13);folder.lineTo(25,13);folder.lineTo(32,21);folder.lineTo(57,21);folder.lineTo(57,53);folder.close();canvas.drawPath(folder,p);for(int y=27;y<43;y+=7)canvas.drawRect(30,y,34,y+3,p);canvas.drawRoundRect(29,46,36,51,1,1,p);break;
                 case "external":canvas.drawLine(34,9,55,9,p);canvas.drawLine(55,9,55,30,p);canvas.drawLine(55,9,29,35,p);Path external=new Path();external.moveTo(24,12);external.lineTo(12,12);external.lineTo(12,53);external.lineTo(53,53);external.lineTo(53,40);canvas.drawPath(external,p);break;
                 case "copy":canvas.drawRoundRect(22,21,55,55,4,4,p);Path copy=new Path();copy.moveTo(42,13);copy.lineTo(42,8);copy.lineTo(9,8);copy.lineTo(9,42);copy.lineTo(14,42);canvas.drawPath(copy,p);break;
                 case "share":canvas.drawCircle(47,12,7,p);canvas.drawCircle(16,32,7,p);canvas.drawCircle(47,52,7,p);canvas.drawLine(22,28,41,16,p);canvas.drawLine(22,36,41,48,p);break;

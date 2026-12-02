@@ -18,6 +18,11 @@ final class ReferenceArt {
         if(text.codePoints().anyMatch(c->(c>=0x600&&c<=0x6ff)||(c>=0x900&&c<=0x97f)))return face(context,true,850);
         Typeface font=fonts.get("magic");if(font==null){font=Typeface.createFromAsset(context.getAssets(),"fonts/lobster.ttf");fonts.put("magic",font);}return font;
     }
+    static synchronized Typeface headerFace(Context context,String text){
+        // Keep the established shaped fallback for Greek, Cyrillic, Arabic, Hindi and Mandarin.
+        if(text.codePoints().anyMatch(c->c>=0x370))return magicFace(context,text);
+        Typeface font=fonts.get("header-signature");if(font==null){font=Typeface.createFromAsset(context.getAssets(),"fonts/header_signature.ttf");fonts.put("header-signature",font);}return font;
+    }
     static synchronized Bitmap scanner(Context context){ThemeSkin skin=ThemeSkin.active;if(skin==ThemeSkin.ORANGE||skin==ThemeSkin.GOLD||skin==ThemeSkin.PINK){Bitmap cached=scannerColours.get(skin.id);if(cached!=null)return cached;Bitmap source=bitmap(context,R.drawable.launcher_foreground);int w=source.getWidth(),h=source.getHeight();int[] pixels=new int[w*h];source.getPixels(pixels,0,w,0,0,w,h);float[] hsv=new float[3];float hue=skin==ThemeSkin.ORANGE?28:skin==ThemeSkin.GOLD?46:330;for(int i=0;i<pixels.length;i++){int colour=pixels[i];if(Color.alpha(colour)==0)continue;Color.colorToHSV(colour,hsv);if(hsv[1]>.2f&&hsv[0]>=150&&hsv[0]<=260){hsv[0]=(hue+(hsv[0]-210)*.25f+360)%360;pixels[i]=Color.HSVToColor(Color.alpha(colour),hsv);}}cached=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);scannerColours.put(skin.id,cached);return cached;}int resource=skin==ThemeSkin.LIME?R.drawable.ref_scanner_lime:skin==ThemeSkin.VIOLET?R.drawable.ref_scanner_violet:skin==ThemeSkin.TRANSLUMINA?R.drawable.ref_scanner_red:skin==ThemeSkin.DARK?R.drawable.ref_scanner_dark:skin==ThemeSkin.LIGHT?R.drawable.ref_scanner_light:R.drawable.launcher_foreground;return bitmap(context,resource);}
     static void homeTileIcon(Canvas canvas,Context context,int index,boolean directControl,RectF bounds,int colour){
         if(index==0&&!directControl){icon(canvas,context,index,bounds);return;}
@@ -54,14 +59,13 @@ final class ReferenceArt {
         return tile(top,bottom,edge,radius,true);
     }
     private static Drawable tile(int requestedTop,int requestedBottom,int requestedEdge,float radius,boolean keepTileColours){
-        final ThemeSkin skin=ThemeSkin.active;final boolean coloured=keepTileColours||skin==ThemeSkin.BMD||skin==ThemeSkin.TRANSLUMINA;
-        final int top=coloured?requestedTop:skin==ThemeSkin.DARK?0xff41464d:skin==ThemeSkin.LIME?0xff426d19:skin==ThemeSkin.VIOLET?0xff653589:skin==ThemeSkin.LIGHT?0xffffffff:skin.top;
-        final int bottom=coloured?requestedBottom:skin==ThemeSkin.DARK?0xff181d23:skin==ThemeSkin.LIME?0xff102c0a:skin==ThemeSkin.VIOLET?0xff260d3c:skin==ThemeSkin.LIGHT?UiArt.mix(requestedEdge,0xffe9f1f9,.88f):skin.bottom;
-        final int edge=coloured?requestedEdge:skin==ThemeSkin.DARK?0xffc7d0d8:skin==ThemeSkin.LIME?0xffc7ff50:skin==ThemeSkin.VIOLET?0xffd39aff:skin==ThemeSkin.LIGHT?UiArt.mix(requestedEdge,Color.WHITE,.45f):skin.accent;
+        // Home, instructions and other navigation tiles retain their own category colours.
+        final ThemeSkin skin=ThemeSkin.active;
+        final int top=requestedTop,bottom=requestedBottom,edge=requestedEdge;
         return new Drawable(){final Paint p=new Paint(3);
             @Override public void draw(Canvas c){Rect b=getBounds();float w=b.width(),h=b.height(),u=w/392f,depth=Math.min(8*u,h*.04f),rr=Math.min(radius,Math.min(w,h)*.15f);c.save();c.translate(b.left,b.top);
-                RectF face=new RectF(2*u,2*u,w-2*u,h-depth-2*u);p.setStyle(Paint.Style.FILL);p.setShader(null);p.setColor(skin==ThemeSkin.LIGHT?0xffbac9d7:0xff000b14);c.drawRoundRect(2*u,7*u,w-2*u,h-1*u,rr,rr,p);p.setStyle(Paint.Style.STROKE);int bloom=coloured?requestedTop:edge;for(int n=3;n>=1;n--){p.setStrokeWidth((3+n*3)*u);p.setColor((Math.round(52f/(n+1))<<24)|(bloom&0xffffff));c.drawRoundRect(face,rr,rr,p);}p.setStyle(Paint.Style.FILL);p.setAlpha(255);
-                int dark=skin==ThemeSkin.LIGHT?UiArt.mix(bottom,0xffafc4d4,.20f):UiArt.mix(bottom,0xff020c15,coloured?.72f:.46f);
+                RectF face=new RectF(2*u,2*u,w-2*u,h-depth-2*u);p.setStyle(Paint.Style.FILL);p.setShader(null);p.setColor(skin==ThemeSkin.LIGHT?0xffbac9d7:0xff000b14);c.drawRoundRect(2*u,7*u,w-2*u,h-1*u,rr,rr,p);p.setStyle(Paint.Style.STROKE);int bloom=edge;for(int n=3;n>=1;n--){p.setStrokeWidth((3+n*3)*u);p.setColor((Math.round(52f/(n+1))<<24)|(bloom&0xffffff));c.drawRoundRect(face,rr,rr,p);}p.setStyle(Paint.Style.FILL);p.setAlpha(255);
+                int dark=skin==ThemeSkin.LIGHT?UiArt.mix(bottom,0xffafc4d4,.20f):UiArt.mix(bottom,0xff020c15,.72f);
                 p.setShader(new LinearGradient(0,0,w,h,new int[]{top,bottom,dark},new float[]{0,.57f,1},Shader.TileMode.CLAMP));c.drawRoundRect(face,rr,rr,p);p.setShader(null);
                 int save=c.save();Path clip=new Path();clip.addRoundRect(face,rr,rr,Path.Direction.CW);c.clipPath(clip);
                 p.setShader(new RadialGradient(w*.11f,h*.07f,w*.83f,new int[]{skin==ThemeSkin.LIGHT?0x70ffffff:0x45ffffff,0},null,Shader.TileMode.CLAMP));c.drawRect(face,p);p.setShader(null);

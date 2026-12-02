@@ -15,4 +15,8 @@
     <string name="ui_wi_no_viewer">Немає програми для відкриття документа.</string>
     <string name="ui_wi_importing">Імпорт інструкцій…</string>
     <string name="ui_wi_cancel">Скасувати відправлення</string>
+    <string name="ui_wi_search">Пошук робочих інструкцій…</string>
+    <string name="ui_wi_no_results">Робочих інструкцій не знайдено</string>
+    <string name="ui_wi_clear_search">Очистити пошук</string>
+    <string name="ui_wi_empty_import">Робочих інструкцій ще немає. Імпортуйте пакет інструкцій, щоб почати.</string>
 </resources>

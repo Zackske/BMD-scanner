@@ -15,4 +15,8 @@
     <string name="ui_wi_no_viewer">没有可打开此文档的应用。</string>
     <string name="ui_wi_importing">正在导入指南…</string>
     <string name="ui_wi_cancel">取消货件</string>
+    <string name="ui_wi_search">搜索作业指导书…</string>
+    <string name="ui_wi_no_results">未找到作业指导书</string>
+    <string name="ui_wi_clear_search">清除搜索</string>
+    <string name="ui_wi_empty_import">暂无作业指导书。导入指导书包即可开始。</string>
 </resources>

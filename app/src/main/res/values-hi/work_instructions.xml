@@ -15,4 +15,8 @@
     <string name="ui_wi_no_viewer">यह दस्तावेज़ खोलने के लिए कोई ऐप नहीं है।</string>
     <string name="ui_wi_importing">निर्देश आयात हो रहे हैं…</string>
     <string name="ui_wi_cancel">शिपमेंट रद्द करें</string>
+    <string name="ui_wi_search">कार्य निर्देश खोजें…</string>
+    <string name="ui_wi_no_results">कोई कार्य निर्देश नहीं मिला</string>
+    <string name="ui_wi_clear_search">खोज साफ़ करें</string>
+    <string name="ui_wi_empty_import">अभी कोई कार्य निर्देश नहीं हैं। शुरू करने के लिए अपना निर्देश पैकेज आयात करें।</string>
 </resources>

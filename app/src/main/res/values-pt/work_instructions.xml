@@ -15,4 +15,8 @@
     <string name="ui_wi_no_viewer">Não há aplicação para abrir o documento.</string>
     <string name="ui_wi_importing">A importar instruções…</string>
     <string name="ui_wi_cancel">Cancelar envio</string>
+    <string name="ui_wi_search">Pesquisar instruções de trabalho…</string>
+    <string name="ui_wi_no_results">Nenhuma instrução encontrada</string>
+    <string name="ui_wi_clear_search">Limpar pesquisa</string>
+    <string name="ui_wi_empty_import">Ainda não há instruções de trabalho. Importe o seu pacote de instruções para começar.</string>
 </resources>

@@ -15,4 +15,8 @@
     <string name="ui_wi_no_viewer">لا يوجد تطبيق لفتح هذا المستند.</string>
     <string name="ui_wi_importing">جارٍ استيراد التعليمات…</string>
     <string name="ui_wi_cancel">إلغاء الشحنة</string>
+    <string name="ui_wi_search">ابحث عن تعليمات العمل…</string>
+    <string name="ui_wi_no_results">لم يتم العثور على تعليمات عمل</string>
+    <string name="ui_wi_clear_search">مسح البحث</string>
+    <string name="ui_wi_empty_import">لا توجد تعليمات عمل بعد. استورد حزمة التعليمات للبدء.</string>
 </resources>

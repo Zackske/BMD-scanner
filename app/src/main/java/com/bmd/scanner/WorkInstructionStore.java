@@ -16,6 +16,17 @@ final class WorkInstructionStore {
     WorkInstructionStore(Context c){root=new File(c.getNoBackupFilesDir(),"work-instructions");index=new AtomicFile(new File(root,"current.json"));}
     static byte[] read(InputStream in,int max)throws IOException{ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1){if(out.size()+n>max)throw new IOException("Document limit");out.write(b,0,n);}return out.toByteArray();}
     static String sha(File file)throws Exception{MessageDigest md=MessageDigest.getInstance("SHA-256");try(InputStream in=new FileInputStream(file)){byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1)md.update(b,0,n);}StringBuilder out=new StringBuilder();for(byte b:md.digest())out.append(String.format(Locale.ROOT,"%02x",b&255));return out.toString();}
+    synchronized boolean hasImportedPackage(){
+        // Only a committed package unlocks the menu. Orphaned/failed imports do not.
+        try(InputStream in=index.openRead()){
+            JSONObject manifest=new JSONObject(new String(read(in,100000),StandardCharsets.UTF_8));
+            String directory=manifest.getString("directory");if(manifest.getInt("schema")!=1||!directory.matches("[a-f0-9-]{36}"))return false;
+            JSONArray documents=manifest.getJSONArray("documents");Set<String> ids=new HashSet<>();
+            for(int i=0;i<documents.length();i++){JSONObject doc=documents.getJSONObject(i);String id=doc.getString("id"),path=doc.getString("path");if(!Arrays.asList(IDS).contains(id)||!ids.add(id)||!path.matches("documents/"+id+"\\.(pdf|png)"))return false;File file=new File(new File(root,directory),path);if(!file.isFile()||file.length()!=doc.getLong("bytes"))return false;}
+            for(String required:IDS)if(!required.endsWith("-cancel")&&!ids.contains(required))return false;
+            return true;
+        }catch(Exception absent){return false;}
+    }
     synchronized void importZip(InputStream input)throws Exception{
         root.mkdirs();File destination=new File(root,UUID.randomUUID().toString());if(!destination.mkdir())throw new IOException("Private directory");
         boolean committed=false;

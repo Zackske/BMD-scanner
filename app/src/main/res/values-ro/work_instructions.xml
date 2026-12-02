@@ -15,4 +15,8 @@
     <string name="ui_wi_no_viewer">Nu există aplicație pentru deschiderea documentului.</string>
     <string name="ui_wi_importing">Se importă instrucțiunile…</string>
     <string name="ui_wi_cancel">Anulează expedierea</string>
+    <string name="ui_wi_search">Caută instrucțiuni de lucru…</string>
+    <string name="ui_wi_no_results">Nu s-au găsit instrucțiuni</string>
+    <string name="ui_wi_clear_search">Șterge căutarea</string>
+    <string name="ui_wi_empty_import">Nu există încă instrucțiuni de lucru. Importă pachetul de instrucțiuni pentru a începe.</string>
 </resources>
