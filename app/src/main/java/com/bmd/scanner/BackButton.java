@@ -12,6 +12,7 @@ final class BackButton extends FrameLayout {
     private final float density;
     private final Path arrow=new Path(),capsule=new Path();
     private final String caption;
+    private final androidx.appcompat.widget.AppCompatTextView captionView;
     private Shader silver;
     BackButton(Context context,String label){this(context,label,false);}
     BackButton(Context context,String label,boolean camera){
@@ -19,6 +20,27 @@ final class BackButton extends FrameLayout {
         setWillNotDraw(false);setContentDescription(label);setClickable(true);setFocusable(true);
         setMinimumWidth(Math.round(44*density));setMinimumHeight(Math.round(44*density));setTag("back-button");
         String text=label==null?"":label.trim();caption=text.length()>14?context.getString(R.string.ui_back):text;
+        captionView=new androidx.appcompat.widget.AppCompatTextView(context);
+        captionView.setText(caption);captionView.setTypeface(ReferenceArt.face(context,false,900));captionView.setTextColor(0xffd7e5ef);
+        captionView.setGravity(android.view.Gravity.CENTER);captionView.setIncludeFontPadding(false);captionView.setPadding(0,0,0,0);captionView.setSingleLine(true);
+        captionView.setAutoSizeTextTypeUniformWithConfiguration(10,12,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        captionView.setShadowLayer(.6f*density,0,.7f*density,0xff00101f);captionView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        addView(captionView,new FrameLayout.LayoutParams(-1,-1));
+    }
+    @Override protected void onMeasure(int widthSpec,int heightSpec){
+        super.onMeasure(widthSpec,heightSpec);
+        float width=Math.min(getMeasuredWidth(),132*density);
+        boolean show=width>=68*density&&!caption.isEmpty();int visibility=show?VISIBLE:GONE;
+        if(captionView.getVisibility()!=visibility)captionView.setVisibility(visibility);
+        if(show)captionView.measure(MeasureSpec.makeMeasureSpec(Math.max(1,Math.round(width-54*density)),MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(getMeasuredHeight(),MeasureSpec.EXACTLY));
+    }
+    @Override protected void onLayout(boolean changed,int left,int top,int right,int bottom){
+        super.onLayout(changed,left,top,right,bottom);
+        if(captionView.getVisibility()!=VISIBLE)return;
+        float width=Math.min(getWidth(),132*density),offset=(getWidth()-width)/2f;
+        boolean rtl=getLayoutDirection()==LAYOUT_DIRECTION_RTL;
+        int start=Math.round(offset+(rtl?8:46)*density),end=Math.round(offset+width-(rtl?46:8)*density);
+        captionView.layout(start,0,end,getHeight());
     }
     @Override protected void onSizeChanged(int w,int h,int oldw,int oldh){super.onSizeChanged(w,h,oldw,oldh);silver=null;}
     @Override public void setPressed(boolean pressed){
@@ -51,12 +73,6 @@ final class BackButton extends FrameLayout {
         arrow.reset();arrow.moveTo(x+size*.015f,y-size*.19f);arrow.lineTo(x-size*.19f,y);arrow.lineTo(x+size*.015f,y+size*.19f);
         arrow.moveTo(x-size*.19f,y);arrow.lineTo(x+size*.21f,y);canvas.drawPath(arrow,paint);paint.setShader(null);
         if(isFocused()){paint.setColor(ThemeSkin.active.accent);paint.setStrokeWidth(1.5f*density);canvas.drawCircle(x,y,radius+1.5f*density,paint);}canvas.restore();
-        if(wide&&!caption.isEmpty()){
-            paint.setStyle(Paint.Style.FILL);paint.setTypeface(ReferenceArt.face(getContext(),false,900));paint.setTextAlign(Paint.Align.CENTER);paint.setTextSize(12*density);
-            float available=visualWidth-(x+radius)-10*density;while(paint.getTextSize()>10*density&&paint.measureText(caption)>available)paint.setTextSize(paint.getTextSize()-.25f*density);
-            float centre=(x+radius+visualWidth-2*density)/2f;if(rtl)centre=visualWidth-centre;
-            Paint.FontMetrics metrics=paint.getFontMetrics();paint.setShader(silver);paint.setAlpha(alpha);canvas.drawText(caption,centre+offset,y-(metrics.ascent+metrics.descent)/2,paint);
-        }
         paint.setShader(null);paint.setAlpha(255);paint.setTextAlign(Paint.Align.LEFT);
     }
     @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info){super.onInitializeAccessibilityNodeInfo(info);info.setClassName("android.widget.Button");}
