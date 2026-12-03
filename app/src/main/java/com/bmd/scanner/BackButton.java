@@ -23,7 +23,7 @@ final class BackButton extends FrameLayout {
         captionView=new androidx.appcompat.widget.AppCompatTextView(context);
         captionView.setText(caption);captionView.setTypeface(ReferenceArt.face(context,false,900));captionView.setTextColor(0xffd7e5ef);
         captionView.setGravity(android.view.Gravity.CENTER);captionView.setIncludeFontPadding(false);captionView.setPadding(0,0,0,0);captionView.setSingleLine(true);
-        captionView.setAutoSizeTextTypeUniformWithConfiguration(10,12,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(captionView,10,12,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         captionView.setShadowLayer(.6f*density,0,.7f*density,0xff00101f);captionView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         addView(captionView,new FrameLayout.LayoutParams(-1,-1));
     }
@@ -78,3 +78,4 @@ final class BackButton extends FrameLayout {
     @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info){super.onInitializeAccessibilityNodeInfo(info);info.setClassName("android.widget.Button");}
     @Override protected void onDetachedFromWindow(){animate().cancel();super.onDetachedFromWindow();}
 }
+
