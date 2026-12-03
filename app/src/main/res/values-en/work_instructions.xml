@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ui_wi_boxes_menu">Boxes &amp; quantities</string>
-    <string name="ui_wi_address_book">Address book</string>
+    <string name="ui_wi_address_book">Edit address book</string>
     <string name="ui_wi_return">Return shipments</string>
     <string name="ui_wi_shipment">Create a shipment</string>
     <string name="ui_wi_packing">Packing boxes</string>

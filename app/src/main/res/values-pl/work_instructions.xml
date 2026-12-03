@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ui_wi_boxes_menu">Pudła i ilości</string>
-    <string name="ui_wi_address_book">Książka adresowa</string>
+    <string name="ui_wi_address_book">Edytuj książkę adresową</string>
     <string name="ui_wi_return">Przesyłki zwrotne</string>
     <string name="ui_wi_shipment">Utwórz przesyłkę</string>
     <string name="ui_wi_packing">Pakowanie pudełek</string>

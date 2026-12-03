@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ui_wi_boxes_menu">डिब्बे और संख्या</string>
-    <string name="ui_wi_address_book">पता पुस्तिका</string>
+    <string name="ui_wi_address_book">पता पुस्तिका संपादित करें</string>
     <string name="ui_wi_return">वापसी शिपमेंट</string>
     <string name="ui_wi_shipment">शिपमेंट बनाएँ</string>
     <string name="ui_wi_packing">डिब्बे पैक करना</string>

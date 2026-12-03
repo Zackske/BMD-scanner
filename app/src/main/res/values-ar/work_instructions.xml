@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ui_wi_boxes_menu">الصناديق والكميات</string>
-    <string name="ui_wi_address_book">دفتر العناوين</string>
+    <string name="ui_wi_address_book">تعديل دفتر العناوين</string>
     <string name="ui_wi_return">شحنات الإرجاع</string>
     <string name="ui_wi_shipment">إنشاء شحنة</string>
     <string name="ui_wi_packing">تعبئة الصناديق</string>

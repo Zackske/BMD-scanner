@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ui_wi_boxes_menu">Cutii și cantități</string>
-    <string name="ui_wi_address_book">Agendă de adrese</string>
+    <string name="ui_wi_address_book">Modifică agenda de adrese</string>
     <string name="ui_wi_return">Expedieri de retur</string>
     <string name="ui_wi_shipment">Creează o expediere</string>
     <string name="ui_wi_packing">Ambalarea cutiilor</string>

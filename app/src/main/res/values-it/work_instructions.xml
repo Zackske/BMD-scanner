@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ui_wi_boxes_menu">Scatole e quantità</string>
-    <string name="ui_wi_address_book">Rubrica</string>
+    <string name="ui_wi_address_book">Modificare la rubrica</string>
     <string name="ui_wi_return">Spedizioni di reso</string>
     <string name="ui_wi_shipment">Creare una spedizione</string>
     <string name="ui_wi_packing">Imballare le scatole</string>

@@ -11,7 +11,8 @@ import java.util.zip.*;
 
 /** Original documents are privately imported, never bundled in the public APK. */
 final class WorkInstructionStore {
-    static final String[] IDS={"ups-address","ups-return","ups-shipment","dhl-shipment","dhl-return","dhl-address","fedex-address","fedex-return","fedex-shipment","packing","outlook-folders","shipping-email","pickup-email","outlook-signature","fedex-cancel","dhl-cancel","ups-cancel"};
+    static final String[] IDS={"ups-address","ups-return","ups-shipment","dhl-shipment","dhl-return","dhl-address","fedex-address","fedex-return","fedex-shipment","packing","outlook-folders","shipping-email","pickup-email","outlook-signature","fedex-cancel","dhl-cancel","ups-cancel","fedex-invoices","fedex-missing-invoice","dhl-invoices","dhl-missing-invoice","ups-invoices","ups-missing-invoice"};
+    private static boolean requiredDocument(String id){return !id.endsWith("-cancel")&&!id.endsWith("-invoices")&&!id.endsWith("-missing-invoice");}
     final File root;final AtomicFile index;
     WorkInstructionStore(Context c){root=new File(c.getNoBackupFilesDir(),"work-instructions");index=new AtomicFile(new File(root,"current.json"));}
     static byte[] read(InputStream in,int max)throws IOException{ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1){if(out.size()+n>max)throw new IOException("Document limit");out.write(b,0,n);}return out.toByteArray();}
@@ -23,7 +24,7 @@ final class WorkInstructionStore {
             String directory=manifest.getString("directory");if(manifest.getInt("schema")!=1||!directory.matches("[a-f0-9-]{36}"))return false;
             JSONArray documents=manifest.getJSONArray("documents");Set<String> ids=new HashSet<>();
             for(int i=0;i<documents.length();i++){JSONObject doc=documents.getJSONObject(i);String id=doc.getString("id"),path=doc.getString("path");if(!Arrays.asList(IDS).contains(id)||!ids.add(id)||!path.matches("documents/"+id+"\\.(pdf|png)"))return false;File file=new File(new File(root,directory),path);if(!file.isFile()||file.length()!=doc.getLong("bytes"))return false;}
-            for(String required:IDS)if(!required.endsWith("-cancel")&&!ids.contains(required))return false;
+            for(String required:IDS)if(requiredDocument(required)&&!ids.contains(required))return false;
             return true;
         }catch(Exception absent){return false;}
     }
@@ -39,9 +40,9 @@ final class WorkInstructionStore {
                 }
             }
             JSONObject manifest;try(InputStream in=new FileInputStream(new File(destination,"manifest.json"))){manifest=new JSONObject(new String(read(in,100000),StandardCharsets.UTF_8));}
-            if(manifest.getInt("schema")!=1)throw new IOException("Package schema");JSONArray docs=manifest.getJSONArray("documents");if((docs.length()!=IDS.length&&docs.length()!=IDS.length-3)||entries.size()!=docs.length()+1)throw new IOException("Incomplete package");Set<String> ids=new HashSet<>(),paths=new HashSet<>();
+            if(manifest.getInt("schema")!=1)throw new IOException("Package schema");JSONArray docs=manifest.getJSONArray("documents");if((docs.length()<14||docs.length()>IDS.length)||entries.size()!=docs.length()+1)throw new IOException("Incomplete package");Set<String> ids=new HashSet<>(),paths=new HashSet<>();
             for(int i=0;i<docs.length();i++){JSONObject doc=docs.getJSONObject(i);String id=doc.getString("id"),path=doc.getString("path");if(!Arrays.asList(IDS).contains(id)||!ids.add(id)||!path.matches("documents/"+id+"\\.(pdf|png)")||!paths.add(path)||!entries.contains(path))throw new IOException("Document identity");File f=new File(destination,path);if(f.length()!=doc.getLong("bytes")||!sha(f).equals(doc.getString("sha256")))throw new IOException("Document integrity");try(InputStream in=new FileInputStream(f)){byte[] signature=new byte[8];if(in.read(signature)<8||!(path.endsWith(".pdf")?new String(signature,0,5,StandardCharsets.US_ASCII).equals("%PDF-"):Arrays.equals(signature,new byte[]{(byte)137,80,78,71,13,10,26,10})))throw new IOException("Document format");}}
-            for(String required:IDS)if(!required.endsWith("-cancel")&&!ids.contains(required))throw new IOException("Incomplete package");
+            for(String required:IDS)if(requiredDocument(required)&&!ids.contains(required))throw new IOException("Incomplete package");
             manifest.put("directory",destination.getName());FileOutputStream stream=null;try{stream=index.startWrite();stream.write(manifest.toString().getBytes(StandardCharsets.UTF_8));index.finishWrite(stream);committed=true;}catch(Exception e){if(stream!=null)index.failWrite(stream);throw e;}
         }finally{if(!committed)remove(destination);}
     }

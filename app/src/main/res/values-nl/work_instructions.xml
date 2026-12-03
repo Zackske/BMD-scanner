@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ui_wi_boxes_menu">Dozen &amp; aantallen</string>
-    <string name="ui_wi_address_book">Adresboek</string>
+    <string name="ui_wi_address_book">Adresboek aanpassen</string>
     <string name="ui_wi_return">Retourzendingen</string>
     <string name="ui_wi_shipment">Zending maken</string>
     <string name="ui_wi_packing">Dozen inpakken</string>

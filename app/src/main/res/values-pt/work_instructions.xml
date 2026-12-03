@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ui_wi_boxes_menu">Caixas e quantidades</string>
-    <string name="ui_wi_address_book">Livro de endereços</string>
+    <string name="ui_wi_address_book">Editar livro de endereços</string>
     <string name="ui_wi_return">Envios de devolução</string>
     <string name="ui_wi_shipment">Criar um envio</string>
     <string name="ui_wi_packing">Embalar caixas</string>

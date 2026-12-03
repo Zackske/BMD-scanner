@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ui_wi_boxes_menu">Коробки й кількість</string>
-    <string name="ui_wi_address_book">Адресна книга</string>
+    <string name="ui_wi_address_book">Редагувати адресну книгу</string>
     <string name="ui_wi_return">Повернення відправлень</string>
     <string name="ui_wi_shipment">Створити відправлення</string>
     <string name="ui_wi_packing">Пакування коробок</string>

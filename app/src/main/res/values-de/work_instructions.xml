@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ui_wi_boxes_menu">Kartons &amp; Mengen</string>
-    <string name="ui_wi_address_book">Adressbuch</string>
+    <string name="ui_wi_address_book">Adressbuch bearbeiten</string>
     <string name="ui_wi_return">Rücksendungen</string>
     <string name="ui_wi_shipment">Sendung erstellen</string>
     <string name="ui_wi_packing">Kartons packen</string>

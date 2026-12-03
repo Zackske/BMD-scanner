@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ui_wi_boxes_menu">Cartons et quantités</string>
-    <string name="ui_wi_address_book">Carnet d’adresses</string>
+    <string name="ui_wi_address_book">Modifier le carnet d’adresses</string>
     <string name="ui_wi_return">Envois de retour</string>
     <string name="ui_wi_shipment">Créer un envoi</string>
     <string name="ui_wi_packing">Emballer les cartons</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ui_wi_boxes_menu">纸箱与数量</string>
-    <string name="ui_wi_address_book">地址簿</string>
+    <string name="ui_wi_address_book">编辑地址簿</string>
     <string name="ui_wi_return">退货运输</string>
     <string name="ui_wi_shipment">创建货件</string>
     <string name="ui_wi_packing">装箱</string>

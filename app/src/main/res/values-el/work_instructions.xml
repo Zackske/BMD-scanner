@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ui_wi_boxes_menu">Κουτιά και ποσότητες</string>
-    <string name="ui_wi_address_book">Βιβλίο διευθύνσεων</string>
+    <string name="ui_wi_address_book">Επεξεργασία βιβλίου διευθύνσεων</string>
     <string name="ui_wi_return">Αποστολές επιστροφής</string>
     <string name="ui_wi_shipment">Δημιουργία αποστολής</string>
     <string name="ui_wi_packing">Συσκευασία κιβωτίων</string>

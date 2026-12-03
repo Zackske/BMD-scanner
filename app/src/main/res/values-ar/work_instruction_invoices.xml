@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_wi_save_invoices" formatted="false">حفظ Invoice وإرساله بالبريد</string>
+    <string name="ui_wi_missing_invoice" formatted="false">إرسال Invoice الناقص</string>
+</resources>

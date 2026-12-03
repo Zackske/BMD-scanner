@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_build_number">बिल्ड %1$s</string>
+    <string name="ui_version_build">संस्करण %1$s · बिल्ड %2$s</string>
+</resources>

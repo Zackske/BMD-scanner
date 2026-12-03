@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_build_number">Kompilacja %1$s</string>
+    <string name="ui_version_build">Wersja %1$s · Kompilacja %2$s</string>
+</resources>
