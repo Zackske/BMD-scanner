@@ -23,6 +23,14 @@ final class ReferenceArt {
         if(text.codePoints().anyMatch(c->c>=0x370))return magicFace(context,text);
         Typeface font=fonts.get("header-signature");if(font==null){font=Typeface.createFromAsset(context.getAssets(),"fonts/header_signature.ttf");fonts.put("header-signature",font);}return font;
     }
+    static synchronized Typeface menuFace(Context context,String text){
+        // Use the system's upright shaped family for scripts absent from Source Sans 3.
+        if(text.codePoints().anyMatch(c->(c>=0x600&&c<=0x6ff)||(c>=0x900&&c<=0x97f)||(c>=0x3400&&c<=0x9fff))){
+            if(android.os.Build.VERSION.SDK_INT>=28)return Typeface.create(Typeface.create("sans-serif",Typeface.NORMAL),600,false);
+            return Typeface.create("sans-serif-medium",Typeface.NORMAL);
+        }
+        Typeface font=fonts.get("menu-helder");if(font==null){font=new Typeface.Builder(context.getAssets(),"fonts/source_sans_3_semibold.ttf").setWeight(600).setItalic(false).build();fonts.put("menu-helder",font);}return font;
+    }
     static synchronized Bitmap scanner(Context context){ThemeSkin skin=ThemeSkin.active;if(skin==ThemeSkin.ORANGE||skin==ThemeSkin.GOLD||skin==ThemeSkin.PINK){Bitmap cached=scannerColours.get(skin.id);if(cached!=null)return cached;Bitmap source=bitmap(context,R.drawable.launcher_foreground);int w=source.getWidth(),h=source.getHeight();int[] pixels=new int[w*h];source.getPixels(pixels,0,w,0,0,w,h);float[] hsv=new float[3];float hue=skin==ThemeSkin.ORANGE?28:skin==ThemeSkin.GOLD?46:330;for(int i=0;i<pixels.length;i++){int colour=pixels[i];if(Color.alpha(colour)==0)continue;Color.colorToHSV(colour,hsv);if(hsv[1]>.2f&&hsv[0]>=150&&hsv[0]<=260){hsv[0]=(hue+(hsv[0]-210)*.25f+360)%360;pixels[i]=Color.HSVToColor(Color.alpha(colour),hsv);}}cached=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);scannerColours.put(skin.id,cached);return cached;}int resource=skin==ThemeSkin.LIME?R.drawable.ref_scanner_lime:skin==ThemeSkin.VIOLET?R.drawable.ref_scanner_violet:skin==ThemeSkin.TRANSLUMINA?R.drawable.ref_scanner_red:skin==ThemeSkin.DARK?R.drawable.ref_scanner_dark:skin==ThemeSkin.LIGHT?R.drawable.ref_scanner_light:R.drawable.launcher_foreground;return bitmap(context,resource);}
     static void homeTileIcon(Canvas canvas,Context context,int index,boolean directControl,RectF bounds,int colour){
         if(index==0&&!directControl){icon(canvas,context,index,bounds);return;}
@@ -80,5 +88,3 @@ final class ReferenceArt {
         };
     }
 }
-
-

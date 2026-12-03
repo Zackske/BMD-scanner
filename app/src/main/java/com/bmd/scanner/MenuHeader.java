@@ -37,7 +37,7 @@ final class MenuHeader extends ViewGroup {
         icon=icon(context,key);icon.setTag("menu-header-icon-"+key);
         if(titleOnly)icon.setVisibility(GONE);
         title=new HeaderWordmark(context);title.setTag("page-title");title.setText(caption);
-        title.setTextColor(ThemeSkin.active.text);title.setTypeface(ReferenceArt.headerFace(context,caption));
+        title.setTextColor(ThemeSkin.active.text);title.setTypeface(titleOnly?ReferenceArt.menuFace(context,caption):ReferenceArt.headerFace(context,caption));
         title.setGravity(Gravity.CENTER);title.setIncludeFontPadding(false);title.setMaxLines(3);
         if(android.os.Build.VERSION.SDK_INT>=29)title.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_SIMPLE);
         title.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
@@ -50,7 +50,7 @@ final class MenuHeader extends ViewGroup {
         subtitle.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         wave=new HeaderCurve(context);wave.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         addView(smoke);addView(back);addView(icon);addView(title);addView(subtitle);addView(wave);
-        if(titleOnly){smoke.setVisibility(GONE);((HeaderWordmark)title).setRulesVisible(false);homeSpacing();}
+        if(titleOnly){smoke.setVisibility(GONE);((HeaderWordmark)title).useHomeRules();((HeaderWordmark)title).useReadableText();homeSpacing();}
     }
     void setSubtitle(String value){
         String text=value==null?"":value;

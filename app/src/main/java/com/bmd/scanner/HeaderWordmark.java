@@ -11,8 +11,12 @@ import androidx.appcompat.widget.AppCompatTextView;
 final class HeaderWordmark extends AppCompatTextView {
     private static final int[] SILVER={0xffffffff,0xffd7e5ef,0xff9bb0c0,0xfff3f8fc};
     private boolean rulesVisible=true;
+    private boolean homeRules;
+    private boolean readableText;
     HeaderWordmark(Context context){super(context);}
     void setRulesVisible(boolean visible){rulesVisible=visible;invalidate();}
+    void useHomeRules(){homeRules=true;rulesVisible=true;invalidate();}
+    void useReadableText(){readableText=true;invalidate();}
     static void rules(Canvas canvas,float left,float right,float top,float bottom,float stroke){
         drawRules(canvas,left,right,top,bottom,stroke,ThemeSkin.active.titleGradient());
     }
@@ -29,10 +33,13 @@ final class HeaderWordmark extends AppCompatTextView {
         if((getGravity()&Gravity.VERTICAL_GRAVITY_MASK)==Gravity.CENTER_VERTICAL)top+=Math.max(0,(available-layout.getHeight())/2f);
         TextPaint p=getPaint();int original=p.getColor();Shader shader=p.getShader();Paint.Style style=p.getStyle();float width=p.getStrokeWidth();
         canvas.save();canvas.translate(left,top);
-        p.setShader(null);p.setStyle(Paint.Style.STROKE);p.setStrokeJoin(Paint.Join.ROUND);p.setStrokeWidth(1.6f*density);p.setColor(0xff00101f);layout.draw(canvas);
-        p.setStrokeWidth(.65f*density);p.setColor(0xffc7dae8);layout.draw(canvas);
+        p.setShader(null);p.setStyle(Paint.Style.STROKE);p.setStrokeJoin(Paint.Join.ROUND);p.setStrokeWidth((readableText?.35f:1.6f)*density);p.setColor(0xff00101f);layout.draw(canvas);
+        if(!readableText){p.setStrokeWidth(.65f*density);p.setColor(0xffc7dae8);layout.draw(canvas);}
         p.setStyle(Paint.Style.FILL);p.setShader(new LinearGradient(0,0,0,Math.max(1,layout.getHeight()),SILVER,null,Shader.TileMode.CLAMP));layout.draw(canvas);
         canvas.restore();p.setShader(shader);p.setStyle(style);p.setStrokeWidth(width);p.setColor(original);
-        if(rulesVisible)drawRules(canvas,4*density,getWidth()-4*density,2*density,getHeight()-2*density,density,SILVER);
+        if(rulesVisible){
+            if(homeRules)rules(canvas,4*density,getWidth()-4*density,2*density,getHeight()-2*density,density);
+            else drawRules(canvas,4*density,getWidth()-4*density,2*density,getHeight()-2*density,density,SILVER);
+        }
     }
 }

@@ -82,6 +82,7 @@ public class CustomerPortalTest {
                         assertEquals("Menu back button leaves room for its translated caption",Math.round(108*activity.getResources().getDisplayMetrics().density),back.getWidth());
                         assertEquals("Portal header has no small tile icon",View.GONE,icon.getVisibility());
                         android.text.Layout layout=header.title.getLayout();assertNotNull(layout);
+                        assertFalse("Helder menu headers stay upright in "+language,header.title.getTypeface().isItalic());
                         assertEquals("Every title character is laid out in "+language,header.title.length(),layout.getLineEnd(layout.getLineCount()-1));
                         assertTrue("Title height must include all text lines in "+language,layout.getHeight()<=header.title.getHeight());
                         for(int line=0;line<layout.getLineCount();line++)assertTrue("Title width must include all text in "+language+" caption="+header.title.getText()+" viewport="+widthDp+" line="+layout.getLineWidth(line)+" available="+(header.title.getWidth()-header.title.getPaddingLeft()-header.title.getPaddingRight()),layout.getLineWidth(line)<=header.title.getWidth()-header.title.getPaddingLeft()-header.title.getPaddingRight()+1);
