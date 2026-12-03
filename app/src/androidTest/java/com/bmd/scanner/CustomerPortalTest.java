@@ -65,10 +65,11 @@ public class CustomerPortalTest {
         try(ActivityScenario<CustomerPortalActivity> scenario=launch("bmd","nl")){
             ready(scenario);
             scenario.onActivity(activity->{
-                for(String language:MainActivity.LANGS){
+                ThemeSkin original=ThemeSkin.active;
+                try{for(String theme:ThemeSkin.IDS){ThemeSkin.active=ThemeSkin.forId(theme);for(String language:MainActivity.LANGS){
                     Configuration config=new Configuration(activity.getResources().getConfiguration());config.setLocale(Locale.forLanguageTag(language));
                     android.content.Context words=activity.createConfigurationContext(config);
-                    for(int resource:new int[]{R.string.ui_settings,R.string.ui_scan,R.string.ui_portal})for(int widthDp:new int[]{320,360,448}){
+                    for(int resource:new int[]{R.string.ui_settings,R.string.ui_scan,R.string.ui_portal,R.string.ui_work_instructions})for(int widthDp:new int[]{320,360,448}){
                         MenuHeader header=new MenuHeader(words,"portal",words.getString(resource),words.getString(R.string.ui_back),()->{});
                         int width=Math.round(widthDp*activity.getResources().getDisplayMetrics().density);
                         header.setPadding(32,16,32,0);header.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));header.layout(0,0,width,header.getMeasuredHeight());
@@ -77,14 +78,15 @@ public class CustomerPortalTest {
                         assertEquals("Every submenu keeps the Settings gap",expectedGap,icon.getLeft()-back.getRight());
                         assertTrue("Title follows the icon",header.title.getLeft()>=icon.getRight());
                         assertTrue("Title stays inside header",header.title.getRight()<=header.getWidth()-header.getPaddingRight());
-                        assertEquals("Menu title is centred in the viewport",header.getWidth()/2f,(header.title.getLeft()+header.title.getRight())/2f,1f);
+                        assertEquals("Menu title is centred in the space after the longer back button",(back.getRight()+expectedGap+header.getWidth()-header.getPaddingRight())/2f,(header.title.getLeft()+header.title.getRight())/2f,1f);
+                        assertEquals("Menu back button leaves room for its translated caption",Math.round(108*activity.getResources().getDisplayMetrics().density),back.getWidth());
                         assertEquals("Portal header has no small tile icon",View.GONE,icon.getVisibility());
                         android.text.Layout layout=header.title.getLayout();assertNotNull(layout);
                         assertEquals("Every title character is laid out in "+language,header.title.length(),layout.getLineEnd(layout.getLineCount()-1));
                         assertTrue("Title height must include all text lines in "+language,layout.getHeight()<=header.title.getHeight());
                         for(int line=0;line<layout.getLineCount();line++)assertTrue("Title width must include all text in "+language+" caption="+header.title.getText()+" viewport="+widthDp+" line="+layout.getLineWidth(line)+" available="+(header.title.getWidth()-header.title.getPaddingLeft()-header.title.getPaddingRight()),layout.getLineWidth(line)<=header.title.getWidth()-header.title.getPaddingLeft()-header.title.getPaddingRight()+1);
                     }
-                }
+                }}}finally{ThemeSkin.active=original;}
             });
         }
     }
@@ -319,4 +321,3 @@ public class CustomerPortalTest {
         }
     }
 }
-

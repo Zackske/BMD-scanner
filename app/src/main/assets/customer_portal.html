@@ -234,6 +234,19 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
 #bmd-customers-preview .cp-grid.cp-has-account-groups {grid-auto-rows:auto}
 #bmd-customers-preview .cp-account-group-heading {grid-column:1/-1;display:flex;align-items:center;gap:10px;min-width:0;padding:10px 2px 2px;color:var(--cp-text);font:900 19px/1.3 'Nunito',sans-serif;overflow-wrap:anywhere}
 #bmd-customers-preview .cp-account-group-count {flex-shrink:0;display:grid;place-items:center;min-width:28px;min-height:28px;padding:2px 7px;border-radius:20px;background:color-mix(in srgb,var(--cp-accent) 15%,var(--cp-bg));color:var(--cp-accent);font-size:14px}
+
+
+
+/* HOME_RIBBONS_START */
+#bmd-customers-preview .cp-screen{--cp-ribbon-inset:18px}
+#bmd-customers-preview .cp-screen[data-empty="true"]{background:transparent}
+#bmd-customers-preview .cp-search{margin-top:12px}
+#bmd-customers-preview .cp-bottom{position:relative;height:13.8249vw;width:calc(100% + 2 * var(--cp-ribbon-inset));margin:0 calc(-1 * var(--cp-ribbon-inset)) 6px;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 2px var(--cp-accent)) drop-shadow(0 0 5px var(--cp-accent));transform:none;pointer-events:none}
+#bmd-customers-preview .cp-bottom:before,#bmd-customers-preview .cp-bottom:after{content:'';position:absolute;inset:0;mask-size:100% 100%;mask-repeat:no-repeat}
+#bmd-customers-preview .cp-bottom:before{background:var(--cp-accent);mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20868%20120%22%3E%3Cpath%20d%3D%22M-24%2091.7%20C190.96%2013.58%20407.96%20132.496%20624.96%2094.304%20C746.48%2077.812%20824.6%2063.924%20892%2043.96%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#bmd-customers-preview .cp-bottom:after{background:linear-gradient(90deg,#e7ffff,var(--cp-accent) 65%,#fff);mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20868%20120%22%3E%3Cpath%20d%3D%22M-24%2091.7%20C190.96%2013.58%20407.96%20132.496%20624.96%2094.304%20C746.48%2077.812%20824.6%2063.924%20892%2043.96%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+@media(max-width:360px){#bmd-customers-preview .cp-screen{--cp-ribbon-inset:12px}}
+/* HOME_RIBBONS_END */
 </style>
 <script>
 (() => {

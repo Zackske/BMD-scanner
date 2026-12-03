@@ -10,7 +10,9 @@ import androidx.appcompat.widget.AppCompatTextView;
 /** Shaped, translated menu text with the shared silver-rule wordmark treatment. */
 final class HeaderWordmark extends AppCompatTextView {
     private static final int[] SILVER={0xffffffff,0xffd7e5ef,0xff9bb0c0,0xfff3f8fc};
+    private boolean rulesVisible=true;
     HeaderWordmark(Context context){super(context);}
+    void setRulesVisible(boolean visible){rulesVisible=visible;invalidate();}
     static void rules(Canvas canvas,float left,float right,float top,float bottom,float stroke){
         drawRules(canvas,left,right,top,bottom,stroke,ThemeSkin.active.titleGradient());
     }
@@ -31,7 +33,6 @@ final class HeaderWordmark extends AppCompatTextView {
         p.setStrokeWidth(.65f*density);p.setColor(0xffc7dae8);layout.draw(canvas);
         p.setStyle(Paint.Style.FILL);p.setShader(new LinearGradient(0,0,0,Math.max(1,layout.getHeight()),SILVER,null,Shader.TileMode.CLAMP));layout.draw(canvas);
         canvas.restore();p.setShader(shader);p.setStyle(style);p.setStrokeWidth(width);p.setColor(original);
-        drawRules(canvas,4*density,getWidth()-4*density,2*density,getHeight()-2*density,density,SILVER);
+        if(rulesVisible)drawRules(canvas,4*density,getWidth()-4*density,2*density,getHeight()-2*density,density,SILVER);
     }
 }
-

@@ -29,7 +29,7 @@ final class BackButton extends FrameLayout {
     @Override protected void onDraw(Canvas canvas){
         super.onDraw(canvas);
         float size=Math.max(0,Math.min(40*density,Math.min(getWidth(),getHeight())-4*density));if(size==0)return;
-        float visualWidth=Math.min(getWidth(),84*density),offset=(getWidth()-visualWidth)/2f;
+        float visualWidth=Math.min(getWidth(),132*density),offset=(getWidth()-visualWidth)/2f;
         boolean wide=visualWidth>=68*density,rtl=getLayoutDirection()==LAYOUT_DIRECTION_RTL;
         float radius=size/2f,x=wide?radius+2*density:visualWidth/2f,y=getHeight()/2f;int alpha=isEnabled()?255:125;
         if(silver==null)silver=new LinearGradient(0,y-radius,visualWidth,y+radius,new int[]{0xffffffff,0xffd7e5ef,0xff8297a9,0xfff3f8fc},null,Shader.TileMode.CLAMP);
@@ -52,8 +52,8 @@ final class BackButton extends FrameLayout {
         arrow.moveTo(x-size*.19f,y);arrow.lineTo(x+size*.21f,y);canvas.drawPath(arrow,paint);paint.setShader(null);
         if(isFocused()){paint.setColor(ThemeSkin.active.accent);paint.setStrokeWidth(1.5f*density);canvas.drawCircle(x,y,radius+1.5f*density,paint);}canvas.restore();
         if(wide&&!caption.isEmpty()){
-            paint.setStyle(Paint.Style.FILL);paint.setTypeface(ReferenceArt.face(getContext(),false,900));paint.setTextAlign(Paint.Align.CENTER);paint.setTextSize(11*density);
-            float available=visualWidth-(x+radius)-5*density;while(paint.getTextSize()>9*density&&paint.measureText(caption)>available)paint.setTextSize(paint.getTextSize()-.25f*density);
+            paint.setStyle(Paint.Style.FILL);paint.setTypeface(ReferenceArt.face(getContext(),false,900));paint.setTextAlign(Paint.Align.CENTER);paint.setTextSize(12*density);
+            float available=visualWidth-(x+radius)-10*density;while(paint.getTextSize()>10*density&&paint.measureText(caption)>available)paint.setTextSize(paint.getTextSize()-.25f*density);
             float centre=(x+radius+visualWidth-2*density)/2f;if(rtl)centre=visualWidth-centre;
             Paint.FontMetrics metrics=paint.getFontMetrics();paint.setShader(silver);paint.setAlpha(alpha);canvas.drawText(caption,centre+offset,y-(metrics.ascent+metrics.descent)/2,paint);
         }

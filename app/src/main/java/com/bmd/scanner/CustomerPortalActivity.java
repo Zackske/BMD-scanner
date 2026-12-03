@@ -60,7 +60,7 @@ public class CustomerPortalActivity extends AppCompatActivity {
         catch(Exception failure){throw new IllegalStateException("Missing offline country artwork",failure);}
 
         FrameLayout shell=new FrameLayout(this);shell.setBackgroundColor(ThemeSkin.active.background);
-        portal=new WebView(this);portal.setTag("customer-portal");portal.setBackgroundColor(ThemeSkin.active.background);
+        portal=new WebView(this);portal.setTag("customer-portal");portal.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         // Let WebView composite and scroll with the window's GPU acceleration.
         // A software layer rasterizes the whole portal on the UI thread.
         portal.setLayerType(View.LAYER_TYPE_NONE,null);
