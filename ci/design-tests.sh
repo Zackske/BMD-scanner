@@ -5,6 +5,9 @@ mkdir -p "device-screenshots/$suite"
 adb shell wm size 720x1600
 adb shell wm density 320
 adb logcat -c
+# Some language-only shards validate layouts without taking screenshots.
+# Create the collection directory so an empty, successful shard is still pullable.
+adb shell mkdir -p /data/local/tmp/bmd-screenshots
 adb logcat -v threadtime > "device-screenshots/$suite/logcat.txt" 2>&1 &
 log_pid=$!
 # Full-sensor camera follows acceleration, not a UIAutomator user-rotation lock.
