@@ -12,7 +12,7 @@ final class ChatGPTWindow {
             .setColorScheme(CustomTabsIntent.COLOR_SCHEME_DARK)
             .setDefaultColorSchemeParams(new CustomTabColorSchemeParams.Builder().setToolbarColor(skin.background).setNavigationBarColor(skin.background).setSecondaryToolbarColor(skin.top).build())
             .setInitialActivityHeightPx(Math.round(activity.getResources().getDisplayMetrics().heightPixels*.84f),CustomTabsIntent.ACTIVITY_HEIGHT_ADJUSTABLE)
-            .setToolbarCornerRadiusDp(24).setShowTitle(true).setShareState(CustomTabsIntent.SHARE_STATE_OFF)
+            .setToolbarCornerRadiusDp(16).setShowTitle(true).setShareState(CustomTabsIntent.SHARE_STATE_OFF)
             .setStartAnimations(activity,R.anim.chatgpt_enter,R.anim.chatgpt_hold)
             .setExitAnimations(activity,R.anim.chatgpt_hold,R.anim.chatgpt_exit).build();
         String browser=CustomTabsClient.getPackageName(activity,null);if(browser!=null)tab.intent.setPackage(browser);
@@ -21,3 +21,4 @@ final class ChatGPTWindow {
     static void open(Activity activity){create(activity).launchUrl(activity,Uri.parse("https://chatgpt.com/"));}
     private ChatGPTWindow(){}
 }
+
