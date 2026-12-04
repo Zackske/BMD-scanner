@@ -115,7 +115,7 @@ final class MenuHeader extends ViewGroup {
         boolean homeSpacing;
         HeaderCurve(Context context){super(context);}
         @Override protected void onDraw(Canvas canvas){
-            if(homeSpacing)ReferenceArt.ribbon(canvas,getWidth(),getWidth()*300f/868+4*getResources().getDisplayMetrics().density,ThemeSkin.active,true);
+            if(homeSpacing)ReferenceArt.ribbon(canvas,getWidth(),getWidth()*300f/868-24*getResources().getDisplayMetrics().density,ThemeSkin.active,true);
             else super.onDraw(canvas);
         }
     }

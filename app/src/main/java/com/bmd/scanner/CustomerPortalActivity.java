@@ -77,7 +77,7 @@ public class CustomerPortalActivity extends AppCompatActivity {
             @Override public boolean shouldOverrideUrlLoading(WebView view,String url){return true;}
             @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){return bundledResource(request.getUrl());}
         });
-        shell.addView(new UiArt.Backdrop(this),new FrameLayout.LayoutParams(-1,-1));
+        shell.addView(new UiArt.Backdrop(this).withoutBottomRibbon(),new FrameLayout.LayoutParams(-1,-1));
         LinearLayout contents=new LinearLayout(this);contents.setOrientation(LinearLayout.VERTICAL);
         menuHeader=new MenuHeader(this,"portal",words.getString(R.string.ui_portal),words.getString(R.string.ui_back),()->getOnBackPressedDispatcher().onBackPressed());
         menuHeader.setPadding(dp(16),dp(8),dp(16),0);menuHeader.findViewWithTag("menu-back").setTag("customer-portal-back");

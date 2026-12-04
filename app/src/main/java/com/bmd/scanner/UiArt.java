@@ -35,8 +35,10 @@ final class UiArt {
     };}
     static Drawable tile(int top,int bottom,int edge,float radius){return ReferenceArt.tile(top,bottom,edge,radius);}
     static class Backdrop extends View {
+        private boolean bottomRibbon=true;
         Backdrop(Context c){super(c);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
-        @Override protected void onDraw(Canvas c){ReferenceArt.background(c,getWidth(),getHeight());}
+        Backdrop withoutBottomRibbon(){bottomRibbon=false;invalidate();return this;}
+        @Override protected void onDraw(Canvas c){ReferenceArt.background(c,getWidth(),getHeight(),bottomRibbon);}
     }
     // Only the two approved illustration regions are decoded; controls and translated
     // app names remain native views. No screenshot UI is used as an interactive page.

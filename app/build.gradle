@@ -7,8 +7,8 @@ android {
         applicationId 'com.bmd.scanner'
         minSdk 26
         targetSdk 35
-        versionCode 64
-        versionName '4.19.5'
+        versionCode 65
+        versionName '4.19.6'
         resValue 'string', 'bmd_build_number', System.getenv('GITHUB_RUN_NUMBER') ?: 'local'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         testInstrumentationRunnerArguments timeout_msec: '300000'
@@ -42,6 +42,7 @@ dependencies {
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation 'androidx.test.uiautomator:uiautomator:2.3.0'
     implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.browser:browser:1.8.0'
     implementation 'androidx.core:core:1.15.0'
     implementation 'androidx.activity:activity:1.9.3'
     implementation 'androidx.camera:camera-core:1.4.1'

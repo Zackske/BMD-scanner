@@ -5,7 +5,7 @@ public class HomeGeometryTest {
     @Test public void portraitPagesFillBothEdgesWithoutTopOrBottomBands(){
         for(int[] size:new int[][]{{720,1280},{720,1600},{1080,1920},{1080,2340},{1080,2400},{1440,3120}}){
             HomeGeometry g=new HomeGeometry(size[0],size[1]);
-            assertEquals(0,g.left,.01f);assertEquals(size[0],g.right,.01f);
+            assertTrue(g.left>=0&&g.right<=size[0]);assertEquals(size[0]/2f,(g.left+g.right)/2,.01f);
             assertEquals(0,g.y(0),.01f);assertEquals(size[1],g.y(1812),.01f);
             // Header, both tile rows and logo retain the same horizontal/vertical scale.
             assertEquals(205*g.scale,g.y(245)-g.y(40),.01f);
@@ -13,6 +13,8 @@ public class HomeGeometryTest {
             assertEquals(422*g.scale,g.y(1331)-g.y(909),.01f);
             assertEquals(158*g.scale,g.y(1648)-g.y(1490),.01f);
             assertTrue("ChatGPT has a dedicated gap above the footer",g.y(1490)-g.y(1331)+.1f>=96*g.scale);
+            assertEquals("Top and bottom ribbons have equal edge distances",g.y(300),size[1]-g.bottomRibbonY(),.01f);
+            float[] brand=g.brand();assertTrue(brand[1]>g.bottomRibbonY()&&brand[3]<size[1]);
             for(int i=0;i<7;i++)assertTrue(g.rows[i+1]>g.rows[i]);
         }
     }

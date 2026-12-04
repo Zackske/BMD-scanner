@@ -12,7 +12,7 @@ import java.io.*;
 /** Reference-driven artwork with real, accessible Android controls aligned to its tiles. */
 final class ReferenceHome extends FrameLayout {
     static final int LEFT=0,TOP=0,RIGHT=868,BOTTOM=1812;
-    private final UiArt.Backdrop backdrop;private final UiArt.ScannerMark scanner;private final UiArt.Brand brand;
+    private final UiArt.ScannerMark scanner;private final UiArt.Brand brand;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
     private final Rect source;
     private final RectF destination=new RectF();
@@ -27,9 +27,8 @@ final class ReferenceHome extends FrameLayout {
     private boolean menu=false,directControl=false;private String menuTitle="";private final boolean dutch;private final String[] labels;private final String name;
     
     ReferenceHome(Context context,String language,String[] labels,String name,Runnable[] actions){super(context);setTag("reference-home");setWillNotDraw(false);setLayerType(View.LAYER_TYPE_SOFTWARE,null);this.labels=labels;this.name=name;dutch=false;
-        backdrop=new UiArt.Backdrop(context);scanner=new UiArt.ScannerMark(context);brand=new UiArt.Brand(context);
-        chatGPT=new ImageButton(context);chatGPT.setTag("home-chatgpt");chatGPT.setImageResource(R.drawable.chatgpt_logo_white);chatGPT.setScaleType(ImageView.ScaleType.FIT_CENTER);chatGPT.setPadding(0,0,0,0);chatGPT.setVisibility(GONE);chatGPT.setContentDescription("ChatGPT");
-        GradientDrawable chatMask=new GradientDrawable();chatMask.setShape(GradientDrawable.OVAL);chatMask.setColor(Color.WHITE);chatGPT.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33ffffff),null,chatMask));
+        scanner=new UiArt.ScannerMark(context);brand=new UiArt.Brand(context);
+        chatGPT=new ChatGPTButton(context);chatGPT.setTag("home-chatgpt");chatGPT.setVisibility(GONE);chatGPT.setContentDescription("ChatGPT");
         source=new Rect(LEFT,TOP,RIGHT,BOTTOM);
         String[] tags={"qr","photo","list","settings","home-identity","home-brand"};
         for(int i=0;i<targets.length;i++){final int index=i;View v;if(i<4){Button button=new Button(context);button.setAllCaps(false);button.setText("");button.setPadding(0,0,0,0);button.setMinimumWidth(0);button.setMinimumHeight(0);GradientDrawable mask=new GradientDrawable();mask.setColor(Color.WHITE);mask.setCornerRadius(22*getResources().getDisplayMetrics().density);button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x44ffffff),null,mask));button.setStateListAnimator(null);button.setElevation(0);button.setContentDescription(labels[i]);button.setOnClickListener(view->actions[index].run());v=button;}else{v=new View(context);v.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);v.setContentDescription(i==4?"BMD "+name:"Blue Medical, A Translumina Group Company");}v.setTag(tags[i]);targets[i]=v;addView(v,new FrameLayout.LayoutParams(1,1));}
@@ -38,15 +37,16 @@ final class ReferenceHome extends FrameLayout {
     ReferenceHome menu(String title){menu=true;menuTitle=title;targets[4].setContentDescription(title);setTag("scan-menu");invalidate();return this;}
     ReferenceHome finalControl(){directControl=true;invalidate();return this;}
     ReferenceHome chatGPT(String label,Runnable open){chatGPT.setContentDescription(label);chatGPT.setTooltipText(label);chatGPT.setVisibility(VISIBLE);chatGPT.setOnClickListener(v->open.run());requestLayout();return this;}
-    private void fit(int width,int height){geometry=new HomeGeometry(width,height);artworkScale=geometry.scale;screenEdges=geometry.rows;destination.set(geometry.left,0,geometry.right,height);}
+    private void fit(int width,int height){geometry=new HomeGeometry(width,height,4*getResources().getDisplayMetrics().density);artworkScale=geometry.scale;screenEdges=geometry.rows;destination.set(geometry.left,0,geometry.right,height);}
     private float screenY(float y){return geometry.y(y);}
-    @Override protected void onLayout(boolean changed,int l,int t,int r,int b){fit(r-l,b-t);for(int i=0;i<targets.length;i++){RectF box=boxes[i];targets[i].layout(Math.round(destination.left+(box.left-LEFT)*artworkScale),Math.round(screenY(box.top)),Math.round(destination.left+(box.right-LEFT)*artworkScale),Math.round(screenY(box.bottom)));}if(chatGPT.getVisibility()!=GONE){float density=getResources().getDisplayMetrics().density,start=screenY(1331),end=screenY(1490);int size=Math.max(Math.round(44*density),Math.min(Math.round(72*density),Math.round(end-start-8*density))),left=(getWidth()-size)/2,top=Math.max(Math.round(start+2*density),Math.round((start+end-size)/2));chatGPT.layout(left,top,left+size,top+size);}}
+    @Override protected void onLayout(boolean changed,int l,int t,int r,int b){fit(r-l,b-t);for(int i=0;i<targets.length;i++){RectF box=boxes[i];targets[i].layout(Math.round(destination.left+(box.left-LEFT)*artworkScale),Math.round(screenY(box.top)),Math.round(destination.left+(box.right-LEFT)*artworkScale),Math.round(screenY(box.bottom)));}float[] footer=geometry.brand();targets[5].layout(Math.round(footer[0]),Math.round(footer[1]),Math.round(footer[2]),Math.round(footer[3]));if(chatGPT.getVisibility()!=GONE){float density=getResources().getDisplayMetrics().density,start=screenY(1331),end=Math.min(screenY(1490),geometry.bottomRibbonY()-getWidth()*.02f-8*density);int size=Math.max(Math.round(44*density),Math.min(Math.round(92*density),Math.round(end-start-12*density))),left=(getWidth()-size)/2,top=Math.round((start+end-size)/2);((ChatGPTButton)chatGPT).fitVisualHeight(Math.max(1,end-start-8*density));chatGPT.layout(left,top,left+size,top+size);}}
     @Override protected void onDraw(Canvas canvas){
         super.onDraw(canvas);fit(getWidth(),getHeight());
-        backdrop.layout(0,0,getWidth(),getHeight());backdrop.draw(canvas);
+        ReferenceArt.background(canvas,getWidth(),getHeight(),false);
+        canvas.save();canvas.translate(0,getHeight());canvas.scale(1,-1);ReferenceArt.ribbon(canvas,getWidth(),getHeight()-geometry.bottomRibbonY()-28*getResources().getDisplayMetrics().density,ThemeSkin.active,true);canvas.restore();
         if(!menu){
             centreIdentity();canvas.save();canvas.translate(headerOffset,0);drawIdentity(canvas);canvas.restore();
-            ReferenceArt.ribbon(canvas,getWidth(),screenY(300)+4*getResources().getDisplayMetrics().density,ThemeSkin.active,true);
+            ReferenceArt.ribbon(canvas,getWidth(),screenY(300)-24*getResources().getDisplayMetrics().density,ThemeSkin.active,true);
         }
         float[] logo=geometry.brand();canvas.save();canvas.translate(Math.round(logo[0]),Math.round(logo[1]));
         brand.layout(0,0,Math.round(logo[2])-Math.round(logo[0]),Math.round(logo[3])-Math.round(logo[1]));brand.draw(canvas);canvas.restore();

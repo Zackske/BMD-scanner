@@ -15,6 +15,7 @@ public class DesignValidationTest {
             for(String lang:MainActivity.LANGS){
                 DeviceSupport.context().getSharedPreferences("MainActivity",0).edit().putString("language",lang).commit();scenario.recreate();
                 scenario.onActivity(a->{a.showHome();assertEquals("BMD Scan",a.getApplicationInfo().loadLabel(a.getPackageManager()).toString());for(String key:new String[]{"camera_mode","save_scan"}){assertNotEquals(key,a.s(key));assertFalse(a.s(key).isEmpty());}View home=DeviceSupport.tag(a.getWindow().getDecorView(),"reference-home");assertNotNull(home);for(String tag:new String[]{"qr","photo","list","settings","home-chatgpt"})assertTrue(DeviceSupport.tag(home,tag).isClickable());assertEquals(a.s("open_chatgpt"),DeviceSupport.tag(home,"home-chatgpt").getContentDescription());});
+                if(lang.equals("nl"))scenario.onActivity(a->{android.content.Intent tab=ChatGPTWindow.create(a).intent;assertEquals(Math.round(a.getResources().getDisplayMetrics().heightPixels*.84f),tab.getIntExtra("androidx.browser.customtabs.extra.INITIAL_ACTIVITY_HEIGHT_PX",0));assertEquals(24,tab.getIntExtra("androidx.browser.customtabs.extra.TOOLBAR_CORNER_RADIUS_DP",0));assertTrue(DeviceSupport.tag(a.getWindow().getDecorView(),"home-chatgpt") instanceof ChatGPTButton);assertNull(tab.getClipData());assertNull(tab.getParcelableExtra(android.content.Intent.EXTRA_STREAM));});
                 if(lang.equals("nl")||lang.equals("it"))DeviceSupport.shot(scenario,"build3-home-"+lang);
             }
         }

@@ -54,13 +54,14 @@ final class ReferenceArt {
         paint.setStrokeWidth(4.5f*unit);paint.setColor(curveInk(skin));canvas.drawPath(curve,paint);
         paint.setStrokeWidth(1.5f*unit);paint.setShader(new LinearGradient(0,y,width,y,new int[]{0xffe7ffff,curveInk(skin),0xffffffff},new float[]{0,.65f,1},Shader.TileMode.CLAMP));canvas.drawPath(curve,paint);paint.setShader(null);
     }
-    static void background(Canvas canvas,float width,float height){ThemeSkin skin=ThemeSkin.active;Paint paint=new Paint(3);
+    static void background(Canvas canvas,float width,float height){background(canvas,width,height,true);}
+    static void background(Canvas canvas,float width,float height,boolean bottomRibbon){ThemeSkin skin=ThemeSkin.active;Paint paint=new Paint(3);
         int base=skin==ThemeSkin.BMD?0xff00172e:skin==ThemeSkin.TRANSLUMINA?0xff300007:skin==ThemeSkin.DARK?0xff111518:skin==ThemeSkin.LIME?0xff061e09:skin==ThemeSkin.VIOLET?0xff19082c:skin==ThemeSkin.LIGHT?0xfff6faff:skin.background;
         int halo=skin==ThemeSkin.BMD?0xff052f53:skin==ThemeSkin.TRANSLUMINA?0xffa50019:skin==ThemeSkin.DARK?0xff343c43:skin==ThemeSkin.LIME?0xff2c5c11:skin==ThemeSkin.VIOLET?0xff57216f:skin==ThemeSkin.LIGHT?0xffe4f1fb:skin.halo;
         paint.setShader(new LinearGradient(0,0,width,height,new int[]{base,halo,base},new float[]{0,.48f,1},Shader.TileMode.CLAMP));canvas.drawRect(0,0,width,height,paint);
         paint.setShader(new RadialGradient(width*.86f,height*.15f,width*.95f,new int[]{skin==ThemeSkin.LIGHT?0x70ffffff:skin==ThemeSkin.TRANSLUMINA?0x24ffb8b4:skin==ThemeSkin.DARK?0x18ffffff:skin==ThemeSkin.LIME?0x208aff33:skin==ThemeSkin.VIOLET?0x20c17aff:skin==ThemeSkin.BMD?0x124e9bce:0x20000000|(skin.accent&0xffffff),0},null,Shader.TileMode.CLAMP));canvas.drawRect(0,0,width,height,paint);paint.setShader(null);
         Path fold=new Path();fold.moveTo(width*.20f,0);fold.cubicTo(width*.53f,height*.26f,width*.77f,height*.13f,width*1.1f,height*.055f);fold.lineTo(width*1.1f,0);fold.close();paint.setShader(new LinearGradient(width*.5f,0,width,height*.22f,new int[]{0,skin==ThemeSkin.LIGHT?0x90ffffff:skin==ThemeSkin.BMD?0x03ffffff:0x08ffffff},null,Shader.TileMode.CLAMP));canvas.drawPath(fold,paint);paint.setShader(null);
-        ribbon(canvas,width,height*.947f,skin,false);
+        if(bottomRibbon)ribbon(canvas,width,height*.947f,skin,false);
     }
     static Drawable tile(int requestedTop,int requestedBottom,int requestedEdge,float radius){
         return tile(requestedTop,requestedBottom,requestedEdge,radius,false);
