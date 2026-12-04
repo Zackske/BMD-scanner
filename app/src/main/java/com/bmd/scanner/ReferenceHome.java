@@ -12,7 +12,6 @@ import java.io.*;
 /** Reference-driven artwork with real, accessible Android controls aligned to its tiles. */
 final class ReferenceHome extends FrameLayout {
     static final int LEFT=0,TOP=0,RIGHT=868,BOTTOM=1812;
-    private final android.graphics.drawable.Drawable headerMist;
     private final UiArt.Backdrop backdrop;private final UiArt.ScannerMark scanner;private final UiArt.Brand brand;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
     private final Rect source;
@@ -26,7 +25,7 @@ final class ReferenceHome extends FrameLayout {
     private final RectF[] boxes={new RectF(38,477,430,899),new RectF(439,477,831,899),new RectF(38,909,430,1331),new RectF(439,909,831,1331),new RectF(125,40,766,245),new RectF(190,1490,678,1648)};
     private boolean menu=false,directControl=false;private String menuTitle="";private final boolean dutch;private final String[] labels;private final String name;
     
-    ReferenceHome(Context context,String language,String[] labels,String name,Runnable[] actions){super(context);setTag("reference-home");setWillNotDraw(false);setLayerType(View.LAYER_TYPE_SOFTWARE,null);this.labels=labels;this.name=name;dutch=false;headerMist=UiArt.mist(context);headerMist.setCallback(this);
+    ReferenceHome(Context context,String language,String[] labels,String name,Runnable[] actions){super(context);setTag("reference-home");setWillNotDraw(false);setLayerType(View.LAYER_TYPE_SOFTWARE,null);this.labels=labels;this.name=name;dutch=false;
         backdrop=new UiArt.Backdrop(context);scanner=new UiArt.ScannerMark(context);brand=new UiArt.Brand(context);
         source=new Rect(LEFT,TOP,RIGHT,BOTTOM);
         String[] tags={"qr","photo","list","settings","home-identity","home-brand"};
@@ -50,13 +49,11 @@ final class ReferenceHome extends FrameLayout {
     }
     private void drawIdentity(Canvas canvas){
         RectF id=boxes[4];float scale=artworkScale,left=destination.left,y=screenY(id.top),height=screenY(id.bottom)-y;
-        canvas.save();canvas.translate(left+id.left*scale,y-height*.18f);
-        headerMist.setBounds(0,0,Math.round(700*scale),Math.round(height*1.5f));headerMist.draw(canvas);canvas.restore();
         canvas.save();canvas.translate(left+105*scale,y+height*.1f);int size=Math.round(height*.78f);
         scanner.layout(0,0,size,size);scanner.draw(canvas);canvas.restore();
         drawWordmark(canvas,left+260*scale,y,height,545*scale);
     }
-    /** Centre the visible artwork, including smoke and stars, once per viewport. */
+    /** Centre the visible scanner, wordmark and stars once per viewport. */
     private void centreIdentity(){
         int width=getWidth(),height=getHeight();
         if(!Float.isNaN(headerOffset)&&headerMeasureWidth==width&&headerMeasureHeight==height)return;
@@ -113,9 +110,6 @@ final class ReferenceHome extends FrameLayout {
     }
     private void drawLabel(Canvas canvas,Rect rect,String text,boolean title){TextPaint p=new TextPaint(Paint.ANTI_ALIAS_FLAG);p.setColor(title?ThemeSkin.active.accent:ThemeSkin.active.text);p.setTypeface(title?ReferenceArt.magicFace(getContext(),text):ReferenceArt.face(getContext(),false,850));if(title)p.setShader(new LinearGradient(0,0,rect.width(),0,ThemeSkin.active.titleGradient(),null,Shader.TileMode.CLAMP));StaticLayout layout=null;for(int size=title?62:Math.max(24,Math.round(rect.width()*.14f));size>=14;size--){p.setTextSize(size);layout=StaticLayout.Builder.obtain(text,0,text.length(),p,rect.width()).setAlignment(title?Layout.Alignment.ALIGN_NORMAL:Layout.Alignment.ALIGN_CENTER).setIncludePad(false).build();if(layout.getHeight()<=rect.height()-8&&layout.getLineCount()<=(title?1:(text.contains(" ")||text.contains("/")?2:1)))break;}if(layout!=null){if(title){float width=0;for(int line=0;line<layout.getLineCount();line++)width=Math.max(width,layout.getLineWidth(line));headerNameRight=rect.left+width;}canvas.save();canvas.translate(rect.left,rect.top+(rect.height()-layout.getHeight())/2f);layout.draw(canvas);canvas.restore();}}
     private void spark(Canvas canvas,float x,float y,float r){Paint p=new Paint(3);p.setColor(0xffffd436);Path star=new Path();star.moveTo(x,y-r);star.quadTo(x+r*.15f,y-r*.15f,x+r,y);star.quadTo(x+r*.15f,y+r*.15f,x,y+r);star.quadTo(x-r*.15f,y+r*.15f,x-r,y);star.quadTo(x-r*.15f,y-r*.15f,x,y-r);canvas.drawPath(star,p);}
-    @Override protected boolean verifyDrawable(android.graphics.drawable.Drawable drawable){return drawable==headerMist||super.verifyDrawable(drawable);}
-    @Override protected void onAttachedToWindow(){super.onAttachedToWindow();headerMist.setVisible(!menu,false);}
-    @Override protected void onDetachedFromWindow(){headerMist.setVisible(false,false);super.onDetachedFromWindow();}
 
 }
 

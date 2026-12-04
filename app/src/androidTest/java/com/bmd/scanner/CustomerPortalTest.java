@@ -79,7 +79,8 @@ public class CustomerPortalTest {
                         assertTrue("Title follows the icon",header.title.getLeft()>=icon.getRight());
                         assertTrue("Title stays inside header",header.title.getRight()<=header.getWidth()-header.getPaddingRight());
                         assertEquals("Menu title is centred in the space after the longer back button",(back.getRight()+expectedGap+header.getWidth()-header.getPaddingRight())/2f,(header.title.getLeft()+header.title.getRight())/2f,1f);
-                        assertEquals("Menu back button leaves room for its translated caption",Math.round(108*activity.getResources().getDisplayMetrics().density),back.getWidth());
+                        assertEquals("Menu back button uses the translated caption width",((BackButton)back).preferredWidth(),back.getWidth());
+                        assertBackCaptionMatchesDutch(words,(BackButton)back);
                         assertEquals("Portal header has no small tile icon",View.GONE,icon.getVisibility());
                         android.text.Layout layout=header.title.getLayout();assertNotNull(layout);
                         assertFalse("Helder menu headers stay upright in "+language,header.title.getTypeface().isItalic());
@@ -146,6 +147,20 @@ public class CustomerPortalTest {
             assertEquals("true",js(scenario,"document.querySelector('.cp-detail-country').textContent.includes('Kirgizië')&&document.querySelector('.cp-customer-details').textContent.includes('TEST-SHARED')"));
             shot(scenario,"portal-kyrgyzstan");
         }
+    }
+    private static void assertBackCaptionMatchesDutch(android.content.Context words,BackButton back){
+        Configuration nl=new Configuration(words.getResources().getConfiguration());nl.setLocale(Locale.forLanguageTag("nl"));
+        BackButton reference=new BackButton(words,words.createConfigurationContext(nl).getString(R.string.ui_back));
+        int height=Math.round(48*words.getResources().getDisplayMetrics().density);
+        reference.measure(View.MeasureSpec.makeMeasureSpec(reference.preferredWidth(),View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));reference.layout(0,0,reference.getMeasuredWidth(),height);
+        android.widget.TextView caption=(android.widget.TextView)back.findViewWithTag("back-caption"),dutch=(android.widget.TextView)reference.findViewWithTag("back-caption");
+        assertEquals("Every translated caption remains visible",View.VISIBLE,caption.getVisibility());
+        assertEquals("Translations keep the Dutch font size",dutch.getTextSize(),caption.getTextSize(),.01f);
+        assertNotNull(caption.getLayout());assertEquals("Back caption stays on one line",1,caption.getLayout().getLineCount());
+        assertEquals("Every back-caption character fits",caption.length(),caption.getLayout().getLineEnd(0));assertEquals(0,caption.getLayout().getEllipsisCount(0));
+        float ink=android.text.Layout.getDesiredWidth(caption.getText(),caption.getPaint()),nlInk=android.text.Layout.getDesiredWidth(dutch.getText(),dutch.getPaint());
+        assertTrue("Back text is never squeezed or clipped",ink<=caption.getWidth());
+        assertEquals("Every language keeps the same free space as Dutch",dutch.getWidth()-nlInk,caption.getWidth()-ink,2f);
     }
     // Keep all 120 combinations; one WebView round trip per combination avoids
     // spending the test budget on repeated instrumentation handshakes.

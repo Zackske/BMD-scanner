@@ -66,7 +66,7 @@ final class MenuHeader extends ViewGroup {
         int width=MeasureSpec.getSize(widthSpec),available=Math.max(1,width-getPaddingLeft()-getPaddingRight());
         float visualScale=homeSpacing?width/(float)dp(360):1;
         float maxSize=(titleOnly?32:homeSpacing?36:prominent?34:26)*visualScale,maxArt=(homeSpacing?76:prominent?52:38)*visualScale;
-        int button=dp(titleOnly?108:available<=dp(360)?48:84),art=titleOnly?0:dp(maxArt),reserved=button+dp(24),gap=titleOnly?0:dp(8);
+        int button=titleOnly?back.preferredWidth():dp(available<=dp(360)?48:84),art=titleOnly?0:dp(maxArt),reserved=button+dp(24),gap=titleOnly?0:dp(8);
         back.measure(MeasureSpec.makeMeasureSpec(button,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(titleOnly?dp(48):button,MeasureSpec.EXACTLY));
         int titleLimit=Math.max(dp(32),available-(titleOnly?reserved:2*reserved)-art-gap),inkLimit=Math.max(1,titleLimit-dp(12));
         float scaled=getResources().getDisplayMetrics().scaledDensity,size=maxSize;

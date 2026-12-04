@@ -108,7 +108,7 @@ final class UiArt {
                 case "sun":for(int n=0;n<8;n++){double a=n*Math.PI/4;line(c,50+(float)Math.cos(a)*29,48+(float)Math.sin(a)*29,50+(float)Math.cos(a)*36,48+(float)Math.sin(a)*36,0xffffc843,2.8f);}ball(c,50,48,21,0xffffb826);break;
                 case "leaf":Path leaf=new Path();leaf.moveTo(24,76);leaf.cubicTo(14,26,57,16,83,17);leaf.cubicTo(84,52,61,82,24,76);leaf.close();metal(c,leaf,0xffa9ed36);line(c,25,75,70,30,0xffefffc9,2.2f);line(c,42,58,39,41,0xffefffc9,1.5f);line(c,54,47,70,48,0xffefffc9,1.5f);break;
                 case "gem":Path gem=new Path();gem.moveTo(30,22);gem.lineTo(70,22);gem.lineTo(84,42);gem.lineTo(50,79);gem.lineTo(16,42);gem.close();metal(c,gem,0xffa362e9);line(c,30,23,50,79,0xfff0dbff,1.2f);line(c,70,23,50,79,0xfff0dbff,1.2f);line(c,17,42,83,42,0xfff0dbff,1.2f);break;
-                default:c.save();c.translate(16,17);fallback.layout(0,0,68,68);fallback.draw(c);c.restore();
+                default:c.save();c.translate(16,17);fallback.decorated=false;fallback.layout(0,0,68,68);fallback.draw(c);c.restore();
             }
         }
         private RectF roundedRect(float l,float t,float r,float b){return new RectF(l,t,r,b);}
@@ -116,20 +116,22 @@ final class UiArt {
         private void spark(Canvas c,float x,float y,float r,int colour){p.setColor(colour);Path q=new Path();q.moveTo(x,y-r);q.quadTo(x+r*.18f,y-r*.18f,x+r,y);q.quadTo(x+r*.18f,y+r*.18f,x,y+r);q.quadTo(x-r*.18f,y+r*.18f,x-r,y);q.quadTo(x-r*.18f,y-r*.18f,x,y-r);c.drawPath(q,p);}
         @Override protected void onDraw(Canvas c){float size=Math.min(getWidth(),getHeight());c.save();c.translate((getWidth()-size)/2,(getHeight()-size)/2);c.scale(size/100,size/100);ThemeSkin skin=ThemeSkin.active;
             if(boxed){p.setShader(new LinearGradient(0,0,100,100,new int[]{mix(tint,0xff05253c,.75f),0xff001725},null,Shader.TileMode.CLAMP));c.drawRoundRect(1,1,99,99,23,23,p);p.setShader(null);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1);p.setColor(tint);c.drawRoundRect(1,1,99,99,23,23,p);p.setStyle(Paint.Style.FILL);p.setShader(new LinearGradient(0,0,0,48,new int[]{0x75ffffff,0x00ffffff},null,Shader.TileMode.CLAMP));c.drawRoundRect(3,3,97,48,20,20,p);p.setShader(null);}
-            boolean navigation="back".equals(kind);
-            if(!navigation)orbit(c,false);glyph(c);if(!navigation){orbit(c,true);OrbitalArtwork.star(c,getContext(),new RectF(76,8,94,26));}c.restore();
+            RectF frame=new RectF(0,0,100,100);OrbitalArtwork.beginIcon(c,getContext(),frame,tint);glyph(c);OrbitalArtwork.endIcon(c,getContext(),frame,tint);c.restore();
         }
     }
 
     static int mix(int a,int b,float amount){return Color.rgb(Math.round(Color.red(a)*(1-amount)+Color.red(b)*amount),Math.round(Color.green(a)*(1-amount)+Color.green(b)*amount),Math.round(Color.blue(a)*(1-amount)+Color.blue(b)*amount));}
 
     static class Icon extends View {
+        boolean decorated=true;
         private final String kind;private final int color;private final boolean flat;private final Paint p=new Paint(3);
         Icon(Context c,String kind){this(c,kind,Color.WHITE);}
         Icon(Context c,String kind,int color){this(c,kind,color,false);}
         Icon(Context c,String kind,int color,boolean flat){super(c);this.kind=kind;this.flat=flat;this.color=flat?color:ThemeSkin.icon(color);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
         @Override protected void onDraw(Canvas canvas){
             float size=Math.min(getWidth(),getHeight());canvas.save();canvas.translate((getWidth()-size)/2,(getHeight()-size)/2);canvas.scale(size/64,size/64);
+            RectF frame=new RectF(0,0,64,64);int orbitColour=OrbitalArtwork.controlColour(color);
+            if(decorated)OrbitalArtwork.beginIcon(canvas,getContext(),frame,orbitColour);
             p.setShader(flat?null:new LinearGradient(0,0,64,64,new int[]{ThemeSkin.active==ThemeSkin.LIGHT?color:Color.WHITE,color,mix(color,ThemeSkin.active.bottom,.28f)},new float[]{0,.43f,1},Shader.TileMode.CLAMP));p.setColor(color);p.setStrokeWidth(3.5f);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);p.setStyle(Paint.Style.STROKE);
             switch(kind){
                 case "qr":
@@ -175,6 +177,7 @@ final class UiArt {
                 case "language":canvas.drawCircle(32,32,25,p);canvas.drawOval(21,7,43,57,p);canvas.drawLine(8,32,56,32,p);canvas.drawLine(13,19,51,19,p);canvas.drawLine(13,45,51,45,p);break;
                 default:canvas.drawCircle(32,32,23,p);canvas.drawLine(32,29,32,46,p);canvas.drawCircle(32,18,1,p);
             }
+            if(decorated)OrbitalArtwork.endIcon(canvas,getContext(),frame,orbitColour);
             canvas.restore();
         }
         private void cbox(Canvas c,float x,float y){c.drawRoundRect(x,y,x+18,y+18,1,1,p);p.setStyle(Paint.Style.FILL);c.drawRect(x+6,y+6,x+12,y+12,p);p.setStyle(Paint.Style.STROKE);}
