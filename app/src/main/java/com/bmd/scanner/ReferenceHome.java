@@ -56,6 +56,7 @@ final class ReferenceHome extends FrameLayout {
         }
         canvas.save();canvas.translate(Math.round(logo[0]),Math.round(logo[1]));
         brand.layout(0,0,Math.round(logo[2])-Math.round(logo[0]),Math.round(logo[3])-Math.round(logo[1]));brand.draw(canvas);canvas.restore();
+        if(chatGPT.getVisibility()==VISIBLE)((ChatGPTButton)chatGPT).drawAmbient(canvas);
     }
     private void drawIdentity(Canvas canvas){
         RectF id=boxes[4];float scale=artworkScale,left=destination.left,y=screenY(id.top),height=screenY(id.bottom)-y;
