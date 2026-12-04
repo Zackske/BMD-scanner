@@ -46,6 +46,7 @@ public class ThemeIntegrationTest {
         for(boolean camera:new boolean[]{false,true}){
             BackButton button=new BackButton(activity,"Back",camera);int exact=View.MeasureSpec.makeMeasureSpec(size,View.MeasureSpec.EXACTLY);button.measure(exact,exact);button.layout(0,0,size,size);assertTrue(button.isClickable());assertTrue(button.isFocusable());assertEquals(size,button.getWidth());
             android.graphics.Bitmap image=android.graphics.Bitmap.createBitmap(size,size,android.graphics.Bitmap.Config.ARGB_8888);
+            int[] leftToRight=new int[size*size];
             try{for(int direction:new int[]{View.LAYOUT_DIRECTION_LTR,View.LAYOUT_DIRECTION_RTL}){
                 image.eraseColor(android.graphics.Color.TRANSPARENT);button.setLayoutDirection(direction);button.draw(new android.graphics.Canvas(image));
                 int left=size,top=size,right=0,bottom=0;for(int y=0;y<size;y++)for(int x=0;x<size;x++)if(android.graphics.Color.alpha(image.getPixel(x,y))>0){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x+1);bottom=Math.max(bottom,y+1);}
@@ -53,7 +54,22 @@ public class ThemeIntegrationTest {
                 assertEquals("Outlined back button has transparent outer corners",0,android.graphics.Color.alpha(image.getPixel(0,0)));
                 assertTrue("Outlined button interior stays opaque",android.graphics.Color.alpha(image.getPixel(size/4,size/4))>200);
                 double sum=0,weighted=0;for(int y=size/4;y<3*size/4;y++)for(int x=size/4;x<3*size/4;x++){int pixel=image.getPixel(x,y);if(android.graphics.Color.alpha(pixel)>200&&android.graphics.Color.red(pixel)>120&&android.graphics.Color.green(pixel)>120&&android.graphics.Color.blue(pixel)>120){sum++;weighted+=x;}}
-                assertTrue("Silver arrow contrasts with dark interior",sum>0);assertTrue("Arrow follows reading direction",direction==View.LAYOUT_DIRECTION_RTL?weighted/sum>size/2f:weighted/sum<size/2f);
+                assertTrue("Silver arrow contrasts with dark interior",sum>0);
+                if(direction==View.LAYOUT_DIRECTION_LTR)image.getPixels(leftToRight,0,size,0,0,size,size);
+                else{
+                    // The shared orbit and two stars also contain silver pixels.
+                    // Compare the rendered directions instead of treating their combined centroid as the arrow.
+                    long mirroredError=0,unchangedError=0;
+                    for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+                        int actual=image.getPixel(x,y),mirror=leftToRight[y*size+size-1-x],same=leftToRight[y*size+x];
+                        for(int shift:new int[]{0,8,16,24}){
+                            mirroredError+=Math.abs(((actual>>>shift)&255)-((mirror>>>shift)&255));
+                            unchangedError+=Math.abs(((actual>>>shift)&255)-((same>>>shift)&255));
+                        }
+                    }
+                    assertTrue("Back artwork changes with reading direction",unchangedError>size*size);
+                    assertTrue("Arrow and its decoration mirror together in RTL",mirroredError*4<unchangedError);
+                }
             }}finally{image.recycle();}
         }
     }
