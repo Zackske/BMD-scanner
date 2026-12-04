@@ -4,11 +4,11 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.*;
 import android.graphics.drawable.*;
-import android.widget.ImageButton;
+import androidx.appcompat.widget.AppCompatImageButton;
 import androidx.core.content.ContextCompat;
 
 /** Raised themed surround; the official white ChatGPT symbol stays unchanged. */
-final class ChatGPTButton extends ImageButton {
+final class ChatGPTButton extends AppCompatImageButton {
     private final Paint ink=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
     private final Drawable logo;private float visualLimit=Float.MAX_VALUE;
     ChatGPTButton(Context context){super(context);logo=ContextCompat.getDrawable(context,R.drawable.chatgpt_logo_white).mutate();setPadding(0,0,0,0);setLayerType(LAYER_TYPE_SOFTWARE,null);GradientDrawable mask=new GradientDrawable();mask.setShape(GradientDrawable.OVAL);mask.setColor(Color.WHITE);setBackground(new RippleDrawable(ColorStateList.valueOf(0x33ffffff),null,mask));}
@@ -24,3 +24,4 @@ final class ChatGPTButton extends ImageButton {
         float extent=s*.78f;logo.setBounds(Math.round(x-extent),Math.round(y-extent),Math.round(x+extent),Math.round(y+extent));logo.draw(c);c.restore();
     }
 }
+
