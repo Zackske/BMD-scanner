@@ -20,12 +20,13 @@ final class ReferenceHome extends FrameLayout {
     private final int[] edges=HomeGeometry.EDGES;
     private float[] screenEdges;
     private float artworkScale;private float headerNameRight;
-    private float headerOffset=Float.NaN;private int headerMeasureWidth,headerMeasureHeight;
+    private float headerOffset=Float.NaN,headerInkBottom;private int headerMeasureWidth,headerMeasureHeight;
+    private float brandInkTop=Float.NaN;private int brandMeasureWidth,brandMeasureHeight;
     private HomeGeometry geometry;
     private final View[] targets=new View[6];
     private final RectF[] boxes={new RectF(38,477,430,899),new RectF(439,477,831,899),new RectF(38,909,430,1331),new RectF(439,909,831,1331),new RectF(125,40,766,245),new RectF(190,1490,678,1648)};
     private boolean menu=false,directControl=false;private String menuTitle="";private final boolean dutch;private final String[] labels;private final String name;
-    
+
     ReferenceHome(Context context,String language,String[] labels,String name,Runnable[] actions){super(context);setTag("reference-home");setWillNotDraw(false);setLayerType(View.LAYER_TYPE_SOFTWARE,null);this.labels=labels;this.name=name;dutch=false;
         scanner=new UiArt.ScannerMark(context);brand=new UiArt.Brand(context);
         chatGPT=new ChatGPTButton(context);chatGPT.setTag("home-chatgpt");chatGPT.setVisibility(GONE);chatGPT.setContentDescription("ChatGPT");
@@ -39,16 +40,21 @@ final class ReferenceHome extends FrameLayout {
     ReferenceHome chatGPT(String label,Runnable open){chatGPT.setContentDescription(label);chatGPT.setTooltipText(label);chatGPT.setVisibility(VISIBLE);chatGPT.setOnClickListener(v->open.run());requestLayout();return this;}
     private void fit(int width,int height){geometry=new HomeGeometry(width,height,4*getResources().getDisplayMetrics().density);artworkScale=geometry.scale;screenEdges=geometry.rows;destination.set(geometry.left,0,geometry.right,height);}
     private float screenY(float y){return geometry.y(y);}
-    @Override protected void onLayout(boolean changed,int l,int t,int r,int b){fit(r-l,b-t);for(int i=0;i<targets.length;i++){RectF box=boxes[i];targets[i].layout(Math.round(destination.left+(box.left-LEFT)*artworkScale),Math.round(screenY(box.top)),Math.round(destination.left+(box.right-LEFT)*artworkScale),Math.round(screenY(box.bottom)));}float[] footer=geometry.brand();targets[5].layout(Math.round(footer[0]),Math.round(footer[1]),Math.round(footer[2]),Math.round(footer[3]));if(chatGPT.getVisibility()!=GONE){float density=getResources().getDisplayMetrics().density,start=screenY(1331),end=Math.min(screenY(1490),geometry.bottomRibbonY()-getWidth()*.02f-8*density);int size=Math.max(Math.round(44*density),Math.min(Math.round(92*density),Math.round(end-start-12*density))),left=(getWidth()-size)/2,top=Math.round((start+end-size)/2);((ChatGPTButton)chatGPT).fitVisualHeight(Math.max(1,end-start-8*density));chatGPT.layout(left,top,left+size,top+size);}}
+    @Override protected void onLayout(boolean changed,int l,int t,int r,int b){fit(r-l,b-t);for(int i=0;i<targets.length;i++){RectF box=boxes[i];targets[i].layout(Math.round(destination.left+(box.left-LEFT)*artworkScale),Math.round(screenY(box.top)),Math.round(destination.left+(box.right-LEFT)*artworkScale),Math.round(screenY(box.bottom)));}float[] footer=geometry.brand();targets[5].layout(Math.round(footer[0]),Math.round(footer[1]),Math.round(footer[2]),Math.round(footer[3]));if(chatGPT.getVisibility()!=GONE){float density=getResources().getDisplayMetrics().density;brand.layout(0,0,Math.round(footer[2])-Math.round(footer[0]),Math.round(footer[3])-Math.round(footer[1]));measureBrandInk();int[] anchor=geometry.shortcutBounds(density);float lineTop=ReferenceArt.ribbonTopBetween(getWidth(),geometry.shortcutVisibleBottom(density),Math.round(footer[1])+brandInkTop,anchor[0],anchor[2]);int[] box=geometry.shortcutBetweenTilesAndRibbon(density,lineTop);((ChatGPTButton)chatGPT).fitVisualHeight(geometry.shortcutVisualLimit(density));chatGPT.layout(box[0],box[1],box[2],box[3]);}}
     @Override protected void onDraw(Canvas canvas){
         super.onDraw(canvas);fit(getWidth(),getHeight());
         ReferenceArt.background(canvas,getWidth(),getHeight(),false);
-        canvas.save();canvas.translate(0,getHeight());canvas.scale(1,-1);ReferenceArt.ribbon(canvas,getWidth(),getHeight()-geometry.bottomRibbonY()-28*getResources().getDisplayMetrics().density,ThemeSkin.active,true);canvas.restore();
+        float[] logo=geometry.brand();
+        brand.layout(0,0,Math.round(logo[2])-Math.round(logo[0]),Math.round(logo[3])-Math.round(logo[1]));
+        measureBrandInk();
+        float shortcutBottom=chatGPT.getVisibility()==VISIBLE?geometry.shortcutVisibleBottom(getResources().getDisplayMetrics().density):screenY(1331);
+        if(menu){canvas.save();canvas.translate(0,getHeight());canvas.scale(1,-1);ReferenceArt.ribbon(canvas,getWidth(),getHeight()-geometry.bottomRibbonY()-28*getResources().getDisplayMetrics().density,ThemeSkin.active,true);canvas.restore();}
+        else ReferenceArt.ribbonBetween(canvas,getWidth(),shortcutBottom,Math.round(logo[1])+brandInkTop,ThemeSkin.active,true);
         if(!menu){
             centreIdentity();canvas.save();canvas.translate(headerOffset,0);drawIdentity(canvas);canvas.restore();
-            ReferenceArt.ribbon(canvas,getWidth(),screenY(300)-24*getResources().getDisplayMetrics().density,ThemeSkin.active,true);
+            ReferenceArt.ribbonBetween(canvas,getWidth(),headerInkBottom,screenY(477),ThemeSkin.active,false);
         }
-        float[] logo=geometry.brand();canvas.save();canvas.translate(Math.round(logo[0]),Math.round(logo[1]));
+        canvas.save();canvas.translate(Math.round(logo[0]),Math.round(logo[1]));
         brand.layout(0,0,Math.round(logo[2])-Math.round(logo[0]),Math.round(logo[3])-Math.round(logo[1]));brand.draw(canvas);canvas.restore();
     }
     private void drawIdentity(Canvas canvas){
@@ -65,11 +71,21 @@ final class ReferenceHome extends FrameLayout {
         Bitmap mask=Bitmap.createBitmap(width,band,Bitmap.Config.ARGB_8888);
         try{
             drawIdentity(new Canvas(mask));int[] pixels=new int[width*band];mask.getPixels(pixels,0,width,0,0,width,band);
-            int left=width,right=0;
-            for(int y=0;y<band;y++)for(int x=0;x<width;x++)if(Color.alpha(pixels[y*width+x])>12){left=Math.min(left,x);right=Math.max(right,x+1);}
+            int left=width,right=0;headerInkBottom=0;
+            for(int y=0;y<band;y++)for(int x=0;x<width;x++)if(Color.alpha(pixels[y*width+x])>12){left=Math.min(left,x);right=Math.max(right,x+1);headerInkBottom=Math.max(headerInkBottom,y+1);}
             headerOffset=right>left?width/2f-(left+right)/2f:0;
             headerMeasureWidth=width;headerMeasureHeight=height;
             targets[4].setTranslationX(headerOffset);
+        }finally{mask.recycle();}
+    }
+
+    private void measureBrandInk(){
+        int width=brand.getWidth(),height=brand.getHeight();
+        if(!Float.isNaN(brandInkTop)&&brandMeasureWidth==width&&brandMeasureHeight==height)return;
+        Bitmap mask=Bitmap.createBitmap(Math.max(1,width),Math.max(1,height),Bitmap.Config.ARGB_8888);
+        try{brand.draw(new Canvas(mask));int[] pixels=new int[width*height];mask.getPixels(pixels,0,width,0,0,width,height);brandInkTop=0;
+            outer:for(int y=0;y<height;y++)for(int x=0;x<width;x++)if(Color.alpha(pixels[y*width+x])>12){brandInkTop=y;break outer;}
+            brandMeasureWidth=width;brandMeasureHeight=height;
         }finally{mask.recycle();}
     }
 
@@ -95,7 +111,13 @@ final class ReferenceHome extends FrameLayout {
         namePaint.getTextBounds(heading,0,heading.length(),nameInk);initials.getTextBounds("BMD",0,3,initialsInk);
         float total=namePaint.measureText(heading),left=x+(availableWidth-total)/2f,centre=y+height*(menu?.48f:.69f);
         float top=menu?centre-nameInk.height()*.82f:y+height*.055f;
-        HeaderWordmark.rules(canvas,left-5*artworkScale,left+total+5*artworkScale,top,centre+nameInk.height()*.75f,Math.max(1,2.4f*artworkScale));
+        float ruleStroke=Math.max(1,2.4f*artworkScale);
+        if(menu)HeaderWordmark.rules(canvas,left-5*artworkScale,left+total+5*artworkScale,top,centre+nameInk.height()*.75f,ruleStroke);
+        else{
+            float initialsLeft=x+(availableWidth-initials.measureText("BMD"))/2f;
+            HeaderWordmark.rule(canvas,initialsLeft,initialsLeft+initialsInk.width(),top,ruleStroke);
+            HeaderWordmark.rule(canvas,left-5*artworkScale,left+total+5*artworkScale,centre+nameInk.height()*.75f,ruleStroke);
+        }
         if(!menu){
             float initialsCentre=y+height*.27f;
             initials.setShader(new LinearGradient(0,initialsCentre-initialsInk.height(),0,initialsCentre+initialsInk.height(),new int[]{0xffffffff,0xffd7e5ef,0xff9bb0c0,0xfff3f8fc},null,Shader.TileMode.CLAMP));

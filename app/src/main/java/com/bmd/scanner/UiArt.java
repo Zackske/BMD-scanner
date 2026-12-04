@@ -81,8 +81,19 @@ final class UiArt {
         @Override protected void onDraw(Canvas c){float w=getWidth(),h=getHeight();Path wave=new Path();wave.moveTo(-10,h*.6f);wave.cubicTo(w*.27f,-h*.2f,w*.56f,h*1.3f,w+10,h*.3f);p.setStyle(Paint.Style.STROKE);for(int i=7;i>0;i--){p.setStrokeWidth(i*2);p.setColor(Color.argb(12,Color.red(ThemeSkin.active.accent),Color.green(ThemeSkin.active.accent),Color.blue(ThemeSkin.active.accent)));c.drawPath(wave,p);}p.setStrokeWidth(2);p.setColor(ThemeSkin.active.accent);c.drawPath(wave,p);p.setStrokeWidth(.7f);p.setColor(Color.WHITE);c.drawPath(wave,p);}
     }
     static class Brand extends androidx.appcompat.widget.AppCompatImageView {
+        private int inkWidth,inkHeight;private float inkTop;
         Brand(Context c){this(c,ThemeSkin.load(c));}
         Brand(Context c,ThemeSkin skin){super(c);setImageResource(skin==ThemeSkin.TRANSLUMINA?R.drawable.translumina_logo:R.drawable.blue_medical_logo);setColorFilter(skin.brandFilter());setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);setBackground(null);setPadding(0,0,0,0);setElevation(0);setContentDescription(skin==ThemeSkin.TRANSLUMINA?"Translumina · Limitless Possibilities":"Blue Medical · A Translumina Group Company");}
+        float visibleInkTop(){
+            int width=getWidth(),height=getHeight();if(width<=0||height<=0)return 0;
+            if(inkWidth==width&&inkHeight==height)return inkTop;
+            Bitmap mask=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888);
+            try{draw(new Canvas(mask));int[] pixels=new int[width*height];mask.getPixels(pixels,0,width,0,0,width,height);inkTop=0;
+                outer:for(int y=0;y<height;y++)for(int x=0;x<width;x++)if(Color.alpha(pixels[y*width+x])>12){inkTop=y;break outer;}
+                inkWidth=width;inkHeight=height;
+            }finally{mask.recycle();}
+            return inkTop;
+        }
     }
     /** Bevelled metal pictograms with the approved orbital light and small sparks. */
     static class Magic extends View {

@@ -28,10 +28,12 @@ final class MenuHeader extends ViewGroup {
     private int rowHeight;
     private boolean compact,prominent,homeSpacing;
     private final boolean titleOnly;
+    private final boolean liftUpperRibbon;
 
     MenuHeader(Context context,String key,String caption,String backLabel,Runnable navigate){
         super(context);setTag("menu-header");setClipChildren(false);
         titleOnly="settings".equals(key)||"portal".equals(key)||"book".equals(key);
+        liftUpperRibbon="portal".equals(key)||"book".equals(key);
         smoke=new Smoke(context);
         back=new BackButton(context,backLabel);back.setTag("menu-back");back.setOnClickListener(v->navigate.run());
         icon=icon(context,key);icon.setTag("menu-header-icon-"+key);
@@ -109,13 +111,22 @@ final class MenuHeader extends ViewGroup {
         if(getLayoutDirection()==View.LAYOUT_DIRECTION_RTL){for(View v:new View[]{back,icon,title,subtitle}){int a=v.getLeft(),z=v.getRight();v.layout(getWidth()-z,v.getTop(),getWidth()-a,v.getBottom());}}
         if(homeSpacing)wave.layout(0,0,getWidth(),getHeight());
         else wave.layout(left,top+rowHeight,left+available,top+rowHeight+dp(14));
+        if(titleOnly){
+            wave.before=Math.max(back.getBottom(),title.getBottom());
+            if(hasSubtitle)wave.before=Math.max(wave.before,subtitle.getBottom());
+            // All three menus start their first card/search field 12dp below this band.
+            wave.after=getHeight()+dp(12);
+            wave.lift=liftUpperRibbon?Math.min(dp(12),Math.max(0,(wave.after-wave.before)/2-getWidth()*.04f-dp(6))):0;
+            wave.centred=true;wave.invalidate();
+        }
     }
     /** Use Home's actual curve and width, including its edge-to-edge glow. */
     private static final class HeaderCurve extends UiArt.Wave {
-        boolean homeSpacing;
+        boolean homeSpacing,centred;float before,after,lift;
         HeaderCurve(Context context){super(context);}
         @Override protected void onDraw(Canvas canvas){
-            if(homeSpacing)ReferenceArt.ribbon(canvas,getWidth(),getWidth()*300f/868-24*getResources().getDisplayMetrics().density,ThemeSkin.active,true);
+            if(centred)ReferenceArt.ribbonBetween(canvas,getWidth(),before-lift,after-lift,ThemeSkin.active,false);
+            else if(homeSpacing)ReferenceArt.ribbon(canvas,getWidth(),getWidth()*300f/868-24*getResources().getDisplayMetrics().density,ThemeSkin.active,true);
             else super.onDraw(canvas);
         }
     }

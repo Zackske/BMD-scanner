@@ -20,6 +20,11 @@ final class HeaderWordmark extends AppCompatTextView {
     static void rules(Canvas canvas,float left,float right,float top,float bottom,float stroke){
         drawRules(canvas,left,right,top,bottom,stroke,ThemeSkin.active.titleGradient());
     }
+    static void rule(Canvas canvas,float left,float right,float y,float stroke){
+        Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setStrokeWidth(stroke);p.setStrokeCap(Paint.Cap.ROUND);
+        p.setShader(new LinearGradient(left,y,right,y,ThemeSkin.active.titleGradient(),null,Shader.TileMode.CLAMP));
+        canvas.drawLine(left,y,right,y,p);
+    }
     private static void drawRules(Canvas canvas,float left,float right,float top,float bottom,float stroke,int[] colours){
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setStrokeWidth(stroke);p.setStrokeCap(Paint.Cap.ROUND);
         p.setShader(new LinearGradient(left,top,right,top,colours,null,Shader.TileMode.CLAMP));

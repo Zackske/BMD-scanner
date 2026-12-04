@@ -15,6 +15,13 @@ public class HomeGeometryTest {
             assertTrue("ChatGPT has a dedicated gap above the footer",g.y(1490)-g.y(1331)+.1f>=96*g.scale);
             assertEquals("Top and bottom ribbons have equal edge distances",g.y(300),size[1]-g.bottomRibbonY(),.01f);
             float[] brand=g.brand();assertTrue(brand[1]>g.bottomRibbonY()&&brand[3]<size[1]);
+            float density=size[0]/360f,ribbonTop=(g.shortcutVisibleBottom(density)+brand[1])/2;
+            int[] shortcut=g.shortcutBetweenTilesAndRibbon(density,ribbonTop);
+            assertEquals("Emblem has equal clearance above and below",shortcut[1]-Math.round(g.y(1331)),ribbonTop-shortcut[3],1.01f);
+            assertEquals("Emblem remains horizontally centred",size[0]/2f,(shortcut[0]+shortcut[2])/2f,.51f);
+            assertTrue("Emblem stays below tiles",shortcut[1]>g.y(1331));
+            assertTrue("Emblem stays above lower curve",shortcut[3]<ribbonTop);
+            assertTrue("Shortcut retains accessible target",shortcut[2]-shortcut[0]>=Math.round(44*density));
             for(int i=0;i<7;i++)assertTrue(g.rows[i+1]>g.rows[i]);
         }
     }

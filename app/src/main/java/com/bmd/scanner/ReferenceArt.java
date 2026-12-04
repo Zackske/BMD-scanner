@@ -44,10 +44,32 @@ final class ReferenceArt {
     static void scanMenuIcon(Canvas canvas,Context context,int index,RectF bounds){int[] resources={R.drawable.ref_scan_final_check,R.drawable.ref_scan_pallet_orange,R.drawable.ref_scan_document_blue,R.drawable.ref_scan_qr_purple};int[] colours={0xff00dce9,0xffffa44c,0xff31bdff,0xffd34cff};OrbitalArtwork.draw(canvas,context,resources[index],bounds,colours[index]);}
     static int curveInk(ThemeSkin skin){return skin==ThemeSkin.LIME?0xffd4ff72:skin==ThemeSkin.VIOLET?0xffdda4ff:skin==ThemeSkin.TRANSLUMINA?0xfffff1eb:skin==ThemeSkin.DARK?0xfff1f6fb:skin==ThemeSkin.LIGHT?0xff00c9e8:skin==ThemeSkin.BMD?0xff00e9ff:UiArt.mix(skin.accent,Color.WHITE,.28f);}
     private static int glowInk(ThemeSkin skin){return skin==ThemeSkin.LIME?0xff91ff00:skin==ThemeSkin.VIOLET?0xffa22bff:skin==ThemeSkin.TRANSLUMINA?0xffff1636:skin==ThemeSkin.DARK?0xffa5b9c8:skin==ThemeSkin.BMD||skin==ThemeSkin.LIGHT?0xff00bfff:skin.accent;}
-    static void ribbon(Canvas canvas,float width,float y,ThemeSkin skin,boolean header){
-        float unit=width/868f;Paint paint=new Paint(3);Path curve=new Path();
+    private static Path ribbonPath(float width,float y,boolean header){
+        float unit=width/868f;Path curve=new Path();
         if(header){curve.moveTo(-24*unit,y+width*.035f);curve.cubicTo(width*.23f,y-width*.065f,width*.39f,y+width*.037f,width*.64f,y+width*.013f);curve.cubicTo(width*.81f,y+width*.006f,width*.94f,y-width*.025f,width+24*unit,y-width*.055f);}
         else{curve.moveTo(-24*unit,y+width*.025f);curve.cubicTo(width*.22f,y-width*.065f,width*.47f,y+width*.072f,width*.72f,y+width*.028f);curve.cubicTo(width*.86f,y+width*.009f,width*.95f,y-width*.007f,width+24*unit,y-width*.030f);}
+        return curve;
+    }
+    private static final float RIBBON_MIDPOINT=ribbonMidpoint();
+    private static float ribbonMidpoint(){
+        PathMeasure measure=new PathMeasure(ribbonPath(868,0,true),false);float[] point=new float[2];float low=Float.MAX_VALUE,high=-Float.MAX_VALUE;
+        for(int i=0;i<=2048;i++){measure.getPosTan(measure.getLength()*i/2048f,point,null);if(point[0]>=0&&point[0]<=868){low=Math.min(low,point[1]);high=Math.max(high,point[1]);}}
+        return (low+high)/2/868;
+    }
+    /** Centre the whole visible curve between foreground edges, retaining its original shape. */
+    static void ribbonBetween(Canvas canvas,float width,float before,float after,ThemeSkin skin,boolean mirrored){
+        float middle=(before+after)/2;
+        canvas.save();canvas.translate(0,middle);if(mirrored)canvas.scale(1,-1);
+        ribbon(canvas,width,-RIBBON_MIDPOINT*width,skin,true);canvas.restore();
+    }
+    /** Top of the bright curve directly below the centred shortcut, excluding its soft glow. */
+    static float ribbonTopBetween(float width,float before,float after,float left,float right){
+        PathMeasure measure=new PathMeasure(ribbonPath(width,-RIBBON_MIDPOINT*width,true),false);float[] point=new float[2];float low=Float.MAX_VALUE;
+        for(int i=0;i<=2048;i++){measure.getPosTan(measure.getLength()*i/2048f,point,null);if(point[0]>=left&&point[0]<=right)low=Math.min(low,-point[1]);}
+        return (before+after)/2+low-2.25f*width/868;
+    }
+    static void ribbon(Canvas canvas,float width,float y,ThemeSkin skin,boolean header){
+        float unit=width/868f;Paint paint=new Paint(3);Path curve=ribbonPath(width,y,header);
         paint.setStyle(Paint.Style.STROKE);paint.setStrokeCap(Paint.Cap.ROUND);int glow=glowInk(skin);
         for(int n=6;n>=1;n--){paint.setStrokeWidth((2+n*3.5f)*unit);paint.setColor((Math.round(60f/(n+1))<<24)|(glow&0xffffff));canvas.drawPath(curve,paint);}
         canvas.save();canvas.translate(0,-6*unit);paint.setStrokeWidth(11*unit);paint.setShader(new LinearGradient(0,y,width,y,new int[]{0x00ffffff,skin==ThemeSkin.LIGHT?0x60ffffff:0x22ffffff,0x08ffffff,0x00ffffff},null,Shader.TileMode.CLAMP));canvas.drawPath(curve,paint);canvas.restore();paint.setShader(null);
