@@ -14,7 +14,7 @@ public class DesignValidationTest {
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
             for(String lang:MainActivity.LANGS){
                 DeviceSupport.context().getSharedPreferences("MainActivity",0).edit().putString("language",lang).commit();scenario.recreate();
-                scenario.onActivity(a->{a.showHome();assertEquals("BMD Scan",a.getApplicationInfo().loadLabel(a.getPackageManager()).toString());for(String key:new String[]{"camera_mode","save_scan"}){assertNotEquals(key,a.s(key));assertFalse(a.s(key).isEmpty());}View home=DeviceSupport.tag(a.getWindow().getDecorView(),"reference-home");assertNotNull(home);for(String tag:new String[]{"qr","photo","list","settings"})assertTrue(DeviceSupport.tag(home,tag).isClickable());});
+                scenario.onActivity(a->{a.showHome();assertEquals("BMD Scan",a.getApplicationInfo().loadLabel(a.getPackageManager()).toString());for(String key:new String[]{"camera_mode","save_scan"}){assertNotEquals(key,a.s(key));assertFalse(a.s(key).isEmpty());}View home=DeviceSupport.tag(a.getWindow().getDecorView(),"reference-home");assertNotNull(home);for(String tag:new String[]{"qr","photo","list","settings","home-chatgpt"})assertTrue(DeviceSupport.tag(home,tag).isClickable());assertEquals(a.s("open_chatgpt"),DeviceSupport.tag(home,"home-chatgpt").getContentDescription());});
                 if(lang.equals("nl")||lang.equals("it"))DeviceSupport.shot(scenario,"build3-home-"+lang);
             }
         }

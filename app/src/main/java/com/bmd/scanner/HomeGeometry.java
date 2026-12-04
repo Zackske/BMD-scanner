@@ -6,14 +6,17 @@ final class HomeGeometry {
     final float scale,left,right;
     final float[] rows=new float[8];
     HomeGeometry(int width,int height){
-        scale=Math.min(width/868f,height/1445f);
+        scale=Math.min(width/868f,height/1541f);
         float contentWidth=868*scale;
         left=(width-contentWidth)/2;right=(width+contentWidth)/2;
         float flexible=Math.max(0,height-1445*scale);
+        // Preserve the approved positions on roomy screens; reserve a real shortcut gap on short phones.
+        float reserve=flexible*153f/367f<96*scale?Math.min(flexible,96*scale):0;
+        float remainder=flexible-reserve;
         for(int i=0;i<7;i++){
             int sourceHeight=EDGES[i+1]-EDGES[i];
             boolean gap=i==1||i==3||i==5;
-            rows[i+1]=rows[i]+(gap?flexible*sourceHeight/367f:sourceHeight*scale);
+            rows[i+1]=rows[i]+(gap?remainder*sourceHeight/367f+(i==3?reserve:0):sourceHeight*scale);
         }
         rows[7]=height;
     }

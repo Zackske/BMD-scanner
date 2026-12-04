@@ -7,11 +7,14 @@ import java.util.HashMap;
 
 /** Production reference-style artwork. Text and every interactive control stay native. */
 final class ReferenceArt {
-    private static final HashMap<Integer,Bitmap> images=new HashMap<>();
+    // Keep original-resolution artwork, with a bounded cache when moving between menus.
+    private static final android.util.LruCache<Integer,Bitmap> images=new android.util.LruCache<Integer,Bitmap>(64*1024){
+        @Override protected int sizeOf(Integer key,Bitmap image){return Math.max(1,image.getAllocationByteCount()/1024);}
+    };
     private static final HashMap<String,Typeface> fonts=new HashMap<>();
     private static final HashMap<String,Bitmap> scannerColours=new HashMap<>();
     static final int[] HOME={R.drawable.ref_home_scan,R.drawable.ref_home_customers,R.drawable.ref_home_instructions,R.drawable.ref_home_settings};
-    static synchronized Bitmap bitmap(Context context,int resource){Bitmap cached=images.get(resource);if(cached==null){BitmapFactory.Options options=new BitmapFactory.Options();options.inScaled=false;String name=context.getResources().getResourceEntryName(resource);if(name.startsWith("core_theme_")||name.startsWith("core_wi_"))options.inSampleSize=2;cached=BitmapFactory.decodeResource(context.getResources(),resource,options);if(cached==null)throw new IllegalStateException("Bundled reference artwork missing");images.put(resource,cached);}return cached;}
+    static synchronized Bitmap bitmap(Context context,int resource){Bitmap cached=images.get(resource);if(cached==null){BitmapFactory.Options options=new BitmapFactory.Options();options.inScaled=false;options.inPreferredConfig=Bitmap.Config.ARGB_8888;cached=BitmapFactory.decodeResource(context.getResources(),resource,options);if(cached==null)throw new IllegalStateException("Bundled reference artwork missing");cached.setHasMipMap(true);images.put(resource,cached);}return cached;}
     static synchronized Typeface face(Context context,boolean italic,int weight){String key=italic+":"+weight;Typeface font=fonts.get(key);if(font==null){font=new Typeface.Builder(context.getAssets(),italic?"fonts/nunito_italic.ttf":"fonts/nunito_regular.ttf").setFontVariationSettings("'wght' "+weight).setWeight(weight).setItalic(italic).build();fonts.put(key,font);}return font;}
     static synchronized Typeface magicFace(Context context,String text){
         // Devanagari uses the system shaping/font fallback; Latin and Cyrillic use the bundled script.
@@ -36,8 +39,8 @@ final class ReferenceArt {
         int resource=directControl&&index==0?R.drawable.ref_scan_final_check:HOME[index];
         OrbitalArtwork.draw(canvas,context,resource,bounds,OrbitalArtwork.surfaceInk(colour));
     }
-    static void icon(Canvas canvas,Context context,int index,RectF bounds){int[] colours={0xff31bdff,0xff39f997,0xffd34cff,0xffffc02d};OrbitalArtwork.draw(canvas,context,HOME[index],bounds,colours[index]);}
-    static void qrIcon(Canvas canvas,Context context,RectF bounds){OrbitalArtwork.draw(canvas,context,R.drawable.ref_home_qr,bounds,ThemeSkin.active.accent);}
+    static void icon(Canvas canvas,Context context,int index,RectF bounds){Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);canvas.drawBitmap(bitmap(context,HOME[index]),null,bounds,paint);}
+    static void qrIcon(Canvas canvas,Context context,RectF bounds){Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);canvas.drawBitmap(bitmap(context,R.drawable.ref_home_qr),null,bounds,paint);}
     static void scanMenuIcon(Canvas canvas,Context context,int index,RectF bounds){int[] resources={R.drawable.ref_scan_final_check,R.drawable.ref_scan_pallet_orange,R.drawable.ref_scan_document_blue,R.drawable.ref_scan_qr_purple};int[] colours={0xff00dce9,0xffffa44c,0xff31bdff,0xffd34cff};OrbitalArtwork.draw(canvas,context,resources[index],bounds,colours[index]);}
     static int curveInk(ThemeSkin skin){return skin==ThemeSkin.LIME?0xffd4ff72:skin==ThemeSkin.VIOLET?0xffdda4ff:skin==ThemeSkin.TRANSLUMINA?0xfffff1eb:skin==ThemeSkin.DARK?0xfff1f6fb:skin==ThemeSkin.LIGHT?0xff00c9e8:skin==ThemeSkin.BMD?0xff00e9ff:UiArt.mix(skin.accent,Color.WHITE,.28f);}
     private static int glowInk(ThemeSkin skin){return skin==ThemeSkin.LIME?0xff91ff00:skin==ThemeSkin.VIOLET?0xffa22bff:skin==ThemeSkin.TRANSLUMINA?0xffff1636:skin==ThemeSkin.DARK?0xffa5b9c8:skin==ThemeSkin.BMD||skin==ThemeSkin.LIGHT?0xff00bfff:skin.accent;}

@@ -78,11 +78,8 @@ final class BackButton extends FrameLayout {
         paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(2.6f*density);paint.setShader(silver);canvas.drawCircle(x,y,radius-.6f*density,paint);
         paint.setStrokeWidth(.65f*density);paint.setShader(null);paint.setColor(0xfff4fbff);paint.setAlpha(alpha*155/255);canvas.drawCircle(x,y,radius-2.2f*density,paint);
         paint.setAlpha(alpha);paint.setShader(silver);paint.setStrokeWidth(2.8f*density);
-        RectF iconFrame=new RectF(x-radius*.82f,y-radius*.82f,x+radius*.82f,y+radius*.82f);
-        OrbitalArtwork.beginIcon(canvas,getContext(),iconFrame,ThemeSkin.active.accent);
         arrow.reset();arrow.moveTo(x+size*.015f,y-size*.19f);arrow.lineTo(x-size*.19f,y);arrow.lineTo(x+size*.015f,y+size*.19f);
         arrow.moveTo(x-size*.19f,y);arrow.lineTo(x+size*.21f,y);canvas.drawPath(arrow,paint);paint.setShader(null);
-        OrbitalArtwork.endIcon(canvas,getContext(),iconFrame,ThemeSkin.active.accent);
         if(isFocused()){paint.setColor(ThemeSkin.active.accent);paint.setStrokeWidth(1.5f*density);canvas.drawCircle(x,y,radius+1.5f*density,paint);}canvas.restore();
         paint.setShader(null);paint.setAlpha(255);paint.setTextAlign(Paint.Align.LEFT);
     }

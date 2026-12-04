@@ -6,7 +6,7 @@
     <string name="ui_wi_shipment">Zending maken</string>
     <string name="ui_wi_packing">Dozen inpakken</string>
     <string name="ui_wi_folders">Klantmappen in Outlook</string>
-    <string name="ui_wi_shipping_email">Verzendbevestiging mailen</string>
+    <string name="ui_wi_shipping_email">Verzend bevestiging mailen</string>
     <string name="ui_wi_pickup_email">Ophaling aanvraag mailen</string>
     <string name="ui_wi_signature">Handtekening Outlook</string>
     <string name="ui_wi_import_pack">Instructies importeren</string>

@@ -12,6 +12,7 @@ public class HomeGeometryTest {
             assertEquals(422*g.scale,g.y(899)-g.y(477),.01f);
             assertEquals(422*g.scale,g.y(1331)-g.y(909),.01f);
             assertEquals(158*g.scale,g.y(1648)-g.y(1490),.01f);
+            assertTrue("ChatGPT has a dedicated gap above the footer",g.y(1490)-g.y(1331)+.1f>=96*g.scale);
             for(int i=0;i<7;i++)assertTrue(g.rows[i+1]>g.rows[i]);
         }
     }

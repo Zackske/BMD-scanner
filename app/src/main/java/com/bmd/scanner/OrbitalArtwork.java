@@ -30,7 +30,8 @@ final class OrbitalArtwork {
         star(canvas,context,new RectF(frame.left+frame.width()*.75f,frame.top+frame.height()*.06f,frame.left+frame.width()*.93f,frame.top+frame.height()*.24f));
     }
     private static final HashMap<Integer,Rect> crops=new HashMap<>();
-    private static final LruCache<Integer,Bitmap> rings=new LruCache<Integer,Bitmap>(8*1024){
+    // Keep all four Home colours resident at the restored master resolution.
+    private static final LruCache<Integer,Bitmap> rings=new LruCache<Integer,Bitmap>(32*1024){
         @Override protected int sizeOf(Integer key,Bitmap value){return Math.max(1,value.getAllocationByteCount()/1024);}
     };
     private static int core(int resource){
@@ -83,6 +84,9 @@ final class OrbitalArtwork {
         canvas.save();canvas.rotate(-18,bounds.centerX(),bounds.top+h*.65f);
         canvas.clipRect(dest.left-w*.03f,front?dest.centerY():dest.top-h*.05f,dest.right+w*.03f,front?dest.bottom+h*.05f:dest.centerY());
         canvas.drawBitmap(ring(context,colour),null,dest,paint);canvas.restore();
+    }
+    static void goldStar(Canvas canvas,Context context,RectF bounds){
+        canvas.drawBitmap(ReferenceArt.bitmap(context,R.drawable.orbit_star),crop(context,R.drawable.orbit_star),bounds,new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG));
     }
     static void star(Canvas canvas,Context context,RectF bounds){
         Bitmap artwork=ReferenceArt.bitmap(context,R.drawable.orbit_star);Rect source=crop(context,R.drawable.orbit_star);
