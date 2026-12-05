@@ -14,6 +14,10 @@ final class ReferenceHome extends FrameLayout {
     static final int LEFT=0,TOP=0,RIGHT=868,BOTTOM=1812;
     private final UiArt.ScannerMark scanner;private final UiArt.Brand brand;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+    private static final Rect SCANNER_STAR_LEFT=new Rect(138,191,163,221);
+    private static final Rect SCANNER_STAR_TOP=new Rect(262,115,287,145);
+    private static final Rect SCANNER_STAR_SMALL=new Rect(283,135,304,157);
+    private static final Rect ORIGINAL_SCANNER_BODY=new Rect(144,138,274,301);
     private final Rect source;
     private final RectF destination=new RectF();
     private final ImageButton chatGPT;
@@ -60,10 +64,59 @@ final class ReferenceHome extends FrameLayout {
     }
     private void drawIdentity(Canvas canvas){
         RectF id=boxes[4];float scale=artworkScale,left=destination.left,y=screenY(id.top),height=screenY(id.bottom)-y;
-        canvas.save();canvas.translate(left+105*scale,y+height*.1f);int size=Math.round(height*.78f);
-        scanner.layout(0,0,size,size);scanner.draw(canvas);canvas.restore();
-        drawWordmark(canvas,left+260*scale,y,height,545*scale);
+        if(menu){
+            canvas.save();canvas.translate(left+105*scale,y+height*.1f);
+            int size=Math.round(height*.78f);
+            scanner.layout(0,0,size,size);scanner.draw(canvas);canvas.restore();
+        }else{
+            drawHomeScanner(canvas,left,y,height,scale);
+        }
+        float wordmarkOffset = menu ? 260 : 245;
+        drawWordmark(canvas,left+wordmarkOffset*scale,y,height,545*scale);
     }
+
+    private void drawHomeScanner(Canvas canvas,float left,float y,float height,float scale){
+        ThemeSkin skin=ThemeSkin.active;
+        Bitmap shell=ReferenceArt.homeScanner(getContext(),skin);
+        float previousHeight=height*.97f*1.10f;
+        float shellHeight=previousHeight*1.10f;
+        float shellWidth=shellHeight*shell.getWidth()/shell.getHeight();
+        float x=left+68*scale,top=y+height*.065f-(shellHeight-previousHeight);
+        Paint art=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+        canvas.drawBitmap(shell,null,new RectF(x,top,x+shellWidth,top+shellHeight),art);
+
+        boolean ocean=skin==ThemeSkin.BMD;
+        float originX=x+shellWidth*(ocean?.732f:.672f);
+        float originY=top+shellHeight*(ocean?.295f:.238f);
+        float length=350*scale,endY=originY+length*.22f;
+        int rgb=(ocean?0xff32daff:skin==ThemeSkin.DARK?0xffe3edf8:skin.accent)&0x00ffffff;
+        art.setShader(new LinearGradient(originX,originY,originX+length,endY,
+            new int[]{0xd0000000|rgb,0x64000000|rgb,rgb},new float[]{0,.32f,1},Shader.TileMode.CLAMP));
+        art.setMaskFilter(new BlurMaskFilter(Math.max(1,5*scale),BlurMaskFilter.Blur.NORMAL));
+        Path cone=new Path();
+        cone.moveTo(originX,originY);
+        cone.lineTo(originX+length,endY-63*scale);
+        cone.lineTo(originX+length,endY+63*scale);
+        cone.close();
+        canvas.drawPath(cone,art);
+        art.setMaskFilter(null);
+        art.setShader(null);
+        Bitmap original=ReferenceArt.bitmap(getContext(),R.drawable.launcher_foreground);
+        float bodyLeft=x+shellWidth*(ocean?.12f:.114f);
+        float bodyTop=top+shellHeight*(ocean?.06f:.039f);
+        float factorX=shellWidth*(ocean?.77f:.726f)/ORIGINAL_SCANNER_BODY.width();
+        float factorY=shellHeight*(ocean?.90f:.911f)/ORIGINAL_SCANNER_BODY.height();
+        drawScannerStar(canvas,original,SCANNER_STAR_LEFT,bodyLeft,bodyTop,factorX,factorY,art);
+        drawScannerStar(canvas,original,SCANNER_STAR_TOP,bodyLeft,bodyTop,factorX,factorY,art);
+        drawScannerStar(canvas,original,SCANNER_STAR_SMALL,bodyLeft,bodyTop,factorX,factorY,art);
+    }
+
+    private static void drawScannerStar(Canvas canvas,Bitmap original,Rect crop,float bodyLeft,float bodyTop,float factorX,float factorY,Paint paint){
+        float x=bodyLeft+(crop.left-ORIGINAL_SCANNER_BODY.left)*factorX;
+        float y=bodyTop+(crop.top-ORIGINAL_SCANNER_BODY.top)*factorY;
+        canvas.drawBitmap(original,crop,new RectF(x,y,x+crop.width()*factorX,y+crop.height()*factorY),paint);
+    }
+
     /** Centre the visible scanner, wordmark and stars once per viewport. */
     private void centreIdentity(){
         int width=getWidth(),height=getHeight();
@@ -124,7 +177,8 @@ final class ReferenceHome extends FrameLayout {
             initials.setShader(new LinearGradient(0,initialsCentre-initialsInk.height(),0,initialsCentre+initialsInk.height(),new int[]{0xffffffff,0xffd7e5ef,0xff9bb0c0,0xfff3f8fc},null,Shader.TileMode.CLAMP));
             drawOutlinedWord(canvas,"BMD",x+(availableWidth-initials.measureText("BMD"))/2f-initialsInk.left,initialsCentre-(initialsInk.top+initialsInk.bottom)/2f,initials);
         }
-        namePaint.setShader(new LinearGradient(left,0,left+Math.max(1,namePaint.measureText(heading)),0,ThemeSkin.active.titleGradient(),null,Shader.TileMode.CLAMP));
+        ThemeSkin wordmarkSkin = menu ? ThemeSkin.active : ThemeSkin.BMD;
+        namePaint.setShader(new LinearGradient(left,0,left+Math.max(1,namePaint.measureText(heading)),0,wordmarkSkin.titleGradient(),null,Shader.TileMode.CLAMP));
         drawOutlinedWord(canvas,heading,left-nameInk.left,centre-(nameInk.top+nameInk.bottom)/2f,namePaint);
         headerNameRight=left+namePaint.measureText(heading);spark(canvas,Math.min(getWidth()-18*artworkScale,headerNameRight+18*artworkScale),centre,13*artworkScale);
     }

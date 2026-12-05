@@ -59,6 +59,9 @@ final class OrbitalArtwork {
         if(resource==R.drawable.wi_dhl_orbit)return R.drawable.core_wi_dhl;
         if(resource==R.drawable.wi_ups_orbit)return R.drawable.core_wi_ups;
         if(resource==R.drawable.wi_outlook_orbit)return R.drawable.core_wi_outlook;
+        if(resource==R.drawable.core_settings_language
+                ||resource==R.drawable.core_settings_theme
+                ||resource==R.drawable.core_settings_about)return resource;
         throw new IllegalArgumentException("Orbital artwork is reserved for approved navigation and instruction tiles");
     }
     static int surfaceInk(int requested){

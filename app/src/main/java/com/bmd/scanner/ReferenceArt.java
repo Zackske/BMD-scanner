@@ -13,6 +13,33 @@ final class ReferenceArt {
     };
     private static final HashMap<String,Typeface> fonts=new HashMap<>();
     private static final HashMap<String,Bitmap> scannerColours=new HashMap<>();
+    private static final android.util.LruCache<String,Bitmap> homeScannerColours=new android.util.LruCache<>(2);
+
+    static synchronized Bitmap homeScanner(Context context,ThemeSkin skin){
+        if(skin==ThemeSkin.BMD)return bitmap(context,R.drawable.home_scanner_shell);
+        Bitmap cached=homeScannerColours.get(skin.id);
+        if(cached!=null)return cached;
+        Bitmap source=bitmap(context,R.drawable.home_scanner_metal);
+        int height=source.getHeight();
+        int width=source.getWidth();
+        int[] pixels=new int[width*height];
+        source.getPixels(pixels,0,width,0,0,width,height);
+        float[] target=new float[3],colour=new float[3];
+        Color.colorToHSV(skin.accent,target);
+        for(int i=0;i<pixels.length;i++){
+            int alpha=Color.alpha(pixels[i]);
+            if(alpha==0)continue;
+            Color.colorToHSV(pixels[i],colour);
+            float redOffset=(colour[0]+180)%360-180;
+            if(Math.abs(redOffset)>35||colour[1]<.18f)continue;
+            colour[0]=(target[0]+redOffset*.25f+360)%360;
+            colour[1]*=skin==ThemeSkin.DARK?.07f:.88f;
+            pixels[i]=Color.HSVToColor(alpha,colour);
+        }
+        Bitmap result=Bitmap.createBitmap(pixels,width,height,Bitmap.Config.ARGB_8888);
+        homeScannerColours.put(skin.id,result);
+        return result;
+    }
     static final int[] HOME={R.drawable.ref_home_scan,R.drawable.ref_home_customers,R.drawable.ref_home_instructions,R.drawable.ref_home_settings};
     static synchronized Bitmap bitmap(Context context,int resource){Bitmap cached=images.get(resource);if(cached==null){BitmapFactory.Options options=new BitmapFactory.Options();options.inScaled=false;options.inPreferredConfig=Bitmap.Config.ARGB_8888;cached=BitmapFactory.decodeResource(context.getResources(),resource,options);if(cached==null)throw new IllegalStateException("Bundled reference artwork missing");cached.setHasMipMap(true);images.put(resource,cached);}return cached;}
     static synchronized Typeface face(Context context,boolean italic,int weight){String key=italic+":"+weight;Typeface font=fonts.get(key);if(font==null){font=new Typeface.Builder(context.getAssets(),italic?"fonts/nunito_italic.ttf":"fonts/nunito_regular.ttf").setFontVariationSettings("'wght' "+weight).setWeight(weight).setItalic(italic).build();fonts.put(key,font);}return font;}
@@ -34,7 +61,7 @@ final class ReferenceArt {
         }
         Typeface font=fonts.get("menu-helder");if(font==null){font=new Typeface.Builder(context.getAssets(),"fonts/source_sans_3_semibold.ttf").setWeight(600).setItalic(false).build();fonts.put("menu-helder",font);}return font;
     }
-    static synchronized Bitmap scanner(Context context){ThemeSkin skin=ThemeSkin.active;if(skin==ThemeSkin.ORANGE||skin==ThemeSkin.GOLD||skin==ThemeSkin.PINK){Bitmap cached=scannerColours.get(skin.id);if(cached!=null)return cached;Bitmap source=bitmap(context,R.drawable.launcher_foreground);int w=source.getWidth(),h=source.getHeight();int[] pixels=new int[w*h];source.getPixels(pixels,0,w,0,0,w,h);float[] hsv=new float[3];float hue=skin==ThemeSkin.ORANGE?28:skin==ThemeSkin.GOLD?46:330;for(int i=0;i<pixels.length;i++){int colour=pixels[i];if(Color.alpha(colour)==0)continue;Color.colorToHSV(colour,hsv);if(hsv[1]>.2f&&hsv[0]>=150&&hsv[0]<=260){hsv[0]=(hue+(hsv[0]-210)*.25f+360)%360;pixels[i]=Color.HSVToColor(Color.alpha(colour),hsv);}}cached=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);scannerColours.put(skin.id,cached);return cached;}int resource=skin==ThemeSkin.LIME?R.drawable.ref_scanner_lime:skin==ThemeSkin.VIOLET?R.drawable.ref_scanner_violet:skin==ThemeSkin.TRANSLUMINA?R.drawable.ref_scanner_red:skin==ThemeSkin.DARK?R.drawable.ref_scanner_dark:skin==ThemeSkin.LIGHT?R.drawable.ref_scanner_light:R.drawable.launcher_foreground;return bitmap(context,resource);}
+    static synchronized Bitmap scanner(Context context){ThemeSkin skin=ThemeSkin.active;if(skin==ThemeSkin.ORANGE||skin==ThemeSkin.GOLD||skin==ThemeSkin.PINK){Bitmap cached=scannerColours.get(skin.id);if(cached!=null)return cached;Bitmap source=bitmap(context,R.drawable.ref_scanner_red);int w=source.getWidth(),h=source.getHeight();int[] pixels=new int[w*h];source.getPixels(pixels,0,w,0,0,w,h);float[] hsv=new float[3];float hue=skin==ThemeSkin.ORANGE?28:skin==ThemeSkin.GOLD?46:330;for(int i=0;i<pixels.length;i++){int colour=pixels[i];if(Color.alpha(colour)==0)continue;Color.colorToHSV(colour,hsv);float redOffset=(hsv[0]+180)%360-180;if(hsv[1]>.2f&&Math.abs(redOffset)<=32){hsv[0]=(hue+redOffset*.25f+360)%360;pixels[i]=Color.HSVToColor(Color.alpha(colour),hsv);}}cached=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);scannerColours.put(skin.id,cached);return cached;}int resource=skin==ThemeSkin.LIME?R.drawable.ref_scanner_lime:skin==ThemeSkin.VIOLET?R.drawable.ref_scanner_violet:skin==ThemeSkin.TRANSLUMINA?R.drawable.ref_scanner_red:skin==ThemeSkin.DARK?R.drawable.ref_scanner_dark:skin==ThemeSkin.LIGHT?R.drawable.ref_scanner_light:R.drawable.launcher_foreground;return bitmap(context,resource);}
     static void homeTileIcon(Canvas canvas,Context context,int index,boolean directControl,RectF bounds,int colour){
         int resource=directControl&&index==0?R.drawable.ref_scan_final_check:HOME[index];
         OrbitalArtwork.draw(canvas,context,resource,bounds,OrbitalArtwork.surfaceInk(colour));

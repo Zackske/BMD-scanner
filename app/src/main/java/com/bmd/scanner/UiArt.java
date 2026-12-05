@@ -67,7 +67,8 @@ final class UiArt {
     };}
     static class ScannerMark extends View {
         private final Paint p=new Paint(3);private final Bitmap art;private final Rect bounds;
-        ScannerMark(Context c){super(c);art=ReferenceArt.scanner(c);int w=art.getWidth(),h=art.getHeight(),left=w,top=h,right=0,bottom=0;int[] pixels=new int[w*h];art.getPixels(pixels,0,w,0,0,w,h);for(int y=0;y<h;y++)for(int x=0;x<w;x++)if(Color.alpha(pixels[y*w+x])>2){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x+1);bottom=Math.max(bottom,y+1);}bounds=new Rect(left,top,right,bottom);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
+        ScannerMark(Context c){this(c,ReferenceArt.scanner(c));}
+        ScannerMark(Context c,Bitmap artwork){super(c);art=artwork;int w=art.getWidth(),h=art.getHeight(),left=w,top=h,right=0,bottom=0;int[] pixels=new int[w*h];art.getPixels(pixels,0,w,0,0,w,h);for(int y=0;y<h;y++)for(int x=0;x<w;x++)if(Color.alpha(pixels[y*w+x])>2){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x+1);bottom=Math.max(bottom,y+1);}bounds=new Rect(left,top,right,bottom);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
         @Override protected void onDraw(Canvas c){float scale=Math.min(getWidth()/(float)bounds.width(),getHeight()/(float)bounds.height()),w=bounds.width()*scale,h=bounds.height()*scale,x=(getWidth()-w)/2,y=(getHeight()-h)/2;c.drawBitmap(art,bounds,new RectF(x,y,x+w,y+h),p);}
     }
     static class NameText extends androidx.appcompat.widget.AppCompatTextView {
@@ -130,7 +131,33 @@ final class UiArt {
         private void spark(Canvas c,float x,float y,float r,int colour){p.setColor(colour);Path q=new Path();q.moveTo(x,y-r);q.quadTo(x+r*.18f,y-r*.18f,x+r,y);q.quadTo(x+r*.18f,y+r*.18f,x,y+r);q.quadTo(x-r*.18f,y+r*.18f,x-r,y);q.quadTo(x-r*.18f,y-r*.18f,x,y-r);c.drawPath(q,p);}
         @Override protected void onDraw(Canvas c){float size=Math.min(getWidth(),getHeight());c.save();c.translate((getWidth()-size)/2,(getHeight()-size)/2);c.scale(size/100,size/100);ThemeSkin skin=ThemeSkin.active;
             if(boxed){p.setShader(new LinearGradient(0,0,100,100,new int[]{mix(tint,0xff05253c,.75f),0xff001725},null,Shader.TileMode.CLAMP));c.drawRoundRect(1,1,99,99,23,23,p);p.setShader(null);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1);p.setColor(tint);c.drawRoundRect(1,1,99,99,23,23,p);p.setStyle(Paint.Style.FILL);p.setShader(new LinearGradient(0,0,0,48,new int[]{0x75ffffff,0x00ffffff},null,Shader.TileMode.CLAMP));c.drawRoundRect(3,3,97,48,20,20,p);p.setShader(null);}
-            RectF frame=new RectF(0,0,100,100);if(tileDecoration){OrbitalArtwork.beginIcon(c,getContext(),frame,tint);glyph(c);OrbitalArtwork.endIcon(c,getContext(),frame,tint);}else{boolean navigation="back".equals(kind);if(!navigation)orbit(c,false);glyph(c);if(!navigation){orbit(c,true);OrbitalArtwork.goldStar(c,getContext(),new RectF(76,8,94,26));}}c.restore();
+            RectF frame=new RectF(0,0,100,100);
+            int artwork=tileDecoration?settingsArtwork(kind):0;
+            if(artwork!=0){
+                OrbitalArtwork.draw(c,getContext(),artwork,frame,tint);
+            }else if(tileDecoration){
+                OrbitalArtwork.beginIcon(c,getContext(),frame,tint);
+                glyph(c);
+                OrbitalArtwork.endIcon(c,getContext(),frame,tint);
+            }else{
+                boolean navigation="back".equals(kind);
+                if(!navigation)orbit(c,false);
+                glyph(c);
+                if(!navigation){
+                    orbit(c,true);
+                    OrbitalArtwork.goldStar(c,getContext(),new RectF(76,8,94,26));
+                }
+            }
+            c.restore();
+        }
+
+        private static int settingsArtwork(String kind){
+            switch(kind){
+                case "language": return R.drawable.core_settings_language;
+                case "palette": return R.drawable.core_settings_theme;
+                case "info": return R.drawable.core_settings_about;
+                default: return 0;
+            }
         }
     }
 
