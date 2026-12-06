@@ -27,6 +27,14 @@ public class OrderWorkflowActivity extends AppCompatActivity {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final ActivityResultLauncher<Intent> child=registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),r->refresh());
     private final ActivityResultLauncher<String[]> imports=registerForActivityResult(new ActivityResultContracts.OpenMultipleDocuments(),uris->{if(!uris.isEmpty())importEvidence(uris);});
+    private final ActivityResultLauncher<String[]> historyImport=registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(),uri->{
+        if(uri!=null)work(()->{
+            try(InputStream input=getContentResolver().openInputStream(uri)){
+                ArchivedOrderHistory.install(this,input,customers);
+            }
+        });
+    });
     private final ActivityResultLauncher<String[]> receipt=registerForActivityResult(new ActivityResultContracts.OpenDocument(),uri->{if(uri!=null)work(()->{try(InputStream in=getContentResolver().openInputStream(uri)){if(in==null)throw new IOException();OrderDossier current=OrderDossier.load(this,orderId);OrderTransfer.acknowledge(current,new JSONObject(new String(OrderDossier.read(in,100000),StandardCharsets.UTF_8)));}});});
     private final ActivityResultLauncher<Uri> companyFolder=registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(),uri->{if(uri!=null){try{OrderTransfer.configure(this,uri);refresh();}catch(Exception e){error(e);}}});
     private final ActivityResultLauncher<String> saveZip=registerForActivityResult(new ActivityResultContracts.CreateDocument("application/zip"),uri->{if(uri!=null&&exportFile!=null)work(()->{try(InputStream in=new FileInputStream(exportFile);OutputStream out=getContentResolver().openOutputStream(uri,"wt")){if(out==null)throw new IOException();copy(in,out);}});});
@@ -47,8 +55,70 @@ public class OrderWorkflowActivity extends AppCompatActivity {
     private void base(String title,String key){root=col();root.setPadding(dp(12),0,dp(12),dp(10));FrameLayout shell=new FrameLayout(this);shell.addView(new UiArt.Backdrop(this),new FrameLayout.LayoutParams(-1,-1));shell.addView(root,new FrameLayout.LayoutParams(-1,-1));ViewCompat.setOnApplyWindowInsetsListener(shell,(v,i)->{androidx.core.graphics.Insets in=i.getInsets(WindowInsetsCompat.Type.systemBars()|WindowInsetsCompat.Type.displayCutout());v.setPadding(in.left,in.top,in.right,in.bottom);return WindowInsetsCompat.CONSUMED;});setContentView(shell);ViewCompat.requestApplyInsets(shell);MenuHeader header=new MenuHeader(this,key,title,s("back"),()->getOnBackPressedDispatcher().onBackPressed());root.addView(header,new LinearLayout.LayoutParams(-1,-2));if(order!=null)header.setSubtitle(order.data.optString("customerName").isEmpty()?s("wf_standalone"):order.data.optString("customerName"));body=col();body.setTag("workflow-body");ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));if(android.animation.ValueAnimator.areAnimatorsEnabled()){body.setAlpha(0);body.setTranslationY(dp(8));body.animate().alpha(1).translationY(0).setDuration(650).start();}}
     void refresh(){if(isFinishing()||isDestroyed())return;try{if(orderId.isEmpty()){order=null;listPage();}else{order=OrderDossier.load(this,orderId);if(!evidenceId.isEmpty())evidencePage();else dashboard();}}catch(Exception e){error(e);}}
     private void listPage()throws Exception{base(s("wf_orders"),"portal");add(s("results"),"workflow-legacy",this::legacy);add(s("wf_new_order"),"workflow-new-order",()->identity(null));add(s("wf_start_count")+" · "+s("wf_standalone"),"workflow-standalone",()->create(null));add(s("wf_standalone"),"workflow-standalone-list",()->{customerFilter="";refresh();});if(customerFilter!=null)add(s("wf_all_orders"),"workflow-all-orders",()->{customerFilter=null;refresh();});
+        add(archiveText("Archived orders","Gearchiveerde orders"),"workflow-archived-orders",()->{try{archiveHistory();}catch(Exception failure){error(failure);}});
         EditText search=edit(s("wf_reference"),"");search.setTag("workflow-search");body.addView(search);LinearLayout rows=col();body.addView(rows);List<OrderDossier> orders=OrderDossier.list(this,customerFilter);int unavailable=OrderDossier.unavailable(this).size();if(unavailable>0)body.addView(label(s("wf_error")+" · "+unavailable,14,false));Runnable render=()->{rows.removeAllViews();String q=search.getText().toString().trim().toLowerCase(Locale.ROOT);for(OrderDossier item:orders){if(item.data.has("mergedInto"))continue;String caption=GuidedChecks.title(item,words)+"\n"+(item.data.optString("customerName").isEmpty()?s("wf_standalone"):item.data.optString("customerName"))+" · "+s(item.data.optBoolean("countConfirmed")?"wf_count_confirmed":"wf_open");if(!caption.toLowerCase(Locale.ROOT).contains(q))continue;rows.addView(button(caption,"workflow-order-"+item.data.optString("id"),()->{if(item.data.optBoolean("guided")){child.launch(new Intent(this,GuidedControlActivity.class).putExtra("language",language).putExtra("orderId",item.data.optString("id")));}else{orderId=item.data.optString("id");evidenceId="";refresh();}}));gap(rows);}};search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int c,int f){}public void onTextChanged(CharSequence s,int a,int before,int count){render.run();}public void afterTextChanged(Editable e){}});render.run();
     }
+    private String archiveText(String english,String dutch){
+        return "nl".equals(Locale.forLanguageTag(language).getLanguage())?dutch:english;
+    }
+
+    private void archiveHistory()throws Exception{
+        List<JSONObject> orders=ArchivedOrderHistory.list(this);
+        String filter=customerFilter;
+        String profile=java.util.Objects.equals(filter,getIntent().getStringExtra("customerId"))
+                ?getIntent().getStringExtra("deliveryProfileId"):null;
+        List<JSONObject> matches=new ArrayList<>();
+        List<String> captions=new ArrayList<>();
+        for(JSONObject item:orders){
+            String ownerId=item.getString("customerId");
+            if(filter!=null&&!filter.equals(ownerId))continue;
+            if(profile!=null&&!profile.isEmpty()&&!profile.equals(item.getString("profileId")))continue;
+            JSONObject owner=CustomerIdentity.owner(customers,ownerId);
+            if(owner==null)continue;
+            JSONObject delivery;
+            try{delivery=CustomerIdentity.profile(owner,item.getString("profileId"));}
+            catch(IllegalArgumentException obsolete){continue;}
+            JSONArray invoices=item.getJSONArray("invoices");
+            List<String> references=new ArrayList<>();
+            for(int i=0;i<invoices.length();i++)references.add(invoices.getString(i));
+            captions.add(CustomerIdentity.label(delivery)+" · "+item.getString("reference")
+                    +(references.isEmpty()?"":"\nInvoice "+String.join(", ",references)));
+            matches.add(item);
+        }
+        String title=archiveText("Archived orders","Gearchiveerde orders");
+        android.app.AlertDialog.Builder dialog=new android.app.AlertDialog.Builder(this).setTitle(title)
+                .setPositiveButton(archiveText("Import ZIP","ZIP importeren"),
+                        (window,which)->historyImport.launch(new String[]{"application/zip","application/octet-stream"}))
+                .setNegativeButton(s("back"),null);
+        if(matches.isEmpty())dialog.setMessage(archiveText("No archived orders for this view.","Geen gearchiveerde orders in dit overzicht."));
+        else dialog.setItems(captions.toArray(new String[0]),(window,index)->archiveOriginals(matches.get(index)));
+        dialog.show();
+    }
+
+    private void archiveOriginals(JSONObject item){
+        JSONArray files=item.optJSONArray("files");
+        List<String> names=new ArrayList<>();
+        for(int i=0;i<files.length();i++)names.add(files.optJSONObject(i).optString("name"));
+        android.app.AlertDialog.Builder dialog=new android.app.AlertDialog.Builder(this)
+                .setTitle(item.optString("reference")).setNegativeButton(s("back"),(window,which)->{
+                    try{archiveHistory();}catch(Exception failure){error(failure);}
+                });
+        if(names.isEmpty())dialog.setMessage(archiveText("No original documents in this order folder.","Geen originele documenten in deze ordermap."));
+        else dialog.setItems(names.toArray(new String[0]),(window,index)->work(()->{
+            File file=ArchivedOrderHistory.copyOriginal(this,files.getJSONObject(index));
+            String extension=android.webkit.MimeTypeMap.getFileExtensionFromUrl(file.getName());
+            String mime=android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension);
+            runOnUiThread(()->{
+                try{
+                    Uri uri=FileProvider.getUriForFile(this,getPackageName()+".provider",file);
+                    startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(uri,mime==null?"application/octet-stream":mime)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+                }catch(Exception failure){error(failure);}
+            });
+        }));
+        dialog.show();
+    }
+
     private EditText edit(String hint,String value){EditText v=new EditText(this);v.setText(value);v.setHint(hint);v.setTextColor(ThemeSkin.active.text);v.setHintTextColor(ThemeSkin.active.secondary);v.setSingleLine();v.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(100)});v.setTextSize(16);v.setPadding(dp(10),dp(10),dp(10),dp(10));return v;}
     private void identity(OrderDossier existing){LinearLayout panel=col();panel.setPadding(dp(16),dp(12),dp(16),dp(12));panel.setBackgroundColor(ThemeSkin.active.background);List<String> names=new ArrayList<>();names.add(s("wf_standalone"));int selected=0;for(int i=0;i<customers.length();i++){JSONObject c=customers.optJSONObject(i);names.add(c.optString("name"));if(CustomerIdentity.owns(c,existing==null?customerFilter:existing.data.optString("customerId","no")))selected=i+1;}Spinner picker=new Spinner(this);ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,names);picker.setAdapter(adapter);picker.setSelection(selected);panel.addView(label(s("wf_customer"),14,true));panel.addView(picker);EditText reference=edit(s("wf_reference"),existing==null?"":existing.data.optString("reference"));panel.addView(reference);EditText reviewer=edit(s("wf_reviewer"),existing==null?getPreferences(0).getString("operator",""):existing.data.optString("operator"));panel.addView(reviewer);
         android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setTitle(s(existing==null?"wf_new_order":"wf_link_order")).setView(panel).setPositiveButton(s("done"),null).setNegativeButton(s("back"),null).create();dialog.setOnShowListener(d->dialog.getButton(-1).setOnClickListener(v->{JSONObject customer=picker.getSelectedItemPosition()==0?null:customers.optJSONObject(picker.getSelectedItemPosition()-1);String ref=reference.getText().toString().trim(),who=reviewer.getText().toString().trim();getPreferences(0).edit().putString("operator",who).apply();dialog.dismiss();CustomerChooser.Chosen save=chosen->work(()->{

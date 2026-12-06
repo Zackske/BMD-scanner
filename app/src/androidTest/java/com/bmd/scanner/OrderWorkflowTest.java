@@ -22,6 +22,40 @@ import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public class OrderWorkflowTest {
+    @Test public void archiveImportPreservesOriginalsAndRejectsAnUnmatchedRegister()throws Exception{
+        String id=UUID.randomUUID().toString();
+        String path=id+"/0001.pdf";
+        byte[] original="Synthetic original document".getBytes(StandardCharsets.UTF_8);
+        File sample=File.createTempFile("archive-test-",".pdf",c().getCacheDir());
+        File installed=new File(c().getNoBackupFilesDir(),"order-history.zip");
+        Files.write(sample.toPath(),original);
+        JSONObject entry=OrderDossier.fileInfo(sample,path).put("name","Invoice 20260001.pdf");
+        JSONObject order=new JSONObject().put("id",id).put("customerId","archive-test-customer")
+                .put("profileId","").put("date","2026-01-02").put("reference","1] 02.01.2026")
+                .put("invoices",new JSONArray().put("20260001")).put("files",new JSONArray().put(entry));
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        try(java.util.zip.ZipOutputStream zip=new java.util.zip.ZipOutputStream(bytes)){
+            zip.putNextEntry(new java.util.zip.ZipEntry("order-history.json"));
+            zip.write(new JSONObject().put("schema",1).put("orders",new JSONArray().put(order)).toString().getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+            zip.putNextEntry(new java.util.zip.ZipEntry(path));
+            zip.write(original);
+            zip.closeEntry();
+        }
+        try{
+            JSONArray register=new JSONArray().put(new JSONObject().put("id","archive-test-customer").put("country","NL"));
+            ArchivedOrderHistory.install(c(),new ByteArrayInputStream(bytes.toByteArray()),register);
+            JSONObject stored=ArchivedOrderHistory.list(c()).get(0);
+            assertEquals(id,stored.getString("id"));
+            File reopened=ArchivedOrderHistory.copyOriginal(c(),stored.getJSONArray("files").getJSONObject(0));
+            try{assertArrayEquals(original,Files.readAllBytes(reopened.toPath()));}finally{reopened.delete();}
+            try{
+                ArchivedOrderHistory.install(c(),new ByteArrayInputStream(bytes.toByteArray()),new JSONArray());
+                fail("An unmatched register must reject the archive");
+            }catch(IOException expected){}
+            assertEquals(id,ArchivedOrderHistory.list(c()).get(0).getString("id"));
+        }finally{sample.delete();installed.delete();}
+    }
     @Test public void customerHistoryOpensFilteredNativeOrdersWithPrivateRegister()throws Exception{
         verifyGroupedCustomerPolicy();
         JSONObject maps;try(InputStream in=c().getAssets().open("customer-portal/maps.json")){maps=new JSONObject(CustomerRegister.readText(in));}
