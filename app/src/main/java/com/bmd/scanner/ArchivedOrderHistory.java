@@ -72,6 +72,26 @@ final class ArchivedOrderHistory {
         }
     }
 
+    static JSONObject documentSearch(Context context) throws Exception {
+        java.util.Map<String,Set<String>> entries=new java.util.LinkedHashMap<>();
+        for(JSONObject order:list(context)){
+            String key=order.getString("customerId")+"/"+order.getString("profileId");
+            Set<String> terms=entries.computeIfAbsent(key,unused->new java.util.LinkedHashSet<>());
+            JSONArray invoices=order.getJSONArray("invoices");
+            for(int i=0;i<invoices.length();i++)terms.add("Invoice "+invoices.getString(i));
+            JSONArray files=order.getJSONArray("files");
+            for(int i=0;i<files.length();i++){
+                String path=files.getJSONObject(i).getString("name");
+                String name=path.substring(path.lastIndexOf('/')+1);
+                if(name.matches(".*[0-9].*"))terms.add(name);
+            }
+        }
+        JSONObject index=new JSONObject();
+        for(java.util.Map.Entry<String,Set<String>> row:entries.entrySet())
+            index.put(row.getKey(),String.join(" ",row.getValue()));
+        return index;
+    }
+
     private static List<JSONObject> read(ZipFile zip) throws Exception {
         ZipEntry index = zip.getEntry("order-history.json");
         if (index == null) throw new IOException("Order history index");

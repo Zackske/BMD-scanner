@@ -278,6 +278,7 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
   const root=document.getElementById('bmd-customers-preview');
   const app=root.querySelector('.cp-screen'),grid=root.querySelector('.cp-grid'),layer=root.querySelector('.cp-modal-layer');
   const customers=/*BMD_CUSTOMER_DATA*/[];
+  const documentSearch=/*BMD_ORDER_SEARCH*/{};
   const assets=/*BMD_PORTAL_ASSETS*/{};
   const copy={
     nl:{title:'Klantenportaal',count:'klanten',previous:'Vorige',next:'Volgende',of:'van',close:'Sluiten',selected:'Geselecteerde klant',theme:'Thema',language:'Taal'},
@@ -332,8 +333,8 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
     hi:['शिपिंग व्यवस्था','ग्राहक पिकअप की व्यवस्था करता है','ग्राहक खाता','ग्राहक खाता दर्ज नहीं है','Blue Medical खाता','कूरियर / पिकअप दर्ज नहीं है','शिपिंग व्यवस्था दर्ज नहीं है','फ्रेट फ़ॉरवर्डर']
   };
   const searchCopy={
-    nl:['Zoek klanten…','Geen klanten gevonden','Zoek op naam, land of klantnummer'],
-    en:['Search customers…','No customers found','Search by name, country or customer ID'],
+    nl:['Zoek klanten…','Geen klanten gevonden','Zoek op naam, land, klantnummer of documentnummer'],
+    en:['Search customers…','No customers found','Search by name, country, customer ID or document number'],
     uk:['Пошук клієнтів…','Клієнтів не знайдено','Пошук за назвою, країною або номером клієнта'],
     tr:['Müşteri ara…','Müşteri bulunamadı','Ad, ülke veya müşteri numarasıyla ara'],
     it:['Cerca clienti…','Nessun cliente trovato','Cerca per nome, paese o codice cliente'],
@@ -407,7 +408,7 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
   function filteredCustomers(){
     const terms=searchKey(state.query).trim().split(/\s+/).filter(Boolean);
     if(!terms.length)return state.group?(portalGroups.get(state.group)?.profiles||[]):portalProfiles;
-    if(!searchIndexes.has(state.language))searchIndexes.set(state.language,portalProfiles.map(c=>({customer:c,text:searchKey([c.name,c.displayName,c.customerId,c.country,country(c.country),portalGroup(c)?.name,...(Array.isArray(c.aliases)?c.aliases:[])].filter(Boolean).join(' '))})));
+    if(!searchIndexes.has(state.language))searchIndexes.set(state.language,portalProfiles.map(c=>({customer:c,text:searchKey([c.name,c.displayName,c.customerId,c.country,country(c.country),portalGroup(c)?.name,documentSearch[c._portalOwnerId+'/'+(c._portalDeliveryId||'')],...(Array.isArray(c.aliases)?c.aliases:[])].filter(Boolean).join(' '))})));
     return searchIndexes.get(state.language).filter(row=>(!state.group||portalGroup(row.customer)?.id===state.group)&&terms.every(term=>row.text.includes(term))).map(row=>row.customer);
   }
   function pageCount(){return Math.max(1,Math.ceil(filteredCustomers().length/pageSize));}
@@ -688,7 +689,7 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
   layer.addEventListener('keydown',event=>{const button=event.target.closest('[data-detail-tab],[data-shipping-tab]');if(!button)return;const sub=button.hasAttribute('data-shipping-tab'),count=sub?5:2,delta={ArrowRight:1,ArrowLeft:-1,ArrowDown:1,ArrowUp:-1}[event.key];if(delta===undefined&&event.key!=='Home'&&event.key!=='End')return;event.preventDefault();const i=event.key==='Home'?0:event.key==='End'?count-1:(Number(sub?button.dataset.shippingTab:button.dataset.detailTab)+delta+count)%count;(sub?selectShippingTab:selectDetailTab)(i);root.querySelector('['+(sub?'data-shipping-tab':'data-detail-tab')+'="'+i+'"]').focus({preventScroll:true});});
   function close(){const id=state.selected;state.selected=null;render();const trigger=root.querySelector('[data-customer="'+id+'"]');if(trigger)trigger.focus({preventScroll:true});restoreListPosition();persist();}
   root.querySelector('.cp-search-input').addEventListener('input',e=>{state.query=e.target.value;state.page=0;state.listScroll=0;state.selected=null;render();persist();});
-  grid.addEventListener('click',e=>{const groupButton=e.target.closest('[data-group-open]');if(groupButton){state.rootScroll=listScroller().scrollTop;state.rootQuery=state.query;state.group=groupButton.dataset.groupOpen;state.query='';state.selected=null;state.listScroll=0;render();listScroller().scrollTop=0;animateGroup();grid.querySelector('[data-customer]')?.focus({preventScroll:true});persist();return;}const button=e.target.closest('[data-customer]');if(!button)return;state.listScroll=listScroller().scrollTop;state.selected=button.dataset.customer;state.detailTab=0;state.shippingTab=0;lastTrigger=button;render();listScroller().scrollTop=0;const detail=root.querySelector('.cp-detail');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)detail.animate([{opacity:0,transform:'translateY(18px) scale(.96)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});root.querySelector('.cp-detail-tab').focus({preventScroll:true});persist();});
+  grid.addEventListener('click',e=>{const groupButton=e.target.closest('[data-group-open]');if(groupButton){state.rootScroll=listScroller().scrollTop;state.rootQuery=state.query;state.group=groupButton.dataset.groupOpen;state.query=/[0-9]/.test(state.rootQuery)?state.rootQuery:'';state.selected=null;state.listScroll=0;render();listScroller().scrollTop=0;animateGroup();grid.querySelector('[data-customer]')?.focus({preventScroll:true});persist();return;}const button=e.target.closest('[data-customer]');if(!button)return;state.listScroll=listScroller().scrollTop;state.selected=button.dataset.customer;state.detailTab=0;state.shippingTab=0;lastTrigger=button;render();listScroller().scrollTop=0;const detail=root.querySelector('.cp-detail');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)detail.animate([{opacity:0,transform:'translateY(18px) scale(.96)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});root.querySelector('.cp-detail-tab').focus({preventScroll:true});persist();});
   root.querySelector('.cp-back')?.addEventListener('click',()=>{if(state.selected){close();return;}if(state.group){leaveGroup();return;}const back=root.querySelector('.cp-back');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)back.animate([{transform:'scale(1)'},{transform:'scale(.93)'},{transform:'scale(1)'}],{duration:220});});
   layer.addEventListener('click',e=>{if(e.target===layer)close();});
   root.addEventListener('click',event=>{if(event.target.closest('[data-order-history]')&&state.selected&&window.BmdPortalSession&&window.BmdPortalSession.orderHistory)openOrderHistory();});

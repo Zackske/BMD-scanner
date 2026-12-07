@@ -107,9 +107,13 @@ public class CustomerPortalActivity extends AppCompatActivity {
             JSONObject art=new JSONObject(readAsset("customer-portal/art.json"));art.put("maps",new JSONObject(readAsset("customer-portal/maps.json")));
             JSONArray customers;
             try{customers=register.read();}catch(Exception invalidPrivateFile){customers=new JSONArray();}
+            JSONObject documentSearch=new JSONObject();
+            try{documentSearch=ArchivedOrderHistory.documentSearch(this);}
+            catch(Exception unavailableArchive){android.util.Log.w("CustomerPortal","Order archive search unavailable",unavailableArchive);}
             String html=readAsset("customer_portal.html")
                 .replace("/*BMD_NATIVE_STATE*/null",state.toString().replace("<","\\u003c"))
                 .replace("/*BMD_CUSTOMER_DATA*/[]",customers.toString().replace("<","\\u003c"))
+                .replace("/*BMD_ORDER_SEARCH*/{}",documentSearch.toString().replace("<","\\u003c"))
                 .replace("/*BMD_PORTAL_ASSETS*/{}",art.toString().replace("<","\\u003c"));
             runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()&&portal!=null&&generation==loadGeneration)
                 portal.loadDataWithBaseURL("https://bmd.invalid/customer-portal/",html,"text/html","UTF-8",null);});
@@ -136,18 +140,22 @@ public class CustomerPortalActivity extends AppCompatActivity {
         android.widget.Toast.makeText(this,dutch?"Orderhistorie wordt geïmporteerd…":"Importing order history…",android.widget.Toast.LENGTH_SHORT).show();
         imports.execute(()->{
             String message;
+            boolean success=false;
             try(InputStream input=getContentResolver().openInputStream(uri)){
                 ArchivedOrderHistory.install(this,input,register.read());
                 int count=ArchivedOrderHistory.list(this).size();
                 message=count+(dutch?" orders geïmporteerd":" orders imported");
+                success=true;
             }catch(Exception failure){
                 message=dutch?"Import mislukt. Kies het gedownloade BMD-orderhistoriebestand (ZIP) en laad eerst het bijbehorende klantenbestand."
                         :"Import failed. Select the downloaded BMD order-history ZIP and load the matching customer file first.";
             }
             String result=message;
+            boolean imported=success;
             runOnUiThread(()->{
                 if(!isFinishing()&&!isDestroyed())
                     android.widget.Toast.makeText(this,result,android.widget.Toast.LENGTH_LONG).show();
+                if(!isFinishing()&&!isDestroyed()&&imported)loadPortal();
             });
         });
     }

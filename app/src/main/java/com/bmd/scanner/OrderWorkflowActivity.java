@@ -60,7 +60,9 @@ public class OrderWorkflowActivity extends AppCompatActivity {
         String profile=getIntent().getStringExtra("deliveryProfileId");
         JSONObject delivery=CustomerIdentity.profile(customer,profile);
         body.addView(label(CustomerIdentity.label(delivery),18,true));
-        boolean found=false;
+        int count=0;
+        LinearLayout row=null;
+        LinearLayout documents=col();
         List<JSONObject> archived=ArchivedOrderHistory.list(this);
         Collections.reverse(archived);
         for(JSONObject item:archived){
@@ -68,16 +70,94 @@ public class OrderWorkflowActivity extends AppCompatActivity {
             if(profile!=null&&!profile.equals(item.getString("profileId")))continue;
             String reference=item.getString("reference");
             String title=reference.substring(reference.lastIndexOf('/')+1);
-            TextView tile=label(title,17,true);
-            tile.setGravity(Gravity.CENTER);
-            tile.setMinHeight(dp(58));
-            tile.setTag("workflow-archive-tile");
-            tile.setBackground(UiArt.card(ThemeSkin.active.top,ThemeSkin.active.bottom,ThemeSkin.active.accent,dp(16)));
-            body.addView(tile,new LinearLayout.LayoutParams(-1,-2));
-            gap(body);
-            found=true;
+            if(count%2==0){
+                row=new LinearLayout(this);
+                body.addView(row,new LinearLayout.LayoutParams(-1,-2));
+                gap(body);
+            }
+            TextView tile=button(title,"workflow-archive-tile",()->showArchiveDocuments(documents,item,title));
+            LinearLayout.LayoutParams cell=new LinearLayout.LayoutParams(0,dp(72),1);
+            if(count%2==0)cell.setMarginEnd(dp(10));
+            row.addView(tile,cell);
+            count++;
         }
-        if(!found)body.addView(label(archiveText("No archived orders for this customer.","Geen gearchiveerde orders voor deze klant."),15,false));
+        if(count%2!=0)row.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
+        if(count==0)body.addView(label(archiveText("No archived orders for this customer.","Geen gearchiveerde orders voor deze klant."),15,false));
+        body.addView(documents);
+    }
+
+    private void showArchiveDocuments(LinearLayout documents,JSONObject item,String title){
+        documents.removeAllViews();
+        documents.addView(label(title,18,true));
+        LinearLayout reader=col();
+        JSONArray files=item.optJSONArray("files");
+        int count=0;
+        for(int i=0;files!=null&&i<files.length();i++){
+            JSONObject file=files.optJSONObject(i);
+            if(file==null||!file.optString("path").endsWith(".pdf"))continue;
+            String name=file.optString("name");
+            TextView link=button(name,"workflow-archive-pdf",()->renderArchivePdf(reader,file,0));
+            link.setTextColor(ThemeSkin.active.accent);
+            documents.addView(link);
+            gap(documents);
+            count++;
+        }
+        if(count==0)documents.addView(label(archiveText("No PDFs for this order.","Geen pdf’s bij deze order."),15,false));
+        documents.addView(reader);
+        revealArchiveView(documents);
+    }
+
+    private void renderArchivePdf(LinearLayout reader,JSONObject file,int pageIndex){
+        Object request=new Object();
+        reader.setTag(request);
+        reader.removeAllViews();
+        reader.addView(label(s("busy"),14,false));
+        revealArchiveView(reader);
+        int width=Math.max(1,Math.min(1400,body.getWidth()-dp(16)));
+        worker.execute(()->{
+            File original=null;
+            try{
+                original=ArchivedOrderHistory.copyOriginal(this,file);
+                android.graphics.Bitmap image;
+                int pages;
+                try(android.graphics.pdf.PdfRenderer pdf=new android.graphics.pdf.PdfRenderer(
+                        android.os.ParcelFileDescriptor.open(original,android.os.ParcelFileDescriptor.MODE_READ_ONLY));
+                    android.graphics.pdf.PdfRenderer.Page page=pdf.openPage(pageIndex)){
+                    pages=pdf.getPageCount();
+                    int height=Math.max(1,Math.min(2000,Math.round((float)page.getHeight()*width/page.getWidth())));
+                    image=android.graphics.Bitmap.createBitmap(width,height,android.graphics.Bitmap.Config.ARGB_8888);
+                    image.eraseColor(android.graphics.Color.WHITE);
+                    page.render(image,null,null,android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                }
+                runOnUiThread(()->{
+                    if(isFinishing()||isDestroyed()||!reader.isAttachedToWindow()||reader.getTag()!=request){image.recycle();return;}
+                    reader.removeAllViews();
+                    reader.addView(label(file.optString("name")+" · "+(pageIndex+1)+"/"+pages,15,true));
+                    LinearLayout navigation=new LinearLayout(this);
+                    if(pageIndex>0)navigation.addView(button("‹","workflow-archive-pdf-prev",()->renderArchivePdf(reader,file,pageIndex-1)));
+                    if(pageIndex+1<pages)navigation.addView(button("›","workflow-archive-pdf-next",()->renderArchivePdf(reader,file,pageIndex+1)));
+                    if(pages>1)reader.addView(navigation);
+                    ImageView preview=new ImageView(this);
+                    preview.setAdjustViewBounds(true);
+                    preview.setContentDescription(file.optString("name"));
+                    preview.setImageBitmap(image);
+                    reader.addView(preview,new LinearLayout.LayoutParams(-1,-2));
+                    revealArchiveView(reader);
+                });
+            }catch(Exception failure){
+                runOnUiThread(()->{
+                    if(!reader.isAttachedToWindow()||reader.getTag()!=request)return;
+                    reader.removeAllViews();
+                    reader.addView(label(archiveText("Could not open this PDF.","Deze pdf kon niet worden geopend."),15,false));
+                });
+            }finally{
+                if(original!=null)original.delete();
+            }
+        });
+    }
+
+    private void revealArchiveView(View view){
+        view.post(()->view.requestRectangleOnScreen(new android.graphics.Rect(0,0,view.getWidth(),dp(56)),false));
     }
 
     private EditText edit(String hint,String value){EditText v=new EditText(this);v.setText(value);v.setHint(hint);v.setTextColor(ThemeSkin.active.text);v.setHintTextColor(ThemeSkin.active.secondary);v.setSingleLine();v.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(100)});v.setTextSize(16);v.setPadding(dp(10),dp(10),dp(10),dp(10));return v;}

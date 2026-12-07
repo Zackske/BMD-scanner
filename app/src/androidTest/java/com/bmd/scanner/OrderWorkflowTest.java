@@ -47,6 +47,8 @@ public class OrderWorkflowTest {
             ArchivedOrderHistory.install(c(),new ByteArrayInputStream(bytes.toByteArray()),register);
             JSONObject stored=ArchivedOrderHistory.list(c()).get(0);
             assertEquals(id,stored.getString("id"));
+            assertTrue(ArchivedOrderHistory.documentSearch(c()).getString("archive-test-customer/")
+                    .contains("Invoice 20260001.pdf"));
             File reopened=ArchivedOrderHistory.copyOriginal(c(),stored.getJSONArray("files").getJSONObject(0));
             try{assertArrayEquals(original,Files.readAllBytes(reopened.toPath()));}finally{reopened.delete();}
             try{
