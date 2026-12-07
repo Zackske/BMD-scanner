@@ -45,6 +45,8 @@ public class CustomerPortalActivity extends AppCompatActivity {
     private CustomerRegister register;
     private final ExecutorService imports=Executors.newSingleThreadExecutor();
     private final ActivityResultLauncher<String[]> picker=registerForActivityResult(new ActivityResultContracts.OpenDocument(),uri->{if(uri!=null)importCustomers(uri);});
+    private final ActivityResultLauncher<String> historyPicker=registerForActivityResult(
+            new ActivityResultContracts.GetContent(),uri->{if(uri!=null)importHistory(uri);});
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override public void onCreate(Bundle saved){
@@ -129,6 +131,27 @@ public class CustomerPortalActivity extends AppCompatActivity {
         });
     }
 
+    private void importHistory(Uri uri){
+        boolean dutch="nl".equals(Locale.forLanguageTag(language).getLanguage());
+        android.widget.Toast.makeText(this,dutch?"Orderhistorie wordt geïmporteerd…":"Importing order history…",android.widget.Toast.LENGTH_SHORT).show();
+        imports.execute(()->{
+            String message;
+            try(InputStream input=getContentResolver().openInputStream(uri)){
+                ArchivedOrderHistory.install(this,input,register.read());
+                int count=ArchivedOrderHistory.list(this).size();
+                message=count+(dutch?" orders geïmporteerd":" orders imported");
+            }catch(Exception failure){
+                message=dutch?"Import mislukt. Kies het gedownloade BMD-orderhistoriebestand (ZIP) en laad eerst het bijbehorende klantenbestand."
+                        :"Import failed. Select the downloaded BMD order-history ZIP and load the matching customer file first.";
+            }
+            String result=message;
+            runOnUiThread(()->{
+                if(!isFinishing()&&!isDestroyed())
+                    android.widget.Toast.makeText(this,result,android.widget.Toast.LENGTH_LONG).show();
+            });
+        });
+    }
+
     public final class SessionBridge {
         @JavascriptInterface public void orderHistory(String customerId){orderHistoryForProfile(customerId,"");}
         @JavascriptInterface public void orderHistoryForProfile(String customerId,String deliveryId){
@@ -140,6 +163,7 @@ public class CustomerPortalActivity extends AppCompatActivity {
             runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()&&menuHeader!=null)menuHeader.setSubtitle(text);});
         }
         @JavascriptInterface public void importCustomers(){runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())picker.launch(new String[]{"application/json","text/plain","application/octet-stream"});});}
+        @JavascriptInterface public void importOrderHistory(){runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())historyPicker.launch("*/*");});}
         @JavascriptInterface public void remember(String state){
             if(state==null||state.length()>4096)return;
             try{JSONObject parsed=new JSONObject(state);if(parsed.has("page"))rememberedState=parsed.toString();}catch(Exception ignored){/* Ignore malformed navigation state. */}
