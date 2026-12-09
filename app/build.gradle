@@ -7,8 +7,8 @@ android {
         applicationId 'com.bmd.scanner'
         minSdk 26
         targetSdk 35
-        versionCode 72
-        versionName '4.19.13'
+        versionCode 73
+        versionName '4.19.14'
         resValue 'string', 'bmd_build_number', System.getenv('GITHUB_RUN_NUMBER') ?: 'local'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         testInstrumentationRunnerArguments timeout_msec: '300000'
