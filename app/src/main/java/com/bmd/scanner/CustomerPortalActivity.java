@@ -80,7 +80,6 @@ public class CustomerPortalActivity extends AppCompatActivity {
         shell.addView(new UiArt.Backdrop(this).withoutBottomRibbon(),new FrameLayout.LayoutParams(-1,-1));
         LinearLayout contents=new LinearLayout(this);contents.setOrientation(LinearLayout.VERTICAL);
         menuHeader=new MenuHeader(this,"portal",words.getString(R.string.ui_portal),words.getString(R.string.ui_back),()->getOnBackPressedDispatcher().onBackPressed());
-        menuHeader.withoutRibbon();
         menuHeader.setPadding(dp(16),dp(8),dp(16),0);menuHeader.findViewWithTag("menu-back").setTag("customer-portal-back");
         contents.addView(menuHeader,new LinearLayout.LayoutParams(-1,-2));
         contents.addView(portal,new LinearLayout.LayoutParams(-1,0,1));
@@ -106,13 +105,18 @@ public class CustomerPortalActivity extends AppCompatActivity {
             JSONObject art=new JSONObject(readAsset("customer-portal/art.json"));art.put("maps",new JSONObject(readAsset("customer-portal/maps.json")));
             JSONArray customers;
             try{customers=register.read();}catch(Exception invalidPrivateFile){customers=new JSONArray();}
-            JSONObject documentSearch=new JSONObject();
-            try{documentSearch=ArchivedOrderHistory.documentSearch(this);}
+            JSONObject documentSearch=new JSONObject(),documentPreviews=new JSONObject();
+            try{
+                java.util.List<JSONObject> orders=ArchivedOrderHistory.list(this);
+                documentSearch=ArchivedOrderHistory.documentSearch(orders);
+                documentPreviews=ArchivedOrderHistory.documentPreviews(orders,customers);
+            }
             catch(Exception unavailableArchive){android.util.Log.w("CustomerPortal","Order archive search unavailable",unavailableArchive);}
             String html=readAsset("customer_portal.html")
                 .replace("/*BMD_NATIVE_STATE*/null",state.toString().replace("<","\\u003c"))
                 .replace("/*BMD_CUSTOMER_DATA*/[]",customers.toString().replace("<","\\u003c"))
                 .replace("/*BMD_ORDER_SEARCH*/{}",documentSearch.toString().replace("<","\\u003c"))
+                .replace("/*BMD_ORDER_PREVIEWS*/{}",documentPreviews.toString().replace("<","\\u003c"))
                 .replace("/*BMD_PORTAL_ASSETS*/{}",art.toString().replace("<","\\u003c"));
             runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()&&portal!=null&&generation==loadGeneration)
                 portal.loadDataWithBaseURL("https://bmd.invalid/customer-portal/",html,"text/html","UTF-8",null);});

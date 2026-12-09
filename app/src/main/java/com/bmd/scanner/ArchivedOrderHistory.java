@@ -115,10 +115,16 @@ final class ArchivedOrderHistory {
     }
 
     static JSONObject documentSearch(Context context) throws Exception {
+        return documentSearch(list(context));
+    }
+
+    static JSONObject documentSearch(List<JSONObject> orders) throws Exception {
         java.util.Map<String,Set<String>> entries=new java.util.LinkedHashMap<>();
-        for(JSONObject order:list(context)){
+        for(JSONObject order:orders){
             String key=order.getString("customerId")+"/"+order.getString("profileId");
             Set<String> terms=entries.computeIfAbsent(key,unused->new java.util.LinkedHashSet<>());
+            JSONArray internal=order.optJSONArray("shipmentOrders");
+            for(int i=0;internal!=null&&i<internal.length();i++)terms.add(internal.getString(i));
             JSONArray invoices=order.getJSONArray("invoices");
             for(int i=0;i<invoices.length();i++)terms.add("Invoice "+invoices.getString(i));
             JSONArray files=order.getJSONArray("files");
@@ -131,6 +137,31 @@ final class ArchivedOrderHistory {
         JSONObject index=new JSONObject();
         for(java.util.Map.Entry<String,Set<String>> row:entries.entrySet())
             index.put(row.getKey(),String.join(" ",row.getValue()));
+        return index;
+    }
+
+    static JSONObject documentPreviews(List<JSONObject> orders,JSONArray customers) throws Exception {
+        JSONObject index=new JSONObject();
+        for(JSONObject order:orders){
+            String ownerId=order.getString("customerId"),profileId=order.getString("profileId");
+            JSONObject owner=CustomerIdentity.owner(customers,ownerId);
+            if(owner==null)continue;
+            JSONObject profile;
+            try{profile=CustomerIdentity.profile(owner,profileId);}
+            catch(IllegalArgumentException obsolete){continue;}
+            List<java.util.regex.Pattern> names=OrderWorkflowActivity.archiveCustomerNames(owner,profile);
+            JSONArray files=order.getJSONArray("files"),documents=new JSONArray();
+            for(int i=0;i<files.length();i++){
+                String name=OrderWorkflowActivity.documentName(files.getJSONObject(i).getString("name"),names);
+                documents.put(new JSONArray().put(name).put(OrderWorkflowActivity.archiveDocumentPreview(name)));
+            }
+            String reference=order.getString("reference");
+            String key=ownerId+"/"+profileId;
+            JSONArray rows=index.optJSONArray(key);
+            if(rows==null){rows=new JSONArray();index.put(key,rows);}
+            rows.put(new JSONArray().put(reference.substring(reference.lastIndexOf('/')+1))
+                    .put(order.optJSONArray("shipmentOrders")).put(documents));
+        }
         return index;
     }
 

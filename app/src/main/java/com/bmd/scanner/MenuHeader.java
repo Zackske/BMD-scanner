@@ -59,7 +59,6 @@ final class MenuHeader extends ViewGroup {
         if(text.contentEquals(subtitle.getText()))return;
         subtitle.setText(text);subtitle.setVisibility(text.isEmpty()?GONE:VISIBLE);requestLayout();
     }
-    MenuHeader withoutRibbon(){wave.setVisibility(INVISIBLE);return this;}
     MenuHeader compact(){compact=true;smoke.setVisibility(GONE);requestLayout();return this;}
     MenuHeader prominent(){prominent=true;requestLayout();return this;}
     MenuHeader homeSpacing(){homeSpacing=true;prominent=true;wave.homeSpacing=true;setClipToPadding(false);requestLayout();return this;}
