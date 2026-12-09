@@ -252,9 +252,12 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
 #bmd-customers-preview .cp-screen {--cp-list-gap:12px;overflow:clip}
 #bmd-customers-preview .cp-grid {gap:var(--cp-list-gap)}
 #bmd-customers-preview .cp-search {position:sticky;top:var(--cp-search-sticky-top,8px);z-index:12;margin-bottom:var(--cp-list-gap)}
+#bmd-customers-preview .cp-ex-works {color:#d7e5ef}
 #bmd-customers-preview .cp-history-count {color:#ffd166;font-weight:900;margin:0 0 12px}
 #bmd-customers-preview .cp-history-list {padding-inline-start:24px;margin:0 0 14px}
-#bmd-customers-preview .cp-history-list li {padding:8px 4px;border-bottom:1px solid color-mix(in srgb,var(--cp-accent) 24%,transparent);overflow-wrap:anywhere}
+#bmd-customers-preview .cp-history-list li {border-bottom:1px solid color-mix(in srgb,var(--cp-accent) 24%,transparent)}
+#bmd-customers-preview .cp-history-list button {width:100%;min-height:44px;padding:8px 4px;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;text-align:start;overflow-wrap:anywhere;cursor:pointer}
+#bmd-customers-preview .cp-history-list button:active {background:color-mix(in srgb,var(--cp-accent) 16%,transparent)}
 @media(max-width:360px) {#bmd-customers-preview .cp-screen {--cp-list-gap:12px}}
 #bmd-customers-preview .cp-grid.cp-has-account-groups {grid-auto-rows:auto}
 #bmd-customers-preview .cp-account-group-heading {grid-column:1/-1;display:flex;align-items:center;gap:10px;min-width:0;padding:10px 2px 2px;color:var(--cp-text);font:900 19px/1.3 'Nunito',sans-serif;overflow-wrap:anywhere}
@@ -508,7 +511,7 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
     if(pickup)routes.push({main:t[1],detail:provider});
     if(!routes.length)routes.push({main:terms?t[5]:t[6],detail:''});
     if(lines.some(line=>/^PRIO$/i.test(line)))routes.push({main:shippingWords[state.language][27],detail:''});
-    return '<div class="cp-shipping-lines'+(terms?'':' cp-without-terms')+'">'+(terms?'<span class="cp-shipping-terms">'+esc(terms)+'</span>':'')+'<div class="cp-shipping-routes">'+routes.map(v=>'<span class="cp-shipping-route"><span class="cp-shipping-route-main">'+esc(v.main)+'</span>'+(v.detail?'\n<span class="cp-shipping-route-detail">'+esc(v.detail)+'</span>':'')+'</span>').join('')+'</div></div>';
+    return '<div class="cp-shipping-lines'+(terms?'':' cp-without-terms')+'">'+(terms?'<span class="cp-shipping-terms">'+esc(terms).replace(/\bEX-WORKS\b/g,'<span class="cp-ex-works">$&</span>')+'</span>':'')+'<div class="cp-shipping-routes">'+routes.map(v=>'<span class="cp-shipping-route"><span class="cp-shipping-route-main">'+esc(v.main)+'</span>'+(v.detail?'\n<span class="cp-shipping-route-detail">'+esc(v.detail)+'</span>':'')+'</span>').join('')+'</div></div>';
   }
   function countryMaps(c){const m=assets.maps.countries[c.country],clip='cp-country-'+c.id;return '<span class="cp-map-stage"><svg class="cp-mini-map" viewBox="0 0 180 88" role="img" aria-label="'+esc(country(c.country))+'"><path class="cp-world-land" d="'+assets.maps.world+'"></path><path class="cp-world-country" d="'+m.world+'"></path>'+(m.small?'<circle class="cp-country-marker" cx="'+m.point[0]+'" cy="'+m.point[1]+'" r="2.1"></circle>':'')+'</svg><svg class="cp-national-map" viewBox="0 0 72 72" aria-hidden="true"><defs><clipPath id="'+clip+'"><path d="'+m.outline+'"></path></clipPath></defs><image href="'+assets.flags[c.country]+'" width="72" height="72" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+clip+')"></image><path class="cp-outline" d="'+m.outline+'"></path></svg></span>';}
   function icons(){if(globalThis.lucide)globalThis.lucide.createIcons({attrs:{width:20,height:20}});}
@@ -697,9 +700,9 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
     const orderNames={nl:'orders',en:'orders',de:'Bestellungen',fr:'commandes',es:'pedidos',it:'ordini',pt:'pedidos',uk:'замовлень',tr:'sipariş',hi:'ऑर्डर',pl:'zamówień',ro:'comenzi',el:'παραγγελίες',ar:'طلبات',zh:'个订单'};
     const orderCount=new Intl.NumberFormat(state.language).format(orders.length)+' '+(orderNames[state.language]||orderNames.en);
     const orderList=orders.length
-      ?'<ol class="cp-history-list">'+orders.slice().reverse().map(([reference])=>'<li>'+esc(reference.replace(/^\s*\d+\]\s*/,''))+'</li>').join('')+'</ol>'
+      ?'<ol class="cp-history-list">'+orders.slice().reverse().map(([reference,,,id])=>'<li><button type="button" data-archive-order="'+esc(id)+'">'+esc(reference.replace(/^\s*\d+\]\s*/,''))+'</button></li>').join('')+'</ol>'
       :'<p>'+esc(order[1])+'</p>';
-    const contents=[shipping,'<h4>'+glyph('history')+'<span>'+esc(order[0])+'</span></h4><p class="cp-history-count">'+esc(orderCount)+'</p>'+orderList+'<button type="button" class="cp-shipping-tab" data-order-history>'+esc(order[0])+'</button>'];
+    const contents=[shipping,'<h4>'+glyph('history')+'<span>'+esc(order[0])+'</span></h4><p class="cp-history-count">'+esc(orderCount)+'</p>'+orderList];
     return '<div class="cp-detail-tabs" role="tablist" aria-label="'+esc(c.displayName||c.name)+'">'+keys.map((key,i)=>'<button type="button" class="cp-detail-tab cursor-interaction" role="tab" id="'+base+'-tab-'+i+'" data-detail-tab="'+i+'" aria-selected="'+(state.detailTab===i)+'" aria-controls="'+base+'-panel-'+i+'">'+glyph(key)+'<span class="cp-detail-tab-label">'+esc(titles[i])+'</span></button>').join('')+'</div><div class="cp-detail-panels">'+contents.map((html,i)=>'<section class="cp-detail-panel" role="tabpanel" id="'+base+'-panel-'+i+'" aria-labelledby="'+base+'-tab-'+i+'"'+(state.detailTab===i?'':' hidden')+'>'+html+'</section>').join('')+'</div>';
   }
   function fitDetailTabs(){
@@ -732,7 +735,12 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
   grid.addEventListener('click',e=>{const groupButton=e.target.closest('[data-group-open]');if(groupButton){state.rootScroll=listScroller().scrollTop;state.rootQuery=state.query;state.group=groupButton.dataset.groupOpen;state.query=/[0-9]/.test(state.rootQuery)?state.rootQuery:'';state.selected=null;state.listScroll=0;render();listScroller().scrollTop=0;animateGroup();grid.querySelector('[data-customer]')?.focus({preventScroll:true});persist();return;}const button=e.target.closest('[data-customer]');if(!button)return;state.listScroll=listScroller().scrollTop;state.selected=button.dataset.customer;state.detailTab=0;state.shippingTab=0;lastTrigger=button;render();listScroller().scrollTop=0;const detail=root.querySelector('.cp-detail');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)detail.animate([{opacity:0,transform:'translateY(18px) scale(.96)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});root.querySelector('.cp-detail-tab').focus({preventScroll:true});persist();});
   root.querySelector('.cp-back')?.addEventListener('click',()=>{if(state.selected){close();return;}if(state.group){leaveGroup();return;}const back=root.querySelector('.cp-back');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)back.animate([{transform:'scale(1)'},{transform:'scale(.93)'},{transform:'scale(1)'}],{duration:220});});
   layer.addEventListener('click',e=>{if(e.target===layer)close();});
-  root.addEventListener('click',event=>{if(event.target.closest('[data-order-history]')&&state.selected&&window.BmdPortalSession&&window.BmdPortalSession.orderHistory)openOrderHistory();});
+  layer.addEventListener('click',event=>{
+    const button=event.target.closest('[data-archive-order]');
+    if(!button)return;
+    const customer=portalProfiles.find(c=>c.id===state.selected);
+    if(customer)window.BmdPortalSession?.openArchivedOrder?.(customer._portalOwnerId,customer._portalDeliveryId||'',button.dataset.archiveOrder);
+  });
   root.addEventListener('keydown',e=>{if(e.key==='Escape'&&(state.selected||state.group)){e.preventDefault();if(state.selected)close();else leaveGroup();}});
   
   document.fonts.ready.then(()=>{fitNames();restoreListPosition();});
@@ -756,7 +764,7 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
   function renderImport(){
     const t=privateCopy[state.language],detail=!!state.selected;
     app.dataset.empty=String(!customers.length);
-    window.BmdPortalSession?.headerCount?.(detail?'':root.querySelector('.cp-total').textContent);
+    window.BmdPortalSession?.updateHeader?.(detail,detail?'':root.querySelector('.cp-total').textContent);
     let panel=root.querySelector('.cp-import');
     if(!panel){panel=document.createElement('section');panel.className='cp-import';root.querySelector('.cp-brand').before(panel);}
     panel.hidden=detail||(customers.length>0&&state.query.trim().length>0);

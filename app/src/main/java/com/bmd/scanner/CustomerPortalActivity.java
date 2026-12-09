@@ -41,6 +41,8 @@ public class CustomerPortalActivity extends AppCompatActivity {
     private volatile String rememberedState="{}";
     private String language;
     private String brand;
+    private String portalTitle;
+    private String profileTitle;
     private int loadGeneration;
     private CustomerRegister register;
     private final ExecutorService imports=Executors.newSingleThreadExecutor();
@@ -56,6 +58,8 @@ public class CustomerPortalActivity extends AppCompatActivity {
         Configuration config=new Configuration(getResources().getConfiguration());
         config.setLocale(Locale.forLanguageTag(language));Context words=createConfigurationContext(config);LocaleUi.apply(this,language);
         brand=words.getString(R.string.ui_short_name);
+        portalTitle=words.getString(R.string.ui_portal);
+        profileTitle=words.getString(R.string.ui_customer_profile);
         try{register=new CustomerRegister(this,new JSONObject(readAsset("customer-portal/maps.json")).getJSONObject("countries"));}
         catch(Exception failure){throw new IllegalStateException("Missing offline country artwork",failure);}
 
@@ -79,7 +83,7 @@ public class CustomerPortalActivity extends AppCompatActivity {
         });
         shell.addView(new UiArt.Backdrop(this).withoutBottomRibbon(),new FrameLayout.LayoutParams(-1,-1));
         LinearLayout contents=new LinearLayout(this);contents.setOrientation(LinearLayout.VERTICAL);
-        menuHeader=new MenuHeader(this,"portal",words.getString(R.string.ui_portal),words.getString(R.string.ui_back),()->getOnBackPressedDispatcher().onBackPressed());
+        menuHeader=new MenuHeader(this,"portal",portalTitle,words.getString(R.string.ui_back),()->getOnBackPressedDispatcher().onBackPressed());
         menuHeader.setPadding(dp(16),dp(8),dp(16),0);menuHeader.findViewWithTag("menu-back").setTag("customer-portal-back");
         contents.addView(menuHeader,new LinearLayout.LayoutParams(-1,-2));
         contents.addView(portal,new LinearLayout.LayoutParams(-1,0,1));
@@ -148,12 +152,32 @@ public class CustomerPortalActivity extends AppCompatActivity {
     public final class SessionBridge {
         @JavascriptInterface public void orderHistory(String customerId){orderHistoryForProfile(customerId,"");}
         @JavascriptInterface public void orderHistoryForProfile(String customerId,String deliveryId){
-            if(customerId==null||!customerId.matches("[A-Za-z0-9_-]{1,100}")||deliveryId==null||!deliveryId.matches("[A-Za-z0-9_-]{0,100}"))return;
-            imports.execute(()->{try{JSONObject owner=CustomerIdentity.owner(register.read(),customerId);if(owner==null)return;CustomerIdentity.profile(owner,deliveryId);String id=owner.getString("id");runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())startActivity(new android.content.Intent(CustomerPortalActivity.this,OrderWorkflowActivity.class).putExtra("language",language).putExtra("customerId",id).putExtra("deliveryProfileId",deliveryId));});}catch(Exception ignored){}});
+            openArchive(customerId,deliveryId,null);
         }
-        @JavascriptInterface public void headerCount(String text){
+        @JavascriptInterface public void openArchivedOrder(String customerId,String deliveryId,String archiveId){
+            if(archiveId==null||!archiveId.matches("[0-9a-f-]{36}"))return;
+            openArchive(customerId,deliveryId,archiveId);
+        }
+        private void openArchive(String customerId,String deliveryId,String archiveId){
+            if(customerId==null||!customerId.matches("[A-Za-z0-9_-]{1,100}")||deliveryId==null||!deliveryId.matches("[A-Za-z0-9_-]{0,100}"))return;
+            imports.execute(()->{try{
+                JSONObject owner=CustomerIdentity.owner(register.read(),customerId);
+                if(owner==null)return;
+                CustomerIdentity.profile(owner,deliveryId);
+                android.content.Intent intent=new android.content.Intent(CustomerPortalActivity.this,OrderWorkflowActivity.class)
+                        .putExtra("language",language).putExtra("customerId",owner.getString("id")).putExtra("deliveryProfileId",deliveryId);
+                if(archiveId!=null)intent.putExtra("archiveId",archiveId);
+                runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())startActivity(intent);});
+            }catch(Exception ignored){}});
+        }
+        @JavascriptInterface public void updateHeader(boolean profile,String text){
             if(text==null||text.length()>160)return;
-            runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()&&menuHeader!=null)menuHeader.setSubtitle(text);});
+            runOnUiThread(()->{
+                if(isFinishing()||isDestroyed()||menuHeader==null)return;
+                String caption=profile?profileTitle:portalTitle;
+                if(!caption.contentEquals(menuHeader.title.getText()))menuHeader.title.setText(caption);
+                menuHeader.setSubtitle(text);
+            });
         }
         @JavascriptInterface public void importCustomers(){runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())picker.launch(new String[]{"*/*"});});}
         @JavascriptInterface public void remember(String state){

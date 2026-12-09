@@ -160,7 +160,7 @@ final class ArchivedOrderHistory {
             JSONArray rows=index.optJSONArray(key);
             if(rows==null){rows=new JSONArray();index.put(key,rows);}
             rows.put(new JSONArray().put(reference.substring(reference.lastIndexOf('/')+1))
-                    .put(order.optJSONArray("shipmentOrders")).put(documents));
+                    .put(order.optJSONArray("shipmentOrders")).put(documents).put(order.getString("id")));
         }
         return index;
     }

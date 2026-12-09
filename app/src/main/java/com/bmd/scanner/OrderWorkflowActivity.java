@@ -65,6 +65,7 @@ public class OrderWorkflowActivity extends AppCompatActivity {
         int[] colours=archiveColours(country);
         android.graphics.Bitmap flag=archiveFlag(country);
         List<java.util.regex.Pattern> names=archiveCustomerNames(customer,delivery);
+        String archiveId=getIntent().getStringExtra("archiveId");
         int count=0;
         LinearLayout row=null;
         for(JSONObject item:ArchivedOrderHistory.list(this)){
@@ -72,6 +73,12 @@ public class OrderWorkflowActivity extends AppCompatActivity {
             if(profile!=null&&!profile.equals(item.getString("profileId")))continue;
             String reference=item.getString("reference");
             String title=reference.substring(reference.lastIndexOf('/')+1);
+            if(archiveId!=null){
+                if(!archiveId.equals(item.getString("id")))continue;
+                showArchiveDocuments(item,title,CustomerIdentity.label(delivery),names);
+                archiveOrderDialog.setOnDismissListener(dialog->finish());
+                return;
+            }
             if(count%2==0){
                 row=new LinearLayout(this);
                 body.addView(row,new LinearLayout.LayoutParams(-1,-2));
@@ -178,20 +185,24 @@ public class OrderWorkflowActivity extends AppCompatActivity {
         return (shortTitle.length()<title.length()||prefix.endsWith("…"))?shortTitle: title;
     }
 
-    private void addOrderColumn(LinearLayout row,String heading,String value){
+    private void addOrderColumn(LinearLayout row,String heading,String value,boolean expand){
         LinearLayout column=col();
         column.setPadding(dp(4),0,dp(4),dp(3));
         TextView title=label(heading,9,true);
         title.setTextColor(Color.rgb(38,61,86));
         title.setPadding(0,0,0,0);
         column.addView(title);
+        addOrderDivider(column,Color.rgb(16,39,66),dp(24),0);
+        float textWidth=title.getPaint().measureText(heading);
         for(String reference:value.split("\\n")){
             TextView text=archivePreviewLine(reference,true);
             text.setTextColor(Color.rgb(13,28,48));
             text.setPadding(0,0,0,0);
             column.addView(text,new LinearLayout.LayoutParams(-1,-2));
+            if(!expand)textWidth=Math.max(textWidth,text.getPaint().measureText(reference));
         }
-        row.addView(column,new LinearLayout.LayoutParams(0,-2,1));
+        int width=(int)Math.ceil(textWidth)+column.getPaddingLeft()+column.getPaddingRight()+dp(1);
+        row.addView(column,new LinearLayout.LayoutParams(expand?0:width,-2,expand?1:0));
     }
 
     private TextView archivePreviewLine(String value,boolean bold){
@@ -276,11 +287,11 @@ public class OrderWorkflowActivity extends AppCompatActivity {
             String number=shipmentOrders.optString(i).replace(".","");
             if(number.matches("[0-9]{5,}"))numbers.add(number);
         }
-        addOrderColumn(references,"Order(s)",numbers.isEmpty()?"—":String.join("\n",numbers));
+        addOrderColumn(references,"Order(s)",numbers.isEmpty()?"—":String.join("\n",numbers),false);
         View separator=new View(this);
         separator.setBackgroundColor(Color.argb(75,16,39,66));
         references.addView(separator,new LinearLayout.LayoutParams(dp(1),-1));
-        addOrderColumn(references,"Ref(s)",customerReferences(item));
+        addOrderColumn(references,"Ref(s)",customerReferences(item),true);
         tile.addView(references);
 
         LinearLayout details=col();
@@ -338,14 +349,21 @@ public class OrderWorkflowActivity extends AppCompatActivity {
     }
 
     private void addOrderDivider(LinearLayout parent,int colour){
+        addOrderDivider(parent,colour,-1,dp(6));
+    }
+
+    private void addOrderDivider(LinearLayout parent,int colour,int width,int inset){
         View divider=new View(this);
         android.graphics.drawable.GradientDrawable rule=new android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[]{(colour & 0x00ffffff) | 0x78000000,colour & 0x00ffffff});
         rule.setCornerRadius(dp(1));
         divider.setBackground(rule);
-        LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(-1,dp(1));
-        size.setMargins(dp(6),dp(2),dp(6),dp(4));
+        LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(width,dp(1));
+        size.setMarginStart(inset);
+        size.setMarginEnd(inset);
+        size.topMargin=dp(2);
+        size.bottomMargin=dp(4);
         parent.addView(divider,size);
     }
 
