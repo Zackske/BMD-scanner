@@ -13,6 +13,8 @@ import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
 import android.net.Uri;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
@@ -21,6 +23,9 @@ import org.junit.runner.RunWith;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.Locale;
+import java.util.UUID;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -42,7 +47,41 @@ public class CustomerPortalTest {
         return new JSONObject().put("schema",1).put("customers",rows).toString();
     }
     @Before public void seedPrivateSyntheticRegister()throws Exception{register().importText(fixture(84));nativeOrders=InstrumentationRegistry.getInstrumentation().addMonitor(OrderWorkflowActivity.class.getName(),null,true);}
-    @After public void reset(){if(nativeOrders!=null)InstrumentationRegistry.getInstrumentation().removeMonitor(nativeOrders);new File(DeviceSupport.context().getNoBackupFilesDir(),CustomerRegister.FILE_NAME).delete();DeviceSupport.clear();}
+    @After public void reset(){if(nativeOrders!=null)InstrumentationRegistry.getInstrumentation().removeMonitor(nativeOrders);new File(DeviceSupport.context().getNoBackupFilesDir(),CustomerRegister.FILE_NAME).delete();new File(DeviceSupport.context().getNoBackupFilesDir(),"order-history.zip").delete();DeviceSupport.clear();}
+
+    private void seedOrderHistory()throws Exception{
+        JSONArray customers=register().read();
+        JSONArray orders=new JSONArray();
+        for(int i=0;i<customers.length();i++){
+            String customerId=customers.getJSONObject(i).getString("id");
+            orders.put(historyOrder(customerId,"2026-01-03","8] 03.01.2026"));
+            orders.put(historyOrder(customerId,"2026-01-02","4] 02.01.2026"));
+        }
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        try(ZipOutputStream zip=new ZipOutputStream(bytes)){
+            zip.putNextEntry(new ZipEntry("order-history.json"));
+            zip.write(new JSONObject().put("schema",1).put("orders",orders).toString().getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+        }
+        ArchivedOrderHistory.install(DeviceSupport.context(),new ByteArrayInputStream(bytes.toByteArray()),customers);
+    }
+
+    private JSONObject historyOrder(String customerId,String date,String reference)throws Exception{
+        return new JSONObject().put("id",UUID.randomUUID().toString()).put("customerId",customerId)
+                .put("profileId","").put("date",date).put("reference",reference)
+                .put("invoices",new JSONArray()).put("files",new JSONArray());
+    }
+
+    private void assertOrderHistorySummary(ActivityScenario<CustomerPortalActivity> scenario)throws Exception{
+        assertEquals("The selected tab shows a numbered list in chronological order and a gold total","true",
+                js(scenario,"(()=>{const panel=document.querySelector('.cp-detail-panel:not([hidden])'),"
+                        +"total=panel.querySelector('.cp-history-count'),list=panel.querySelector('ol.cp-history-list');"
+                        +"return total.getClientRects().length>0&&total.textContent.trim()==='2 orders'&&"
+                        +"getComputedStyle(total).color==='rgb(255, 209, 102)'&&"
+                        +"total.getBoundingClientRect().bottom<=list.getBoundingClientRect().top&&"
+                        +"list.start===1&&getComputedStyle(list).listStyleType==='decimal'&&"
+                        +"Array.from(list.children,row=>row.textContent).join('|')==='02.01.2026|03.01.2026';})()"));
+    }
     @Test public void portalUsesGpuAndReusesCustomerTilesWhenOpeningDetails()throws Exception{
         try(ActivityScenario<CustomerPortalActivity> scenario=launch("bmd","nl")){
             ready(scenario);
@@ -210,6 +249,7 @@ public class CustomerPortalTest {
         row.put("extraShipping",new JSONArray().put("EX-WORKS").put("* Customer arranges Pick-UP").put("Documents directly to costumer in DHL envelope:").put("Shipmentlist (Signature + Stamp)").put("Invoice (Signature + Stamp)").put("Original CoO (Signature + Stamp)").put("Original CoA (Signature + Stamp)").put("Copy EUR.1 (Signature + Stamp)"));
         row.put("documents",new JSONArray().put("Documents on top of Box").put("3x Shipmentlist (Signature+Stamp)").put("3x Invoice (Signature+Stamp)").put("Original EUR.1 (Signature + Stamp)").put("No Documents in box!"));
         register().importText(data.toString());
+        seedOrderHistory();
         try(ActivityScenario<CustomerPortalActivity> scenario=launch("bmd","nl")){
             ready(scenario);js(scenario,"document.querySelector('.cp-customer').click();document.querySelector('[data-shipping-tab=\"2\"]').click();true");
             assertEquals(JSONObject.quote("Documenten in doos"),js(scenario,"document.querySelector('[data-shipping-tab=\"2\"]').textContent.replace(/\\u00ad/g,'').trim()"));
@@ -222,10 +262,11 @@ public class CustomerPortalTest {
             assertEquals("true",js(scenario,"document.querySelectorAll('.cp-requirement-item small').length===5&&Array.from(document.querySelectorAll('.cp-requirement-item small'),e=>parseFloat(getComputedStyle(e).fontSize)<parseFloat(getComputedStyle(e.parentElement.querySelector('span')).fontSize)).every(Boolean)"));
             shot(scenario,"portal-extra-info");
             js(scenario,"document.querySelector('[data-detail-tab=\"1\"]').click();true");
-            assertEquals("true",js(scenario,"document.querySelector('.cp-customer-details').getClientRects().length===0&&document.querySelector('.cp-order-empty').getClientRects().length>0"));
+            assertOrderHistorySummary(scenario);
         }
     }
     @Test public void detailNamesBackAndRecreationPreserveTheSelectedCustomer()throws Exception{
+        seedOrderHistory();
         try(ActivityScenario<CustomerPortalActivity> scenario=launch("translumina","en")){
             ready(scenario);js(scenario,"document.querySelector('[data-list-index=\"8\"]').scrollIntoView({block:'start',behavior:'instant'});true");SystemClock.sleep(800);
             js(scenario,"document.querySelector('[data-list-index=\"8\"]').click();true");
@@ -247,7 +288,7 @@ public class CustomerPortalTest {
             assertEquals("true",js(scenario,"document.querySelector('.cp-customer-details').getClientRects().length===0"));
             SystemClock.sleep(200);scenario.recreate();ready(scenario);
             assertEquals("1",js(scenario,"window.BmdCustomerPortal.snapshot().detailTab"));
-            assertEquals("true",js(scenario,"document.querySelector('.cp-customer-details').getClientRects().length===0&&!document.querySelector('.cp-order-empty').hidden"));
+            assertOrderHistorySummary(scenario);
             scenario.onActivity(a->{View back=DeviceSupport.tag(a.getWindow().getDecorView(),"customer-portal-back");assertNotNull(back);back.performClick();});
             long end=SystemClock.elapsedRealtime()+5000;while(SystemClock.elapsedRealtime()<end&&"true".equals(js(scenario,"document.querySelector('.cp-grid').hidden")))SystemClock.sleep(100);
             assertEquals("false",js(scenario,"document.querySelector('.cp-grid').hidden"));
