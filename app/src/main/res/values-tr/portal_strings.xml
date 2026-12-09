@@ -1,3 +1,4 @@
 <resources>
     <string name="ui_customer_profile">Müşteri profili</string>
+    <string name="ui_delivery_profile">Teslimat profili</string>
 </resources>

@@ -1,3 +1,4 @@
 <resources>
     <string name="ui_customer_profile">客户资料</string>
+    <string name="ui_delivery_profile">交付资料</string>
 </resources>

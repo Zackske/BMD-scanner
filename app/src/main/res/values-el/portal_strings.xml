@@ -1,3 +1,4 @@
 <resources>
     <string name="ui_customer_profile">Προφίλ πελάτη</string>
+    <string name="ui_delivery_profile">Προφίλ παράδοσης</string>
 </resources>

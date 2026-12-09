@@ -1,3 +1,4 @@
 <resources>
     <string name="ui_customer_profile">ملف العميل</string>
+    <string name="ui_delivery_profile">ملف التسليم</string>
 </resources>

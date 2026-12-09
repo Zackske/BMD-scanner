@@ -43,6 +43,7 @@ public class CustomerPortalActivity extends AppCompatActivity {
     private String brand;
     private String portalTitle;
     private String profileTitle;
+    private String deliveryProfileTitle;
     private int loadGeneration;
     private CustomerRegister register;
     private final ExecutorService imports=Executors.newSingleThreadExecutor();
@@ -60,6 +61,7 @@ public class CustomerPortalActivity extends AppCompatActivity {
         brand=words.getString(R.string.ui_short_name);
         portalTitle=words.getString(R.string.ui_portal);
         profileTitle=words.getString(R.string.ui_customer_profile);
+        deliveryProfileTitle=words.getString(R.string.ui_delivery_profile);
         try{register=new CustomerRegister(this,new JSONObject(readAsset("customer-portal/maps.json")).getJSONObject("countries"));}
         catch(Exception failure){throw new IllegalStateException("Missing offline country artwork",failure);}
 
@@ -170,11 +172,11 @@ public class CustomerPortalActivity extends AppCompatActivity {
                 runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())startActivity(intent);});
             }catch(Exception ignored){}});
         }
-        @JavascriptInterface public void updateHeader(boolean profile,String text){
+        @JavascriptInterface public void updateHeader(boolean profile,boolean deliveryProfiles,String text){
             if(text==null||text.length()>160)return;
             runOnUiThread(()->{
                 if(isFinishing()||isDestroyed()||menuHeader==null)return;
-                String caption=profile?profileTitle:portalTitle;
+                String caption=profile?profileTitle:deliveryProfiles?deliveryProfileTitle:portalTitle;
                 if(!caption.contentEquals(menuHeader.title.getText()))menuHeader.title.setText(caption);
                 menuHeader.setSubtitle(text);
             });

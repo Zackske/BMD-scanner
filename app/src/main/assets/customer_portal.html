@@ -280,7 +280,6 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
 
 #bmd-customers-preview .cp-profile-count{position:absolute;inset-inline-end:6px;top:6px;display:grid;place-items:center;min-width:26px;height:26px;padding:0 5px;border-radius:50%;background:var(--nation-a);color:var(--country-ink);border:2px solid color-mix(in srgb,var(--nation-b),white 50%);box-shadow:0 2px 6px #0006,inset 0 1px 2px #fff8;font:900 16px/1 'Nunito',sans-serif;z-index:4}
 #bmd-customers-preview .cp-group-context{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;color:var(--cp-text);font:900 21px/1.3 'Nunito',sans-serif;overflow-wrap:anywhere}
-#bmd-customers-preview .cp-group-context small{font:700 12px/1.4 'Nunito',sans-serif;color:var(--cp-secondary);text-align:end}
 #bmd-customers-preview .cp-group-context[hidden]{display:none}
 #bmd-customers-preview .cp-name:has(.cp-profile-count){padding-top:34px}
 </style>
@@ -576,7 +575,7 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
     grid.setAttribute('aria-label',t.title);
     if(gridChanged){grid.classList.remove('cp-has-account-groups');grid.innerHTML=visible.map(c=>{const heading='';const colours=nationalColours[c.country],label=c.displayName||c.name,compact=label.length>18||label.split(/\s+/).some(word=>word.length>=11);return heading+'<button type="button" class="cp-customer cursor-interaction" style="--nation-a:'+colours[0]+';--nation-b:'+colours[1]+';--nation-c:'+colours[2]+';--country-ink:'+countryInk(colours[0])+';--nation-flag:url('+assets.flags[c.country]+')" '+(c._groupCard?'data-group-open="'+esc(c._groupCard)+'"':'data-customer="'+c.id+'"')+' aria-pressed="'+(c.id===state.selected)+'" aria-label="'+esc(c.name+', '+country(c.country)+', '+shippingCopy[state.language][4]+': '+shippingGroup(c))+'"'+(label!==c.name?' data-tooltip="'+esc(c.name)+'"':'')+'><span class="cp-country-header"><span class="cp-country">'+flag(c.country)+countryBadgeLabel(c.country)+'</span></span>'+countryMaps(c)+'<span class="cp-name" data-name-size="'+(compact?'compact':'normal')+'">'+(c._groupCard?'<span class="cp-profile-count" aria-label="'+c._profileCount+' '+profileWords[state.language]+'">'+c._profileCount+'</span>':'')+'<span class="cp-name-text">'+esc(label)+'</span></span><span class="cp-shipping-group" data-group="'+(c.shippingGroup||'unset')+'">'+esc(shippingGroup(c))+'</span></button>';}).join('');renderedGridKey=gridKey;}
     grid.querySelectorAll('[data-customer]').forEach(button=>{const pressed=String(button.dataset.customer===state.selected);if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);});
-    let context=root.querySelector('.cp-group-context');if(!context){context=document.createElement('div');context.className='cp-group-context';context.setAttribute('role','heading');context.setAttribute('aria-level','2');grid.before(context);}const activeGroup=portalGroups.get(state.group);context.hidden=!activeGroup||!!state.selected;context.innerHTML=activeGroup?'<span>'+esc(activeGroup.group.name)+'</span><small>'+activeGroup.profiles.length+' '+profileWords[state.language]+'</small>':'';
+    let context=root.querySelector('.cp-group-context');if(!context){context=document.createElement('div');context.className='cp-group-context';context.setAttribute('role','heading');context.setAttribute('aria-level','2');grid.before(context);}const activeGroup=portalGroups.get(state.group);context.hidden=!activeGroup||!!state.selected;context.textContent=activeGroup?activeGroup.profiles.length+' '+profileWords[state.language]:'';
     updateListNavigation();
     renderOrderMatches(matches);
     const detail=portalProfiles.find(c=>c.id===state.selected),f=fieldCopy[state.language];layer.hidden=!detail;root.querySelector('.cp-back')?.setAttribute('aria-label',detail?f[20]:t.previous);grid.hidden=!!detail||!matches.length;grid.classList.toggle('cp-search-results',!!state.query.trim());root.querySelector('.cp-total').hidden=!!detail||!!state.group;
@@ -764,11 +763,12 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
   function renderImport(){
     const t=privateCopy[state.language],detail=!!state.selected;
     app.dataset.empty=String(!customers.length);
-    window.BmdPortalSession?.updateHeader?.(detail,detail?'':root.querySelector('.cp-total').textContent);
+    const group=portalGroups.get(state.group);
+    window.BmdPortalSession?.updateHeader?.(detail,!!group,detail?'':group?group.group.name:root.querySelector('.cp-total').textContent);
     let panel=root.querySelector('.cp-import');
     if(!panel){panel=document.createElement('section');panel.className='cp-import';root.querySelector('.cp-brand').before(panel);}
-    panel.hidden=detail||(customers.length>0&&state.query.trim().length>0);
-    const action=(state.language==="nl"?["Klantenportaal importeren","Klantenportaal vervangen"]:state.language==="en"?["Import customer portal","Replace customer portal"]:[t[2],t[3]])[customers.length?1:0];
+    panel.hidden=customers.length>0;
+    const action=state.language==="nl"?"Klantenportaal importeren":state.language==="en"?"Import customer portal":t[2];
     const folder='<svg class="cp-import-folder" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M7 53V13h18l7 8h25v32zM30 28h4m-4 7h4m-4 7h4"/><rect x="29" y="46" width="7" height="5" rx="1"/></svg>';
     const upload='<span class="cp-import-upload" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 43V8M20 20 32 8l12 12M9 39v16h46V39"/></svg></span>';
     panel.innerHTML=(!customers.length?'<p>'+esc(t[1])+'</p>':'')

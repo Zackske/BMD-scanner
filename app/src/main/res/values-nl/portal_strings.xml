@@ -1,3 +1,4 @@
 <resources>
     <string name="ui_customer_profile">Klantenprofiel</string>
+    <string name="ui_delivery_profile">Afleverprofiel</string>
 </resources>

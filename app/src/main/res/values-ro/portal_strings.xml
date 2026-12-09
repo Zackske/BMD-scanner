@@ -1,3 +1,4 @@
 <resources>
     <string name="ui_customer_profile">Profil client</string>
+    <string name="ui_delivery_profile">Profil de livrare</string>
 </resources>
