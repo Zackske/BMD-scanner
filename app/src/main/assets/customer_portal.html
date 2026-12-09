@@ -55,7 +55,7 @@
 #bmd-customers-preview .cp-order-search:not([hidden]) {display:grid;gap:8px;margin-block:12px}
 #bmd-customers-preview .cp-order-match {min-width:0;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--cp-accent) 45%,transparent);background:var(--cp-bottom);font-size:13px;overflow-wrap:anywhere}
 #bmd-customers-preview .cp-order-match-title {display:block;margin-bottom:4px;color:var(--cp-secondary)}
-#bmd-customers-preview .cp-order-match-file {display:block}
+#bmd-customers-preview .cp-order-match-file {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bmd-customers-preview .cp-order-match-file strong {color:var(--cp-accent)}
 #bmd-customers-preview .cp-search-input::placeholder {color:var(--cp-secondary);opacity:1}
 #bmd-customers-preview .cp-grid.cp-search-results {min-height:0}
@@ -117,8 +117,6 @@
 #bmd-customers-preview .cp-address-tile .cp-address-chevron {margin-inline-start:auto;width:20px;height:20px;transition:transform 650ms ease}
 #bmd-customers-preview .cp-address-tile[aria-expanded="true"] .cp-address-chevron {transform:rotate(180deg)}
 #bmd-customers-preview .cp-address-panel {padding-top:16px}
-#bmd-customers-preview .cp-order-empty {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:180px;color:var(--cp-secondary);text-align:center;font-size:16px;line-height:1.4}
-#bmd-customers-preview .cp-order-empty .cp-detail-tab-icon {width:43px;height:43px}
 #bmd-customers-preview .cp-fields dl {display:grid;grid-template-columns:minmax(80px,.8fr) minmax(0,1.4fr);gap:0 13px;margin:0}
 @media(max-width:360px) {#bmd-customers-preview .cp-fields dl {grid-template-columns:minmax(64px,.6fr) minmax(0,1.6fr);column-gap:9px}}
 #bmd-customers-preview .cp-fields dt,#bmd-customers-preview .cp-fields dd {padding:14px 0;margin:0;border-bottom:1px solid color-mix(in srgb,var(--cp-secondary) 15%,transparent);overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.4}
@@ -232,10 +230,13 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
  #bmd-customers-preview .cp-appbar {padding-left:53px;padding-right:0;gap:3px}
  #bmd-customers-preview .cp-localized-wordmark {font-size:19px}
 }
-#bmd-customers-preview .cp-import {margin:24px 0;padding:20px;border:1px solid var(--cp-accent);border-radius:22px;background:linear-gradient(140deg,var(--cp-top),var(--cp-bottom));text-align:center;overflow-wrap:anywhere}
-#bmd-customers-preview .cp-import h2 {font-size:22px;margin:0 0 12px}
-#bmd-customers-preview .cp-import p {font-size:16px;line-height:1.5}
-#bmd-customers-preview .cp-import-button {min-height:48px;max-width:100%;padding:12px 18px;border:1px solid var(--cp-accent);border-radius:16px;background:var(--cp-bg);color:var(--cp-text);font:800 16px/1.4 'Nunito',sans-serif}
+#bmd-customers-preview .cp-import {margin:12px 0;overflow-wrap:anywhere}
+#bmd-customers-preview .cp-import-button {width:100%;min-height:68px;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--cp-accent) 59%,transparent);border-radius:16px;background:linear-gradient(135deg,var(--cp-top),var(--cp-bottom));color:var(--cp-text);text-align:start;font:900 16px/1.25 'Nunito',sans-serif;cursor:pointer}
+#bmd-customers-preview .cp-import-copy {flex:1;min-width:0}
+#bmd-customers-preview .cp-import-copy small {display:block;margin-top:3px;color:var(--cp-secondary);font:700 12px/1.3 'Nunito',sans-serif}
+#bmd-customers-preview .cp-import-folder {width:28px;height:28px;flex:none;color:#d8eaf5}
+#bmd-customers-preview .cp-import-upload {display:grid;place-items:center;width:42px;height:42px;flex:none;border:1px solid var(--cp-accent);border-radius:50%;color:var(--cp-accent)}
+#bmd-customers-preview .cp-import-upload svg {width:22px;height:22px}
 #bmd-customers-preview .cp-import-error {color:var(--cp-text)}
 #bmd-customers-preview .cp-screen[data-empty="true"]{min-height:100dvh;display:flex;flex-direction:column}
 #bmd-customers-preview .cp-screen[data-empty="true"] .cp-import{margin-block:auto;width:100%;flex-shrink:0}
@@ -250,8 +251,10 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
 #bmd-customers-preview .cp-screen[data-theme="pink"] {--cp-bg:#2c091c;--cp-halo:#982657;--cp-text:#ffffff;--cp-secondary:#f0d5e4;--cp-accent:#ff8fc5;--cp-top:#682047;--cp-bottom:#350f27;--cp-gradient:linear-gradient(100deg,#ffe0ef,#ffa6d1,#ec6dae);--cp-ink:#2c091c;--cp-veil:#2c091cdb}
 #bmd-customers-preview .cp-screen {--cp-list-gap:12px;overflow:clip}
 #bmd-customers-preview .cp-grid {gap:var(--cp-list-gap)}
-#bmd-customers-preview .cp-search + .cp-grid, #bmd-customers-preview .cp-search + .cp-group-context[hidden] + .cp-grid {margin-top:var(--cp-list-gap)}
-#bmd-customers-preview .cp-search {position:sticky;top:var(--cp-search-sticky-top,8px);z-index:12}
+#bmd-customers-preview .cp-search {position:sticky;top:var(--cp-search-sticky-top,8px);z-index:12;margin-bottom:var(--cp-list-gap)}
+#bmd-customers-preview .cp-history-count {color:#ffd166;font-weight:900;margin:0 0 12px}
+#bmd-customers-preview .cp-history-list {padding-inline-start:24px;margin:0 0 14px}
+#bmd-customers-preview .cp-history-list li {padding:8px 4px;border-bottom:1px solid color-mix(in srgb,var(--cp-accent) 24%,transparent);overflow-wrap:anywhere}
 @media(max-width:360px) {#bmd-customers-preview .cp-screen {--cp-list-gap:12px}}
 #bmd-customers-preview .cp-grid.cp-has-account-groups {grid-auto-rows:auto}
 #bmd-customers-preview .cp-account-group-heading {grid-column:1/-1;display:flex;align-items:center;gap:10px;min-width:0;padding:10px 2px 2px;color:var(--cp-text);font:900 19px/1.3 'Nunito',sans-serif;overflow-wrap:anywhere}
@@ -690,7 +693,13 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
     const address='<dl>'+pair(f[10],a.street1)+(a.street2?pair(f[11],a.street2):'')+(a.street3?pair(f[12],a.street3):'')+(a.postalCodeNotApplicable===true?'':pair(f[13],a.postalCode))+pair(f[14],a.city)+pair(f[15],country(c.country))+'</dl>';
     const sections=shippingSections(c),subTitles=[f[0],...shippingTabCopy[state.language]],subKeys=['customer','address','customs','documents','info'],subContents=[personal,address,documentList(sections.inBox),boxDocumentList(sections.box),documentList(sections.extra,false,true)+cargoXList(c.cargoXEnvelope)];
     const shipping='<div class="cp-shipping-tabs" role="tablist" aria-orientation="vertical" aria-label="'+esc(f[2])+'">'+subKeys.map((key,i)=>'<button type="button" class="cp-shipping-tab cursor-interaction" role="tab" id="'+base+'-shipping-tab-'+i+'" data-shipping-tab="'+i+'" aria-selected="'+(state.shippingTab===i)+'" aria-controls="'+base+'-shipping-panel-'+i+'">'+glyph(key)+'<span>'+shippingTabLabel(subTitles[i])+'</span></button>').join('')+'</div>'+subContents.map((html,i)=>'<section class="cp-shipping-panel" role="tabpanel" id="'+base+'-shipping-panel-'+i+'" aria-labelledby="'+base+'-shipping-tab-'+i+'"'+(state.shippingTab===i?'':' hidden')+'><h4>'+glyph(subKeys[i])+'<span>'+esc(subTitles[i])+'</span></h4>'+html+'</section>').join('');
-    const contents=[shipping,'<h4>'+glyph('history')+'<span>'+esc(order[0])+'</span></h4><div class="cp-order-empty">'+glyph('history')+'<button type="button" class="cp-shipping-tab" data-order-history>'+esc(order[0])+'</button></div>'];
+    const orders=documentPreviews[c._portalOwnerId+'/'+(c._portalDeliveryId||'')]||[];
+    const orderNames={nl:'orders',en:'orders',de:'Bestellungen',fr:'commandes',es:'pedidos',it:'ordini',pt:'pedidos',uk:'замовлень',tr:'sipariş',hi:'ऑर्डर',pl:'zamówień',ro:'comenzi',el:'παραγγελίες',ar:'طلبات',zh:'个订单'};
+    const orderCount=new Intl.NumberFormat(state.language).format(orders.length)+' '+(orderNames[state.language]||orderNames.en);
+    const orderList=orders.length
+      ?'<ol class="cp-history-list">'+orders.slice().reverse().map(([reference])=>'<li>'+esc(reference.replace(/^\s*\d+\]\s*/,''))+'</li>').join('')+'</ol>'
+      :'<p>'+esc(order[1])+'</p>';
+    const contents=[shipping,'<h4>'+glyph('history')+'<span>'+esc(order[0])+'</span></h4><p class="cp-history-count">'+esc(orderCount)+'</p>'+orderList+'<button type="button" class="cp-shipping-tab" data-order-history>'+esc(order[0])+'</button>'];
     return '<div class="cp-detail-tabs" role="tablist" aria-label="'+esc(c.displayName||c.name)+'">'+keys.map((key,i)=>'<button type="button" class="cp-detail-tab cursor-interaction" role="tab" id="'+base+'-tab-'+i+'" data-detail-tab="'+i+'" aria-selected="'+(state.detailTab===i)+'" aria-controls="'+base+'-panel-'+i+'">'+glyph(key)+'<span class="cp-detail-tab-label">'+esc(titles[i])+'</span></button>').join('')+'</div><div class="cp-detail-panels">'+contents.map((html,i)=>'<section class="cp-detail-panel" role="tabpanel" id="'+base+'-panel-'+i+'" aria-labelledby="'+base+'-tab-'+i+'"'+(state.detailTab===i?'':' hidden')+'>'+html+'</section>').join('')+'</div>';
   }
   function fitDetailTabs(){
@@ -750,8 +759,14 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
     window.BmdPortalSession?.headerCount?.(detail?'':root.querySelector('.cp-total').textContent);
     let panel=root.querySelector('.cp-import');
     if(!panel){panel=document.createElement('section');panel.className='cp-import';root.querySelector('.cp-brand').before(panel);}
-    panel.hidden=detail;
-    panel.innerHTML=(!customers.length?'<h2>'+esc(t[0])+'</h2><p>'+esc(t[1])+'</p>':'')+'<button type="button" class="cp-import-button">'+esc((state.language==="nl"?["Klantenportaal importeren","Klantenportaal vervangen"]:state.language==="en"?["Import customer portal","Replace customer portal"]:[t[2],t[3]])[customers.length?1:0])+'</button><p class="cp-import-error" role="alert" hidden></p>';
+    panel.hidden=detail||(customers.length>0&&state.query.trim().length>0);
+    const action=(state.language==="nl"?["Klantenportaal importeren","Klantenportaal vervangen"]:state.language==="en"?["Import customer portal","Replace customer portal"]:[t[2],t[3]])[customers.length?1:0];
+    const folder='<svg class="cp-import-folder" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M7 53V13h18l7 8h25v32zM30 28h4m-4 7h4m-4 7h4"/><rect x="29" y="46" width="7" height="5" rx="1"/></svg>';
+    const upload='<span class="cp-import-upload" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 43V8M20 20 32 8l12 12M9 39v16h46V39"/></svg></span>';
+    panel.innerHTML=(!customers.length?'<p>'+esc(t[1])+'</p>':'')
+      +'<button type="button" class="cp-import-button" aria-label="'+esc(action)+'">'+folder
+      +'<span class="cp-import-copy">'+esc(copy[state.language].title)+'<small>'+esc(action)+'</small></span>'+upload
+      +'</button><p class="cp-import-error" role="alert" hidden></p>';
     panel.querySelector('button').onclick=()=>window.BmdPortalSession?.importCustomers();
 
     if(!customers.length)grid.hidden=true;

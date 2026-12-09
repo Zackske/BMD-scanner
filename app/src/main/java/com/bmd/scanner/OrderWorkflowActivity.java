@@ -185,13 +185,21 @@ public class OrderWorkflowActivity extends AppCompatActivity {
         title.setTextColor(Color.rgb(38,61,86));
         title.setPadding(0,0,0,0);
         column.addView(title);
-        TextView text=label(value,10,true);
-        text.setTextColor(Color.rgb(13,28,48));
-        text.setPadding(0,0,0,0);
-        text.setMaxLines(4);
-        text.setEllipsize(TextUtils.TruncateAt.END);
-        column.addView(text);
+        for(String reference:value.split("\\n")){
+            TextView text=archivePreviewLine(reference,true);
+            text.setTextColor(Color.rgb(13,28,48));
+            text.setPadding(0,0,0,0);
+            column.addView(text,new LinearLayout.LayoutParams(-1,-2));
+        }
         row.addView(column,new LinearLayout.LayoutParams(0,-2,1));
+    }
+
+    private TextView archivePreviewLine(String value,boolean bold){
+        TextView text=label(value.replaceAll("\\R"," "),10,bold);
+        text.setMaxLines(1);
+        text.setEllipsize(TextUtils.TruncateAt.END);
+        text.setAutoSizeTextTypeUniformWithConfiguration(9,10,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        return text;
     }
 
     private android.graphics.Bitmap archiveFlag(String country){
@@ -285,11 +293,10 @@ public class OrderWorkflowActivity extends AppCompatActivity {
         for(int i=0;files!=null&&i<files.length();i++){
             JSONObject file=files.optJSONObject(i);
             if(file==null)continue;
-            TextView name=label(archiveDocumentPreview(documentName(file.optString("name"),customerNames)),10,false);
+            TextView name=archivePreviewLine(archiveDocumentPreview(documentName(file.optString("name"),customerNames)),false);
             name.setTextColor(Color.rgb(217,235,247));
             name.setPadding(dp(6),dp(2),dp(6),dp(2));
-            name.setMaxLines(2);
-            name.setEllipsize(TextUtils.TruncateAt.END);
+            name.setLayoutParams(new LinearLayout.LayoutParams(-1,-2));
             names.add(name);
         }
         TextView remaining=label("",10,true);
