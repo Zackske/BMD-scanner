@@ -20,21 +20,45 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 final class ArchivedOrderHistory {
+    static final String REGISTER_ENTRY = "customer-register.json";
+
+    static File bundle(Context context) {
+        return new File(context.getNoBackupFilesDir(), "customer-portal.zip");
+    }
+
     private static File archive(Context context) {
-        return new File(context.getNoBackupFilesDir(), "order-history.zip");
+        File bundle=bundle(context);
+        return bundle.isFile()?bundle:new File(context.getNoBackupFilesDir(), "order-history.zip");
     }
 
     static void install(Context context, InputStream input, JSONArray customers) throws Exception {
+        install(context,input,new File(context.getNoBackupFilesDir(),"order-history.zip"),customers,null);
+    }
+
+    static int installBundle(Context context, InputStream input, CustomerRegister register) throws Exception {
+        return install(context,input,bundle(context),null,register);
+    }
+
+    private static int install(Context context, InputStream input, File destination, JSONArray customers, CustomerRegister register) throws Exception {
         if (input == null) throw new IOException("Cannot read archive");
-        File destination = archive(context);
         File staged = File.createTempFile("order-history-", ".zip", destination.getParentFile());
+        int count;
         try {
             try (FileOutputStream output = new FileOutputStream(staged)) {
                 transfer(input, output, 1_000_000_000L);
             }
             try (ZipFile zip = new ZipFile(staged)) {
+                if(register!=null){
+                    ZipEntry entry=zip.getEntry(REGISTER_ENTRY);
+                    if(entry==null||entry.isDirectory())throw new IOException("Customer register missing");
+                    try(InputStream rows=zip.getInputStream(entry)){
+                        customers=register.validate(CustomerRegister.readText(rows));
+                    }
+                }
+                List<JSONObject> orders=read(zip);
+                count=orders.size();
                 Set<String> names = new HashSet<>();
-                for (JSONObject order : read(zip)) {
+                for (JSONObject order : orders) {
                     JSONObject owner = CustomerIdentity.owner(customers, order.getString("customerId"));
                     if (owner == null) throw new IOException("Import the matching customer register first");
                     CustomerIdentity.profile(owner, order.getString("profileId"));
@@ -54,14 +78,32 @@ final class ArchivedOrderHistory {
                                 || entry.getSize() > 150_000_000L || !file.getString("sha256").matches("[a-f0-9]{64}"))
                             throw new IOException("Document metadata");
                         file.getString("name");
+                        if(register!=null)verifyOriginal(zip,entry,file.getString("sha256"));
                     }
                 }
             }
             Files.move(staged.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE,
                     StandardCopyOption.REPLACE_EXISTING);
+            return count;
         } finally {
             staged.delete();
         }
+    }
+
+    private static void verifyOriginal(ZipFile zip, ZipEntry entry, String expected) throws Exception {
+        java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
+        byte[] buffer=new byte[65536];
+        long length=0;
+        try(InputStream stream=zip.getInputStream(entry)){
+            int read;
+            while((read=stream.read(buffer))!=-1){
+                length+=read;
+                if(length>entry.getSize())throw new IOException("Document size");
+                digest.update(buffer,0,read);
+            }
+        }
+        if(length!=entry.getSize()||!OrderDossier.hex(digest.digest()).equals(expected))
+            throw new IOException("Document checksum");
     }
 
     static List<JSONObject> list(Context context) throws Exception {

@@ -34,7 +34,13 @@ public class OrderWorkflowTest {
                 .put("profileId","").put("date","2026-01-02").put("reference","1] 02.01.2026")
                 .put("invoices",new JSONArray().put("20260001")).put("files",new JSONArray().put(entry));
         ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        JSONObject customer=new JSONObject().put("id","archive-test-customer").put("country","NL")
+                .put("name","Synthetic archive customer").put("customerId","TEST-ARCHIVE").put("shippingGroup","eu");
+        JSONArray register=new JSONArray().put(customer);
         try(java.util.zip.ZipOutputStream zip=new java.util.zip.ZipOutputStream(bytes)){
+            zip.putNextEntry(new java.util.zip.ZipEntry(ArchivedOrderHistory.REGISTER_ENTRY));
+            zip.write(new JSONObject().put("schema",1).put("customers",register).toString().getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
             zip.putNextEntry(new java.util.zip.ZipEntry("order-history.json"));
             zip.write(new JSONObject().put("schema",1).put("orders",new JSONArray().put(order)).toString().getBytes(StandardCharsets.UTF_8));
             zip.closeEntry();
@@ -43,7 +49,6 @@ public class OrderWorkflowTest {
             zip.closeEntry();
         }
         try{
-            JSONArray register=new JSONArray().put(new JSONObject().put("id","archive-test-customer").put("country","NL"));
             ArchivedOrderHistory.install(c(),new ByteArrayInputStream(bytes.toByteArray()),register);
             JSONObject stored=ArchivedOrderHistory.list(c()).get(0);
             assertEquals(id,stored.getString("id"));
@@ -56,7 +61,16 @@ public class OrderWorkflowTest {
                 fail("An unmatched register must reject the archive");
             }catch(IOException expected){}
             assertEquals(id,ArchivedOrderHistory.list(c()).get(0).getString("id"));
-        }finally{sample.delete();installed.delete();}
+            CustomerRegister combined=new CustomerRegister(c(),new JSONObject().put("NL",true));
+            assertEquals(1,ArchivedOrderHistory.installBundle(c(),new ByteArrayInputStream(bytes.toByteArray()),combined));
+            assertEquals(customer.getString("id"),combined.read().getJSONObject(0).getString("id"));
+            try{
+                ArchivedOrderHistory.installBundle(c(),new ByteArrayInputStream(new byte[]{80,75}),combined);
+                fail("An invalid ZIP must leave both data sets in place");
+            }catch(IOException expected){}
+            assertEquals(1,combined.read().length());
+            assertEquals(id,ArchivedOrderHistory.list(c()).get(0).getString("id"));
+        }finally{sample.delete();installed.delete();ArchivedOrderHistory.bundle(c()).delete();}
     }
     @Test public void customerHistoryOpensFilteredNativeOrdersWithPrivateRegister()throws Exception{
         verifyGroupedCustomerPolicy();

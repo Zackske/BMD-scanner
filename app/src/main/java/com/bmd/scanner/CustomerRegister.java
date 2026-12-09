@@ -18,11 +18,18 @@ final class CustomerRegister {
     static final String FILE_NAME="customer-register.json";
     static final int MAX_BYTES=2*1024*1024;
     private final AtomicFile file;
+    private final File bundle;
     private final JSONObject countries;
     CustomerRegister(Context context,JSONObject countries){
         file=new AtomicFile(new File(context.getNoBackupFilesDir(),FILE_NAME));this.countries=countries;
+        bundle=ArchivedOrderHistory.bundle(context);
     }
     JSONArray read()throws Exception{
+        if(bundle.isFile())try(java.util.zip.ZipFile zip=new java.util.zip.ZipFile(bundle)){
+            java.util.zip.ZipEntry entry=zip.getEntry(ArchivedOrderHistory.REGISTER_ENTRY);
+            if(entry==null)throw new IllegalArgumentException("Customer register missing");
+            try(InputStream input=zip.getInputStream(entry)){return validate(readText(input));}
+        }
         try(InputStream input=file.openRead()){return validate(readText(input));}
         catch(FileNotFoundException noRegister){return new JSONArray();}
     }

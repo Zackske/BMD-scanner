@@ -45,8 +45,6 @@ public class CustomerPortalActivity extends AppCompatActivity {
     private CustomerRegister register;
     private final ExecutorService imports=Executors.newSingleThreadExecutor();
     private final ActivityResultLauncher<String[]> picker=registerForActivityResult(new ActivityResultContracts.OpenDocument(),uri->{if(uri!=null)importCustomers(uri);});
-    private final ActivityResultLauncher<String> historyPicker=registerForActivityResult(
-            new ActivityResultContracts.GetContent(),uri->{if(uri!=null)importHistory(uri);});
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override public void onCreate(Bundle saved){
@@ -123,39 +121,21 @@ public class CustomerPortalActivity extends AppCompatActivity {
     void importCustomers(Uri uri){
         imports.execute(()->{
             boolean success=false;
-            try(InputStream input=getContentResolver().openInputStream(uri)){
-                if(input==null)throw new IllegalArgumentException("No document");
-                register.importText(CustomerRegister.readText(input));success=true;
+            try(InputStream source=getContentResolver().openInputStream(uri)){
+                if(source==null)throw new IllegalArgumentException("No document");
+                java.io.BufferedInputStream input=new java.io.BufferedInputStream(source);
+                input.mark(2);boolean zip=input.read()==80&&input.read()==75;input.reset();
+                if(zip)ArchivedOrderHistory.installBundle(this,input,register);
+                else{
+                    if(ArchivedOrderHistory.bundle(this).isFile())throw new IllegalArgumentException("Use the combined ZIP");
+                    register.importText(CustomerRegister.readText(input));
+                }
+                success=true;
             }catch(Exception invalidImport){/* Keep the previous register and show translated feedback. */}
             final boolean imported=success;
             runOnUiThread(()->{if(isFinishing()||isDestroyed()||portal==null)return;
                 if(imported){rememberedState="{}";loadPortal();}
                 else portal.evaluateJavascript("window.BmdCustomerPortal&&window.BmdCustomerPortal.importError()",null);
-            });
-        });
-    }
-
-    private void importHistory(Uri uri){
-        boolean dutch="nl".equals(Locale.forLanguageTag(language).getLanguage());
-        android.widget.Toast.makeText(this,dutch?"Orderhistorie wordt geïmporteerd…":"Importing order history…",android.widget.Toast.LENGTH_SHORT).show();
-        imports.execute(()->{
-            String message;
-            boolean success=false;
-            try(InputStream input=getContentResolver().openInputStream(uri)){
-                ArchivedOrderHistory.install(this,input,register.read());
-                int count=ArchivedOrderHistory.list(this).size();
-                message=count+(dutch?" orders geïmporteerd":" orders imported");
-                success=true;
-            }catch(Exception failure){
-                message=dutch?"Import mislukt. Kies het gedownloade BMD-orderhistoriebestand (ZIP) en laad eerst het bijbehorende klantenbestand."
-                        :"Import failed. Select the downloaded BMD order-history ZIP and load the matching customer file first.";
-            }
-            String result=message;
-            boolean imported=success;
-            runOnUiThread(()->{
-                if(!isFinishing()&&!isDestroyed())
-                    android.widget.Toast.makeText(this,result,android.widget.Toast.LENGTH_LONG).show();
-                if(!isFinishing()&&!isDestroyed()&&imported)loadPortal();
             });
         });
     }
@@ -170,8 +150,7 @@ public class CustomerPortalActivity extends AppCompatActivity {
             if(text==null||text.length()>160)return;
             runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()&&menuHeader!=null)menuHeader.setSubtitle(text);});
         }
-        @JavascriptInterface public void importCustomers(){runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())picker.launch(new String[]{"application/json","text/plain","application/octet-stream"});});}
-        @JavascriptInterface public void importOrderHistory(){runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())historyPicker.launch("*/*");});}
+        @JavascriptInterface public void importCustomers(){runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())picker.launch(new String[]{"*/*"});});}
         @JavascriptInterface public void remember(String state){
             if(state==null||state.length()>4096)return;
             try{JSONObject parsed=new JSONObject(state);if(parsed.has("page"))rememberedState=parsed.toString();}catch(Exception ignored){/* Ignore malformed navigation state. */}

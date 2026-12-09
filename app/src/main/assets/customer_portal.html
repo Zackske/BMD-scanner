@@ -230,7 +230,6 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
 #bmd-customers-preview .cp-import h2 {font-size:22px;margin:0 0 12px}
 #bmd-customers-preview .cp-import p {font-size:16px;line-height:1.5}
 #bmd-customers-preview .cp-import-button {min-height:48px;max-width:100%;padding:12px 18px;border:1px solid var(--cp-accent);border-radius:16px;background:var(--cp-bg);color:var(--cp-text);font:800 16px/1.4 'Nunito',sans-serif}
-#bmd-customers-preview .cp-history-import-button {display:block;margin:8px auto 0}
 #bmd-customers-preview .cp-import-error {color:var(--cp-text)}
 #bmd-customers-preview .cp-screen[data-empty="true"]{min-height:100dvh;display:flex;flex-direction:column}
 #bmd-customers-preview .cp-screen[data-empty="true"] .cp-import{margin-block:auto;width:100%;flex-shrink:0}
@@ -720,24 +719,16 @@ html,body {margin:0;min-height:100%;background:transparent;-webkit-text-size-adj
     let panel=root.querySelector('.cp-import');
     if(!panel){panel=document.createElement('section');panel.className='cp-import';root.querySelector('.cp-brand').before(panel);}
     panel.hidden=detail;
-    panel.innerHTML=(!customers.length?'<h2>'+esc(t[0])+'</h2><p>'+esc(t[1])+'</p>':'')+'<button type="button" class="cp-import-button">'+esc(t[customers.length?3:2])+'</button><p class="cp-import-error" role="alert" hidden></p>';
+    panel.innerHTML=(!customers.length?'<h2>'+esc(t[0])+'</h2><p>'+esc(t[1])+'</p>':'')+'<button type="button" class="cp-import-button">'+esc((state.language==="nl"?["Klantenportaal importeren","Klantenportaal vervangen"]:state.language==="en"?["Import customer portal","Replace customer portal"]:[t[2],t[3]])[customers.length?1:0])+'</button><p class="cp-import-error" role="alert" hidden></p>';
     panel.querySelector('button').onclick=()=>window.BmdPortalSession?.importCustomers();
-    if(customers.length&&window.BmdPortalSession?.importOrderHistory){
-      const labels={nl:'Orderhistorie wijzigen',en:'Replace order history',uk:'Замінити історію замовлень',tr:'Sipariş geçmişini değiştir',it:'Sostituisci cronologia ordini',de:'Bestellhistorie ersetzen',fr:'Remplacer l’historique des commandes',es:'Reemplazar historial de pedidos',pt:'Substituir histórico de pedidos',hi:'ऑर्डर इतिहास बदलें',pl:'Zastąp historię zamówień',ro:'Înlocuiește istoricul comenzilor',el:'Αντικατάσταση ιστορικού παραγγελιών',ar:'استبدال سجل الطلبات',zh:'替换订单历史'};
-      const button=document.createElement('button');
-      button.type='button';
-      button.className='cp-import-button cp-history-import-button';
-      button.textContent=labels[state.language]||labels.en;
-      button.onclick=()=>window.BmdPortalSession.importOrderHistory();
-      panel.querySelector('button').after(button);
-    }
+
     if(!customers.length)grid.hidden=true;
   }
   window.BmdCustomerPortal={
     ready:false,
     back(){if(state.selected){close();return true;}if(state.group){leaveGroup();return true;}return false;},
     snapshot(){return {...state};},
-    importError(){const e=root.querySelector('.cp-import-error');e.textContent=privateCopy[state.language][4];e.hidden=false;},
+    importError(){const e=root.querySelector('.cp-import-error');e.textContent=state.language==="nl"?"Import mislukt. Kies het BMD-klantenportaalbestand (ZIP). Je bestaande gegevens zijn behouden.":state.language==="en"?"Import failed. Select the BMD customer portal ZIP. Your existing data was kept.":privateCopy[state.language][4];e.hidden=false;},
     applyAppearance(theme,language,brand){
       if(!themeIds.includes(theme)||!copy[language])return false;
       state.theme=theme;state.language=language;nativeBrand=brand||'ScanTovenaar';
