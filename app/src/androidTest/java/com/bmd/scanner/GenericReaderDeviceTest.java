@@ -57,9 +57,25 @@ public class GenericReaderDeviceTest {
     }
     @Test public void sharedReaderComponentStillDecodesTheEmulatorCamera()throws Exception{
         try(ActivityScenario<GenericScanActivity> scenario=ActivityScenario.launch(new Intent(DeviceSupport.context(),GenericScanActivity.class).putExtra("language","nl"))){
+            scenario.onActivity(reader->{
+                android.view.View shutter=DeviceSupport.tag(reader.getWindow().getDecorView(),"generic-shutter");
+                assertNotNull(shutter);
+                assertFalse(shutter.isSelected());
+                assertTrue(((Map<?,?>)DeviceSupport.get(reader,"history")).isEmpty());
+                shutter.performClick();
+                assertTrue(shutter.isSelected());
+            });
             java.util.concurrent.atomic.AtomicBoolean detected=new java.util.concurrent.atomic.AtomicBoolean();long end=android.os.SystemClock.elapsedRealtime()+45000;
             while(android.os.SystemClock.elapsedRealtime()<end){scenario.onActivity(reader->{android.view.View root=reader.getWindow().getDecorView();assertNotNull(DeviceSupport.tag(root,"generic-preview"));assertNull(DeviceSupport.tag(root,"generic-mode"));detected.set(DeviceSupport.get(reader,"camera")!=null&&!((Map<?,?>)DeviceSupport.get(reader,"history")).isEmpty());});if(detected.get())break;android.os.SystemClock.sleep(150);}
             assertTrue(detected.get());DeviceSupport.shot(null,"build48-generic-reader-live-result");
+            scenario.onActivity(reader->{
+                android.view.View shutter=DeviceSupport.tag(reader.getWindow().getDecorView(),"generic-shutter");
+                Map<?,?> scanned=(Map<?,?>)DeviceSupport.get(reader,"history");
+                int count=scanned.size();
+                shutter.performClick();
+                assertFalse(shutter.isSelected());
+                assertEquals(count,scanned.size());
+            });
         }
     }
     private Bitmap symbol(String text,BarcodeFormat format,int width,int height)throws Exception{BitMatrix bits=new MultiFormatWriter().encode(text,format,width,height);width=bits.getWidth();height=bits.getHeight();int[] rgb=new int[width*height];for(int y=0;y<height;y++)for(int x=0;x<width;x++)rgb[y*width+x]=bits.get(x,y)?Color.BLACK:Color.WHITE;return Bitmap.createBitmap(rgb,width,height,Bitmap.Config.ARGB_8888);}
