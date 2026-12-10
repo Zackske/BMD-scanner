@@ -169,7 +169,36 @@ public class MainActivity extends AppCompatActivity {
         scanWizard=new ScanStartWizard(this,lang,(mode,expected)->{scanWizard=null;startActivity(new Intent(this,BoxScanActivity.class).putExtra("language",lang).putExtra("flowMode",mode).putExtra("expected",expected));},()->scanWizard=null).workflow();
         if(saved!=null)scanWizard.restore(saved);scanWizard.show();
     }
-    void chooseScan(){showScanStart(null);}
+    void chooseScan(){
+        LinearLayout panel=sheet(s("bmd_control"),"scan");
+        View scan=action(s("scan"),this::chooseScanRoute);
+        scan.setTag("product-scan");
+        panel.addView(scan);
+        gap(panel,12);
+        View orders=action(s("active_orders"),()->{
+            dialog.dismiss();
+            startActivity(new Intent(this,OrderWorkflowActivity.class).putExtra("language",lang).putExtra("activeOrders",true));
+        });
+        orders.setTag("product-orders");
+        panel.addView(orders);
+    }
+
+    private void chooseScanRoute(){
+        LinearLayout panel=sheet(s("scan"),"scan");
+        View picklist=action(s("picklist_control"),()->{
+            dialog.dismiss();
+            startActivity(new Intent(this,GuidedControlActivity.class).putExtra("language",lang).putExtra("picklistControl",true));
+        });
+        picklist.setTag("scan-picklist");
+        panel.addView(picklist);
+        gap(panel,12);
+        View stock=action(s("stock_control"),()->{
+            dialog.dismiss();
+            startActivity(new Intent(this,GenericScanActivity.class).putExtra("language",lang).putExtra("stockControl",true));
+        });
+        stock.setTag("scan-stock");
+        panel.addView(stock);
+    }
     private void workInProgress(String title,String icon){LinearLayout panel=sheet(title,icon);gap(panel,16);TextView heading=text(s("work_in_progress"),25,true);heading.setGravity(Gravity.CENTER);panel.addView(heading);TextView hint=text(s("in_development"),17,false);hint.setGravity(Gravity.CENTER);panel.addView(hint);gap(panel,24);panel.addView(action(s("back"),()->dialog.dismiss()));}
 
     void openCamera(){if(ContextCompat.checkSelfPermission(this,Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED)showScanner();else permission.launch(Manifest.permission.CAMERA);}

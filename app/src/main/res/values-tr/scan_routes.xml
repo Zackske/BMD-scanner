@@ -1,0 +1,7 @@
+<resources>
+    <string name="ui_active_orders">Siparişler</string>
+    <string name="ui_picklist_control">Toplama listesi kontrolü</string>
+    <string name="ui_stock_control">Stok kontrolü</string>
+    <string name="ui_stock_all_codes">Tüm kod türleri</string>
+    <string name="ui_archive_active_order">Sipariş geçmişine taşı</string>
+</resources>

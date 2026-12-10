@@ -32,6 +32,13 @@ final class OrderDossier {
         for(File dir:dirs)if(dir.isDirectory())try{OrderDossier order=load(c,dir.getName());if(customerId==null||owners.contains(order.data.optString("customerId")))result.add(order);}catch(Exception damagedRecord){/* Keep all original files; one damaged draft must not hide other orders. */}
         result.sort((a,b)->Long.compare(b.data.optLong("updated"),a.data.optLong("updated")));return result;
     }
+    boolean inHistory(){return data.optInt("archivedRevision",-1)==data.optInt("revision");}
+    String displayDate(){return data.optString("packingDate",data.optString("createdDate"));}
+    boolean readyToArchive()throws Exception{
+        return !data.optString("customerId").isEmpty()&&data.has("picklist")&&data.optBoolean("countConfirmed")
+                &&canConfirmCount()&&evidenceComplete()&&GuidedChecks.complete(this);
+    }
+
     static List<String> unavailable(Context c){List<String> result=new ArrayList<>();File[] dirs=root(c).listFiles();if(dirs!=null)for(File dir:dirs)if(dir.isDirectory())try{load(c,dir.getName());}catch(Exception damaged){File[] contents=dir.listFiles();if(contents!=null&&contents.length>0)result.add(dir.getName());}return result;}
     void save(boolean changed,boolean recount)throws Exception{synchronized(LOCK){
         AtomicFile target=new AtomicFile(new File(directory,"order.json"));if(target.getBaseFile().exists()){try(InputStream in=target.openRead()){JSONObject current=new JSONObject(new String(read(in,8_000_000),StandardCharsets.UTF_8));if(current.optInt("generation")!=generation)throw new IOException("Order changed; reopen");}}
@@ -57,11 +64,44 @@ final class OrderDossier {
         if(mode.equals("box")){if(!session.optBoolean("markerAcknowledged"))throw new IOException("Marker acknowledgement");Set<String> markers=new HashSet<>();JSONArray ms=session.getJSONArray("markers");for(int i=0;i<ms.length();i++)markers.add(ms.getJSONObject(i).getString("value"));if(!markers.containsAll(Arrays.asList("BMD-BOX-A","BMD-BOX-B","BMD-BOX-C","BMD-BOX-D")))throw new IOException("Overview markers");}
         for(String name:names){if(!name.matches("[A-Za-z0-9._-]{1,200}")||name.equals(".")||name.equals(".."))throw new IOException("Capture name");File f=new File(draft,name);if(!f.isFile())throw new IOException("Capture missing");File copied=new File(target,name);copy(f,copied);files.put(fileInfo(copied,relative+"/"+name));}
         for(int i=0;i<shots.length();i++)if(!new File(target,shots.getJSONObject(i).getString("file")).isFile())throw new IOException("Missing accepted image");
+        if(data.has("picklist"))writePhaseReports(target,relative,session,operator.trim(),files);
         JSONObject accepted=new JSONObject().put("folder",relative).put("mode",mode).put("count",session.getJSONArray("products").length()).put("time",System.currentTimeMillis()).put("reviewer",operator.trim()).put("files",files).put("session",session);
         if(p.has("accepted"))p.getJSONArray("history").put(p.getJSONObject("accepted"));p.put("accepted",accepted).put("mode",mode);p.remove("draft");data.put("operator",operator.trim());save(true,true);
     }
-    WorkflowCounts counts()throws Exception{
-        WorkflowCounts result=new WorkflowCounts();JSONArray phases=data.getJSONArray("phases");for(int n=0;n<phases.length();n++){JSONObject phase=phases.getJSONObject(n);if(!phase.has("accepted"))continue;JSONObject s=phase.getJSONObject("accepted").getJSONObject("session");JSONArray ps=s.getJSONArray("products"),items=s.getJSONArray("items");Map<String,Integer> lines=new LinkedHashMap<>();int unknown=0;
+
+    private void writePhaseReports(File target,String relative,JSONObject session,String reviewer,JSONArray files)throws Exception{
+        JSONArray products=session.getJSONArray("products"),items=session.getJSONArray("items");
+        Map<Integer,String> values=new HashMap<>();
+        for(int i=0;i<items.length();i++){
+            JSONObject item=items.getJSONObject(i);
+            if(!item.optBoolean("deleted"))values.put(item.getInt("id"),item.getString("value"));
+        }
+        StringBuilder csv=new StringBuilder("Product,Lot,Code\r\n");
+        List<String> report=new ArrayList<>(Arrays.asList("BMD · Picklist Control",
+                data.optString("reference")+" · "+displayDate(),data.optString("customerName"),
+                "Reviewed by "+reviewer+" · "+products.length()+" products"));
+        for(int i=0;i<products.length();i++){
+            JSONObject product=products.getJSONObject(i);
+            JSONArray ids=product.getJSONArray("ids");
+            List<String> codes=new ArrayList<>();
+            for(int j=0;j<ids.length();j++){
+                String value=values.get(ids.getInt(j));
+                if(value!=null)codes.add(value);
+            }
+            String lot=product.optString("lot"),code=String.join(" | ",codes);
+            csv.append(i+1).append(',').append(WorkflowCounts.csv(lot)).append(',').append(WorkflowCounts.csv(code)).append("\r\n");
+            report.add((i+1)+"   |   "+lot+"   |   "+code);
+        }
+        File csvFile=new File(target,"picklist-control.csv"),pdfFile=new File(target,"picklist-control.pdf");
+        Files.write(csvFile.toPath(),csv.toString().getBytes(StandardCharsets.UTF_8));
+        Files.write(pdfFile.toPath(),DocumentExporter.pdf(report));
+        files.put(fileInfo(csvFile,relative+"/"+csvFile.getName()));
+        files.put(fileInfo(pdfFile,relative+"/"+pdfFile.getName()));
+    }
+    WorkflowCounts counts()throws Exception{return counts(false);}
+    WorkflowCounts pickingCounts()throws Exception{return counts(true);}
+    private WorkflowCounts counts(boolean picking)throws Exception{
+        WorkflowCounts result=new WorkflowCounts();JSONArray phases=data.getJSONArray("phases");for(int n=0;n<phases.length();n++){JSONObject phase=phases.getJSONObject(n);boolean pickingPhase=data.optBoolean("separatePicking")&&"stack".equals(phase.optString("mode"));if(!phase.has("accepted")||pickingPhase!=picking)continue;JSONObject s=phase.getJSONObject("accepted").getJSONObject("session");JSONArray ps=s.getJSONArray("products"),items=s.getJSONArray("items");Map<String,Integer> lines=new LinkedHashMap<>();int unknown=0;
             for(int j=0;j<ps.length();j++){JSONObject product=ps.getJSONObject(j);String article="",gtin="",expiry="",lot=product.optString("lot");boolean uncertain=product.optBoolean("conflict");JSONArray ids=product.getJSONArray("ids");
                 for(int k=0;k<items.length();k++){JSONObject item=items.getJSONObject(k);boolean use=false;for(int z=0;z<ids.length();z++)if(ids.getInt(z)==item.getInt("id"))use=true;if(!use||item.optBoolean("deleted"))continue;String raw=item.getString("value");LotData parsed=LotData.parse(raw);if(!parsed.gtin.isEmpty()){if(!gtin.isEmpty()&&!gtin.equals(parsed.gtin))uncertain=true;gtin=parsed.gtin;}if(!parsed.expiry.isEmpty()){if(!expiry.isEmpty()&&!expiry.equals(parsed.expiry))uncertain=true;expiry=parsed.expiry;}String a=PicklistJob.article(raw);if(!a.isEmpty()){if(!article.isEmpty()&&!article.equals(a))uncertain=true;article=a;}}
                 if(article.isEmpty())article=data.getJSONObject("gtinArticles").optString(gtin);String key=article+"|"+lot+"|"+PicklistData.date(expiry);if(uncertain||article.isEmpty()||lot.isEmpty()||PicklistData.date(expiry).isEmpty())unknown++;else lines.put(key,lines.getOrDefault(key,0)+1);
@@ -70,13 +110,21 @@ final class OrderDossier {
     }
     List<PicklistData.Row> rows()throws Exception{List<PicklistData.Row> result=new ArrayList<>();JSONArray rows=data.getJSONArray("rows");for(int i=0;i<rows.length();i++){JSONObject r=rows.getJSONObject(i);result.add(new PicklistData.Row(r.getString("article"),r.getString("lot"),r.getString("expiry"),r.getInt("quantity"),r.optBoolean("manual")));}return result;}
     boolean pendingDraft()throws Exception{JSONArray ps=data.getJSONArray("phases");for(int i=0;i<ps.length();i++)if(ps.getJSONObject(i).has("draft")||!ps.getJSONObject(i).has("accepted"))return true;return false;}
-    boolean canConfirmCount()throws Exception{WorkflowCounts counts=counts();return !pendingDraft()&&counts.count()>0&&(rows().isEmpty()||counts.matches(PicklistData.expected(rows())));}
+    boolean canConfirmCount()throws Exception{
+        WorkflowCounts counts=counts();
+        if(pendingDraft()||counts.count()==0)return false;
+        List<PicklistData.Row> rows=rows();
+        if(rows.isEmpty())return !data.optBoolean("separatePicking");
+        Map<String,Integer> expected=PicklistData.expected(rows);
+        return counts.matches(expected)&&(!data.optBoolean("separatePicking")||pickingCounts().matches(expected));
+    }
     void confirmCount(String reviewer)throws Exception{if(reviewer.trim().isEmpty()||!canConfirmCount())throw new IOException("Count incomplete");data.put("countConfirmed",true).put("operator",reviewer.trim());save(true,false);}
     void attachPicklist(PicklistJob job,String reviewer)throws Exception{
         if(reviewer.trim().isEmpty())throw new IOException("Picklist reviewer");
         if(job.rows.isEmpty())throw new IOException("Picklist rows");JSONArray rows=new JSONArray();for(PicklistData.Row r:job.rows)rows.put(new JSONObject().put("article",r.article).put("lot",r.lot).put("expiry",r.expiry).put("quantity",r.quantity).put("manual",r.manual));
         if(!job.order.isEmpty()&&!data.getString("reference").startsWith("BMD-")&&!data.getString("reference").equalsIgnoreCase(job.order))throw new IOException("Wrong picklist order");
         String rel="Documenten/picklist/"+UUID.randomUUID();File dir=child(rel);if(!dir.mkdirs())throw new IOException();JSONArray files=new JSONArray();for(File f:Objects.requireNonNull(job.directory.listFiles()))if(f.isFile()&&(f.getName().startsWith("source-")||f.getName().startsWith("page-"))){File target=new File(dir,f.getName());copy(f,target);files.put(fileInfo(target,rel+"/"+f.getName()));}
+        if(!data.has("packingDate")&&!job.scannedDate.isEmpty())data.put("packingDate",java.time.LocalDate.parse(job.scannedDate).toString());
         JSONObject picklist=new JSONObject().put("files",files).put("rows",rows).put("time",System.currentTimeMillis()).put("reviewer",reviewer.trim()).put("sourceReference",job.order).put("referenceCheckedManually",job.order.isEmpty());if(data.has("picklist")){JSONArray history=data.optJSONArray("picklistHistory");if(history==null)history=new JSONArray();history.put(data.getJSONObject("picklist"));data.put("picklistHistory",history);}data.put("picklist",picklist).put("rows",rows).put("operator",reviewer.trim());if(data.optBoolean("countOnly")){data.put("countOnly",false);JSONArray required=data.optJSONArray("customerRequired");if(required!=null)data.put("required",required);}if(data.optString("reference").startsWith("BMD-")&&!job.order.isEmpty())data.put("reference",job.order);save(true,true);
     }
     JSONObject evidence(String id)throws Exception{JSONArray es=data.getJSONArray("evidence");for(int i=0;i<es.length();i++)if(es.getJSONObject(i).getString("id").equals(id))return es.getJSONObject(i);throw new IOException("Evidence");}

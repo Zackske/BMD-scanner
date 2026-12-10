@@ -1,0 +1,7 @@
+<resources>
+    <string name="ui_active_orders">ऑर्डर</string>
+    <string name="ui_picklist_control">पिक लिस्ट जाँच</string>
+    <string name="ui_stock_control">स्टॉक जाँच</string>
+    <string name="ui_stock_all_codes">सभी कोड प्रकार</string>
+    <string name="ui_archive_active_order">ऑर्डर इतिहास में भेजें</string>
+</resources>

@@ -33,8 +33,8 @@ public class DesignValidationTest {
     }
     @Test public void homeOpensFinalControlDirectlyWithoutRetiredScannerTiles()throws Exception{
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-            scenario.onActivity(a->{View root=a.getWindow().getDecorView();View home=DeviceSupport.tag(root,"reference-home");assertEquals(a.s("bmd_control"),DeviceSupport.tag(home,"qr").getContentDescription());assertEquals(a.s("portal"),DeviceSupport.tag(home,"photo").getContentDescription());DeviceSupport.tag(home,"qr").performClick();assertNotNull(a.scanWizard);assertNull(DeviceSupport.tag(a.getWindow().getDecorView(),"scan-menu"));View choice=a.scanWizard.dialog().getWindow().getDecorView();assertNotNull(DeviceSupport.tag(choice,"wizard-type-box"));assertNotNull(DeviceSupport.tag(choice,"wizard-type-pallet"));assertNull(DeviceSupport.tag(choice,"wizard-type-stack"));});
-            scenario.recreate();scenario.onActivity(a->{assertNotNull(a.scanWizard);assertTrue(a.scanWizard.isShowing());});DeviceSupport.shot(scenario,"control-home-direct-choice");
+            scenario.onActivity(a->{View root=a.getWindow().getDecorView();View home=DeviceSupport.tag(root,"reference-home");assertEquals(a.s("bmd_control"),DeviceSupport.tag(home,"qr").getContentDescription());assertEquals(a.s("portal"),DeviceSupport.tag(home,"photo").getContentDescription());DeviceSupport.tag(home,"qr").performClick();assertNull(a.scanWizard);View choice=((android.app.Dialog)DeviceSupport.get(a,"dialog")).getWindow().getDecorView();assertNotNull(DeviceSupport.tag(choice,"product-orders"));DeviceSupport.tag(choice,"product-scan").performClick();View routes=((android.app.Dialog)DeviceSupport.get(a,"dialog")).getWindow().getDecorView();assertNotNull(DeviceSupport.tag(routes,"scan-picklist"));assertNotNull(DeviceSupport.tag(routes,"scan-stock"));});
+            DeviceSupport.shot(scenario,"control-home-scan-routes");
         }
     }
 

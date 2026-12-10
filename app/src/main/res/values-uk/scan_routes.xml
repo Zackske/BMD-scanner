@@ -1,0 +1,7 @@
+<resources>
+    <string name="ui_active_orders">Замовлення</string>
+    <string name="ui_picklist_control">Перевірка списку комплектування</string>
+    <string name="ui_stock_control">Перевірка запасів</string>
+    <string name="ui_stock_all_codes">Усі типи кодів</string>
+    <string name="ui_archive_active_order">Перемістити до історії замовлень</string>
+</resources>

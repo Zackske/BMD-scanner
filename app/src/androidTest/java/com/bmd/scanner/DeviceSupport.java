@@ -42,5 +42,13 @@ final class DeviceSupport {
         shell("screencap -p "+evidence);
         assertTrue("Exported Android screenshot must be readable",Long.parseLong(shell("stat -c %s "+evidence).trim())>0);
     }
+
+    static void captureBoxPhoto(BoxScanActivity activity) {
+        android.view.View root=activity.getWindow().getDecorView();
+        String tag=(Boolean)get(activity,"matrixOnly")?"picklist-scan-save":"box-scan-save";
+        org.junit.Assert.assertTrue(tag(root,tag).performClick());
+        android.app.Dialog sheet=(android.app.Dialog)get(activity,"activeSheet");
+        org.junit.Assert.assertTrue(tag(sheet.getWindow().getDecorView(),"box-capture-photo").performClick());
+    }
 }
 

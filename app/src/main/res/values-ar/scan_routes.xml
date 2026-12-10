@@ -1,0 +1,7 @@
+<resources>
+    <string name="ui_active_orders">الطلبات</string>
+    <string name="ui_picklist_control">فحص قائمة التجهيز</string>
+    <string name="ui_stock_control">فحص المخزون</string>
+    <string name="ui_stock_all_codes">جميع أنواع الرموز</string>
+    <string name="ui_archive_active_order">نقل إلى سجل الطلبات</string>
+</resources>

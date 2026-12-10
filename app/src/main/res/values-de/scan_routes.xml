@@ -1,0 +1,7 @@
+<resources>
+    <string name="ui_active_orders">Aufträge</string>
+    <string name="ui_picklist_control">Picklistenprüfung</string>
+    <string name="ui_stock_control">Bestandsprüfung</string>
+    <string name="ui_stock_all_codes">Alle Codetypen</string>
+    <string name="ui_archive_active_order">In den Auftragsverlauf verschieben</string>
+</resources>

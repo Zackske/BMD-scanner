@@ -1,0 +1,7 @@
+<resources>
+    <string name="ui_active_orders">订单</string>
+    <string name="ui_picklist_control">拣货单核对</string>
+    <string name="ui_stock_control">库存核对</string>
+    <string name="ui_stock_all_codes">所有码类型</string>
+    <string name="ui_archive_active_order">移至订单历史</string>
+</resources>

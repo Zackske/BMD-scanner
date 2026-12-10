@@ -1,0 +1,7 @@
+<resources>
+    <string name="ui_active_orders">Encomendas</string>
+    <string name="ui_picklist_control">Verificação da lista de separação</string>
+    <string name="ui_stock_control">Controlo de inventário</string>
+    <string name="ui_stock_all_codes">Todos os tipos de códigos</string>
+    <string name="ui_archive_active_order">Mover para o histórico</string>
+</resources>

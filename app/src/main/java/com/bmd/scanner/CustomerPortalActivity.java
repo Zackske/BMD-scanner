@@ -116,6 +116,7 @@ public class CustomerPortalActivity extends AppCompatActivity {
                 java.util.List<JSONObject> orders=ArchivedOrderHistory.list(this);
                 documentSearch=ArchivedOrderHistory.documentSearch(orders);
                 documentPreviews=ArchivedOrderHistory.documentPreviews(orders,customers);
+                appendLocalHistory(documentPreviews,customers);
             }
             catch(Exception unavailableArchive){android.util.Log.w("CustomerPortal","Order archive search unavailable",unavailableArchive);}
             String html=readAsset("customer_portal.html")
@@ -129,6 +130,24 @@ public class CustomerPortalActivity extends AppCompatActivity {
         }catch(Exception failure){runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()&&generation==loadGeneration)
             throw new IllegalStateException("Offline portal artwork could not be read",failure);});}});
     }
+    private void appendLocalHistory(JSONObject previews,JSONArray customers)throws Exception{
+        for(OrderDossier item:OrderDossier.list(this,null)){
+            JSONObject data=item.data;
+            if(!item.inHistory()||data.has("mergedInto"))continue;
+            JSONObject customer=CustomerIdentity.owner(customers,data.optString("customerId"));
+            if(customer==null)continue;
+            String profileId=data.optString("deliveryProfileId");
+            try{CustomerIdentity.profile(customer,profileId);}catch(IllegalArgumentException obsolete){continue;}
+            String key=customer.getString("id")+"/"+profileId;
+            JSONArray rows=previews.optJSONArray(key);
+            if(rows==null){rows=new JSONArray();previews.put(key,rows);}
+            String date=item.displayDate();
+            String caption=java.time.LocalDate.parse(date).format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"))
+                    +" · "+data.optString("reference");
+            rows.put(new JSONArray().put(caption).put(new JSONArray()).put(new JSONArray()).put(data.getString("id")).put(date));
+        }
+    }
+
     void importCustomers(Uri uri){
         imports.execute(()->{
             boolean success=false;

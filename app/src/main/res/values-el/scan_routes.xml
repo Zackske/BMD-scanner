@@ -1,0 +1,7 @@
+<resources>
+    <string name="ui_active_orders">Παραγγελίες</string>
+    <string name="ui_picklist_control">Έλεγχος λίστας συλλογής</string>
+    <string name="ui_stock_control">Έλεγχος αποθέματος</string>
+    <string name="ui_stock_all_codes">Όλοι οι τύποι κωδικών</string>
+    <string name="ui_archive_active_order">Μεταφορά στο ιστορικό παραγγελιών</string>
+</resources>

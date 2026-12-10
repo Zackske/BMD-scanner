@@ -89,7 +89,8 @@ jobs:
       - name: Verify APK package and signature
         run: |
           test -s app/build/outputs/apk/debug/app-debug.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk | tee apk-signing.txt
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 96dab439aea87c986328903bb351e6351c638ba866b2353cf334c36d161618d4' apk-signing.txt
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk
 
       - name: Record production APK identity

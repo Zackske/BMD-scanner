@@ -1,0 +1,7 @@
+<resources>
+    <string name="ui_active_orders">Zamówienia</string>
+    <string name="ui_picklist_control">Kontrola listy kompletacji</string>
+    <string name="ui_stock_control">Kontrola zapasów</string>
+    <string name="ui_stock_all_codes">Wszystkie typy kodów</string>
+    <string name="ui_archive_active_order">Przenieś do historii zamówień</string>
+</resources>

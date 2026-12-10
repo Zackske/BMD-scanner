@@ -13,6 +13,7 @@ final class PicklistJob {
     final Map<String,String> gtinArticles=new LinkedHashMap<>();final Map<Integer,String> cartons=new LinkedHashMap<>();
     JSONArray mappingHistory=new JSONArray();
     int capacity=113;int[] allocation;String order="",controlMode="final",captureMode="box";boolean confirmed;
+    String scannedDate="";
     boolean isPicking(){return "picking".equals(controlMode);}
     PicklistJob(File dir){directory=dir;}
     static PicklistJob create(Context c)throws IOException{File d=new File(new File(c.getFilesDir(),"picklists"),UUID.randomUUID().toString());if(!d.mkdirs())throw new IOException("Folder");return new PicklistJob(d.getCanonicalFile());}
@@ -21,6 +22,7 @@ final class PicklistJob {
         if(!root.equals(dir.getParentFile()))throw new IOException("Session");
         PicklistJob j=new PicklistJob(dir);JSONObject o=new JSONObject(new String(java.nio.file.Files.readAllBytes(new File(dir,"picklist.json").toPath()),StandardCharsets.UTF_8));
         j.controlMode=o.optString("controlMode","final");j.captureMode=o.optString("captureMode","box");
+        j.scannedDate=o.optString("scannedDate");
         if(!j.controlMode.equals("final")&&!j.controlMode.equals("picking"))throw new IOException("Control mode");
         if(!j.captureMode.equals("box")&&!j.captureMode.equals("stack"))throw new IOException("Capture mode");
         if(j.isPicking()&&!j.captureMode.equals("stack"))throw new IOException("Picking mode");
@@ -33,7 +35,7 @@ final class PicklistJob {
     CartonPlan plan(){return isPicking()?CartonPlan.picking(total()):allocation==null?new CartonPlan(total(),capacity):new CartonPlan(total(),capacity,allocation);}
     int total(){int n=0;for(PicklistData.Row row:rows)n=Math.addExact(n,row.quantity);return n;}
     JSONObject json()throws JSONException{
-        JSONObject o=new JSONObject().put("version",2).put("controlMode",controlMode).put("captureMode",captureMode).put("order",order).put("capacity",capacity).put("confirmed",confirmed).put("shipmentApproved",false);
+        JSONObject o=new JSONObject().put("version",2).put("controlMode",controlMode).put("captureMode",captureMode).put("order",order).put("capacity",capacity).put("confirmed",confirmed).put("shipmentApproved",false).put("scannedDate",scannedDate);
         if(allocation!=null){JSONArray amounts=new JSONArray();for(int n:allocation)amounts.put(n);o.put("allocation",amounts);}JSONArray rs=new JSONArray();for(PicklistData.Row r:rows)rs.put(new JSONObject().put("article",r.article).put("lot",r.lot).put("expiry",r.expiry).put("quantity",r.quantity).put("manual",r.manual));
         JSONObject boxes=new JSONObject();for(Map.Entry<Integer,String> e:cartons.entrySet())boxes.put(e.getKey().toString(),e.getValue());
         o.put("mappingHistory",mappingHistory).put("rows",rs).put("gtinArticles",new JSONObject(gtinArticles)).put("cartons",boxes);return o;

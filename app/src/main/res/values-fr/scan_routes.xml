@@ -1,0 +1,7 @@
+<resources>
+    <string name="ui_active_orders">Commandes</string>
+    <string name="ui_picklist_control">Contrôle de la liste de prélèvement</string>
+    <string name="ui_stock_control">Contrôle des stocks</string>
+    <string name="ui_stock_all_codes">Tous les types de codes</string>
+    <string name="ui_archive_active_order">Déplacer vers l’historique</string>
+</resources>

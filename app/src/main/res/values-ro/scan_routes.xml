@@ -1,0 +1,7 @@
+<resources>
+    <string name="ui_active_orders">Comenzi</string>
+    <string name="ui_picklist_control">Verificarea listei de colectare</string>
+    <string name="ui_stock_control">Verificarea stocului</string>
+    <string name="ui_stock_all_codes">Toate tipurile de coduri</string>
+    <string name="ui_archive_active_order">Mută în istoricul comenzilor</string>
+</resources>
