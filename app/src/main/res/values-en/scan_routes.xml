@@ -1,0 +1,7 @@
+<resources>
+    <string name="ui_active_orders">Orders</string>
+    <string name="ui_picklist_control">Picklist control</string>
+    <string name="ui_stock_control">Stock control</string>
+    <string name="ui_stock_all_codes">All code types</string>
+    <string name="ui_archive_active_order">Move to order history</string>
+</resources>

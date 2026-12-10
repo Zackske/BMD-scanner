@@ -163,6 +163,7 @@ public class GenericScanActivity extends AppCompatActivity {
         }catch(Exception e){hint.setText(s("generic_error"));}},ContextCompat.getMainExecutor(this));
     }
 
+    @androidx.annotation.OptIn(markerClass=androidx.camera.view.TransformExperimental.class)
     private void analyze(ImageProxy image,int token){
         long now=SystemClock.elapsedRealtime();if(!scanning||destroyed||paused||zooming||token!=epoch||now-lastFrame<250){image.close();return;}lastFrame=now;
         int run=scanRun;
