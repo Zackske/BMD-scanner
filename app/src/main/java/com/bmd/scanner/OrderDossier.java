@@ -33,7 +33,7 @@ final class OrderDossier {
         result.sort((a,b)->Long.compare(b.data.optLong("updated"),a.data.optLong("updated")));return result;
     }
     boolean inHistory(){return data.optInt("archivedRevision",-1)==data.optInt("revision");}
-    String displayDate(){return data.optString("packingDate",data.optString("createdDate"));}
+    String displayDate(){return data.optString("packingDate",data.has("picklist")?"":data.optString("createdDate"));}
     boolean readyToArchive()throws Exception{
         return !data.optString("customerId").isEmpty()&&data.has("picklist")&&data.optBoolean("countConfirmed")
                 &&canConfirmCount()&&evidenceComplete()&&GuidedChecks.complete(this);
@@ -124,7 +124,7 @@ final class OrderDossier {
         if(job.rows.isEmpty())throw new IOException("Picklist rows");JSONArray rows=new JSONArray();for(PicklistData.Row r:job.rows)rows.put(new JSONObject().put("article",r.article).put("lot",r.lot).put("expiry",r.expiry).put("quantity",r.quantity).put("manual",r.manual));
         if(!job.order.isEmpty()&&!data.getString("reference").startsWith("BMD-")&&!data.getString("reference").equalsIgnoreCase(job.order))throw new IOException("Wrong picklist order");
         String rel="Documenten/picklist/"+UUID.randomUUID();File dir=child(rel);if(!dir.mkdirs())throw new IOException();JSONArray files=new JSONArray();for(File f:Objects.requireNonNull(job.directory.listFiles()))if(f.isFile()&&(f.getName().startsWith("source-")||f.getName().startsWith("page-"))){File target=new File(dir,f.getName());copy(f,target);files.put(fileInfo(target,rel+"/"+f.getName()));}
-        if(!data.has("packingDate")&&!job.scannedDate.isEmpty())data.put("packingDate",java.time.LocalDate.parse(job.scannedDate).toString());
+        if(!data.optBoolean("guided")&&!data.has("packingDate")&&!job.scannedDate.isEmpty())data.put("packingDate",java.time.LocalDate.parse(job.scannedDate).toString());
         JSONObject picklist=new JSONObject().put("files",files).put("rows",rows).put("time",System.currentTimeMillis()).put("reviewer",reviewer.trim()).put("sourceReference",job.order).put("referenceCheckedManually",job.order.isEmpty());if(data.has("picklist")){JSONArray history=data.optJSONArray("picklistHistory");if(history==null)history=new JSONArray();history.put(data.getJSONObject("picklist"));data.put("picklistHistory",history);}data.put("picklist",picklist).put("rows",rows).put("operator",reviewer.trim());if(data.optBoolean("countOnly")){data.put("countOnly",false);JSONArray required=data.optJSONArray("customerRequired");if(required!=null)data.put("required",required);}if(data.optString("reference").startsWith("BMD-")&&!job.order.isEmpty())data.put("reference",job.order);save(true,true);
     }
     JSONObject evidence(String id)throws Exception{JSONArray es=data.getJSONArray("evidence");for(int i=0;i<es.length();i++)if(es.getJSONObject(i).getString("id").equals(id))return es.getJSONObject(i);throw new IOException("Evidence");}
@@ -133,14 +133,44 @@ final class OrderDossier {
     private void addEvidenceFile(String id,InputStream input,String extension,String mime,String importId)throws Exception{
         JSONObject item=evidence(id);String rel="Documenten/"+id+"/"+UUID.randomUUID()+extension;File file=child(rel);file.getParentFile().mkdirs();
         try(FileOutputStream out=new FileOutputStream(file)){byte[] buffer=new byte[65536];int n;long bytes=0;while((n=input.read(buffer))!=-1){bytes+=n;if(bytes>100_000_000)throw new IOException("File limit");out.write(buffer,0,n);}if(bytes==0)throw new IOException("Empty file");out.getFD().sync();}validateDocument(file,mime);
-        JSONObject info=fileInfo(file,rel).put("mime",mime);if(importId!=null){info.put("importId",importId);JSONArray pending=item.optJSONArray("pending"),remaining=new JSONArray();if(pending!=null)for(int i=0;i<pending.length();i++)if(!importId.equals(pending.getJSONObject(i).optString("id")))remaining.put(pending.getJSONObject(i));item.put("pending",remaining);}item.getJSONArray("drafts").put(info);item.remove("notApplicable");save(true,false);
+        JSONObject info=fileInfo(file,rel).put("mime",mime);if(importId!=null){info.put("importId",importId);JSONArray pending=item.optJSONArray("pending"),remaining=new JSONArray();if(pending!=null)for(int i=0;i<pending.length();i++)if(!importId.equals(pending.getJSONObject(i).optString("id")))remaining.put(pending.getJSONObject(i));item.put("pending",remaining);}item.getJSONArray("drafts").put(info);
+        item.remove("notApplicable");
+        if ("closed_box".equals(item.optString("type")) && mime.startsWith("image/") && !data.has("packingDate")) {
+            int photos=0;
+            JSONArray items=data.getJSONArray("evidence");
+            for(int i=0;i<items.length();i++){
+                JSONObject entry=items.getJSONObject(i);
+                if(!"closed_box".equals(entry.optString("type")) || entry.optBoolean("notApplicable")) continue;
+                JSONArray files=entry.getJSONArray("drafts");
+                if(files.length()==0 && entry.has("accepted")) files=entry.getJSONObject("accepted").getJSONArray("files");
+                for(int j=0;j<files.length();j++){
+                    if(files.getJSONObject(j).optString("mime").startsWith("image/")) photos++;
+                }
+            }
+            if(photos>=3) data.put("packingDate",java.time.LocalDate.now().toString());
+        }
+        save(true,false);
     }
     void confirmEvidence(String id,String reviewer)throws Exception{
+        confirmEvidence(id,reviewer,"");
+    }
+    void confirmEvidence(String id,String reviewer,String confirmedMarks)throws Exception{
         JSONObject item=evidence(id);JSONArray drafts=item.getJSONArray("drafts");if(drafts.length()==0||reviewer.trim().isEmpty()||(item.optJSONArray("pending")!=null&&item.getJSONArray("pending").length()>0))throw new IOException("Evidence incomplete");for(int i=0;i<drafts.length();i++)verify(drafts.getJSONObject(i));
-        if(item.has("accepted"))item.getJSONArray("history").put(item.getJSONObject("accepted"));item.put("accepted",new JSONObject().put("files",new JSONArray(drafts.toString())).put("time",System.currentTimeMillis()).put("reviewer",reviewer.trim()));item.put("drafts",new JSONArray());data.put("operator",reviewer.trim());save(true,false);
+        // A replacement must never inherit the checks of the previous original.
+        if(confirmedMarks.isEmpty())item.remove("markConfirmed");
+        else item.put("markConfirmed",confirmedMarks);
+        if(item.has("accepted"))item.getJSONArray("history").put(item.getJSONObject("accepted"));item.put("accepted",new JSONObject().put("files",new JSONArray(drafts.toString())).put("time",System.currentTimeMillis()).put("reviewer",reviewer.trim()));item.put("drafts",new JSONArray());
+        if(PackingPhotos.isPhoto(item.optString("type")))PackingPhotos.updateDate(data);
+        data.put("operator",reviewer.trim());save(true,false);
     }
     boolean evidenceComplete()throws Exception{
-        if(counts().count()==0||pendingDraft())return false;Set<String> done=new HashSet<>();JSONArray es=data.getJSONArray("evidence");for(int i=0;i<es.length();i++){JSONObject item=es.getJSONObject(i);if(item.getJSONArray("drafts").length()>0||(item.optJSONArray("pending")!=null&&item.getJSONArray("pending").length()>0))return false;if(item.has("accepted")||item.optBoolean("notApplicable"))done.add(item.getString("type"));}JSONArray required=data.getJSONArray("required");for(int i=0;i<required.length();i++)if(!done.contains(required.getString(i)))return false;return true;
+        if(counts().count()==0||pendingDraft())return false;Set<String> done=new HashSet<>();JSONArray es=data.getJSONArray("evidence");for(int i=0;i<es.length();i++){JSONObject item=es.getJSONObject(i);if(item.getJSONArray("drafts").length()>0||(item.optJSONArray("pending")!=null&&item.getJSONArray("pending").length()>0))return false;if(item.has("accepted")||item.optBoolean("notApplicable"))done.add(item.getString("type"));}
+        for(String type:PackingPhotos.required(data)){
+            if(PackingPhotos.isPhoto(type)){
+                if(!PackingPhotos.captured(PackingPhotos.find(data,type)))return false;
+            }else if(!done.contains(type))return false;
+        }
+        return true;
     }
     static void validateDocument(File file,String mime)throws Exception{
         if(mime.equals("application/pdf")){try(android.os.ParcelFileDescriptor fd=android.os.ParcelFileDescriptor.open(file,android.os.ParcelFileDescriptor.MODE_READ_ONLY);android.graphics.pdf.PdfRenderer pdf=new android.graphics.pdf.PdfRenderer(fd)){if(pdf.getPageCount()<1)throw new IOException("PDF pages");}}

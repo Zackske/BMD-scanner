@@ -146,11 +146,16 @@ final class ReferenceHome extends FrameLayout {
     @Override protected void dispatchDraw(Canvas canvas){
         for(int i=0;i<4;i++){
             RectF sourceBox=boxes[i];RectF r=new RectF(destination.left+sourceBox.left*artworkScale,screenY(sourceBox.top),destination.left+sourceBox.right*artworkScale,screenY(sourceBox.bottom));
-            int[][] colours=menu?new int[][]{{0xff00e7de,0xff00565d,0xff65fff2},{0xffffcf22,0xffd33a00,0xffffec73},{0xff17b4ff,0xff0721b8,0xff70eaff},{0xffc737ef,0xff480076,0xfff89dff}}:new int[][]{{0xff31bdff,0xff071bc0,0xff73edff},{0xff39f997,0xff006b2b,0xff8affb3},{0xffd34cff,0xff460096,0xfff1a2ff},{0xffffc02d,0xff8e230b,0xffffdb76}};
-            android.graphics.drawable.Drawable face=menu?UiArt.tile(colours[i][0],colours[i][1],colours[i][2],r.width()*.14f):ReferenceArt.homeTile(colours[i][0],colours[i][1],colours[i][2],r.width()*.14f);face.setBounds(Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom));face.draw(canvas);
-            int size=Math.round(Math.min(r.width(),r.height())*.69f);float x=r.centerX()-size/2f,y=r.top+r.height()*.385f-size/2f;RectF iconBounds=new RectF(x,y,x+size,y+size);if(menu)ReferenceArt.scanMenuIcon(canvas,getContext(),i,iconBounds);else ReferenceArt.homeTileIcon(canvas,getContext(),i,directControl,iconBounds,colours[i][0]);
-
-            Rect band=new Rect(Math.round(r.left+r.width()*.06f),Math.round(r.top+r.height()*.59f),Math.round(r.right-r.width()*.06f),Math.round(r.bottom-r.height()*.1f));drawLabel(canvas,band,labels[i],false);
+            if(!menu){
+                int artwork=directControl&&i==0?R.drawable.ref_scan_final_check:ReferenceArt.HOME[i];
+                HomeTile.drawTile(canvas,getContext(),r,i,artwork,labels[i]);
+                continue;
+            }
+            int[][] colours={{0xff00e7de,0xff00565d,0xff65fff2},{0xffffcf22,0xffd33a00,0xffffec73},{0xff17b4ff,0xff0721b8,0xff70eaff},{0xffc737ef,0xff480076,0xfff89dff}};
+            android.graphics.drawable.Drawable face=UiArt.tile(colours[i][0],colours[i][1],colours[i][2],r.width()*.14f);
+            face.setBounds(Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom));face.draw(canvas);
+            ReferenceArt.scanMenuIcon(canvas,getContext(),i,HomeTile.iconBounds(r));
+            HomeTile.drawLabel(canvas,getContext(),r,labels[i]);
         }
         super.dispatchDraw(canvas);
     }
@@ -166,11 +171,11 @@ final class ReferenceHome extends FrameLayout {
         float total=namePaint.measureText(heading),left=x+(availableWidth-total)/2f,centre=y+height*(menu?.48f:.69f);
         float top=menu?centre-nameInk.height()*.82f:y+height*.055f;
         float ruleStroke=Math.max(1,2.4f*artworkScale);
-        if(menu)HeaderWordmark.rules(canvas,left-5*artworkScale,left+total+5*artworkScale,top,centre+nameInk.height()*.75f,ruleStroke);
+        if(menu)HeaderWordmark.rules(canvas,left,left+nameInk.width(),top,centre+nameInk.height()*.75f,ruleStroke);
         else{
             float initialsLeft=x+(availableWidth-initials.measureText("BMD"))/2f;
             HeaderWordmark.rule(canvas,initialsLeft,initialsLeft+initialsInk.width(),top,ruleStroke);
-            HeaderWordmark.rule(canvas,left-5*artworkScale,left+total+5*artworkScale,centre+nameInk.height()*.75f,ruleStroke);
+            HeaderWordmark.rule(canvas,left,left+nameInk.width(),centre+nameInk.height()*.75f,ruleStroke);
         }
         if(!menu){
             float initialsCentre=y+height*.27f;
@@ -189,7 +194,6 @@ final class ReferenceHome extends FrameLayout {
         contour.setStrokeJoin(Paint.Join.ROUND);contour.setStrokeWidth(Math.max(1.5f,5f*artworkScale));
         canvas.drawText(text,x,y,contour);contour.setColor(0xffc7dae8);contour.setStrokeWidth(Math.max(.8f,1.8f*artworkScale));canvas.drawText(text,x,y,contour);canvas.drawText(text,x,y,face);
     }
-    private void drawLabel(Canvas canvas,Rect rect,String text,boolean title){TextPaint p=new TextPaint(Paint.ANTI_ALIAS_FLAG);p.setColor(title?ThemeSkin.active.accent:ThemeSkin.active.text);p.setTypeface(title?ReferenceArt.magicFace(getContext(),text):ReferenceArt.face(getContext(),false,850));if(title)p.setShader(new LinearGradient(0,0,rect.width(),0,ThemeSkin.active.titleGradient(),null,Shader.TileMode.CLAMP));StaticLayout layout=null;for(int size=title?62:Math.max(24,Math.round(rect.width()*.14f));size>=14;size--){p.setTextSize(size);layout=StaticLayout.Builder.obtain(text,0,text.length(),p,rect.width()).setAlignment(title?Layout.Alignment.ALIGN_NORMAL:Layout.Alignment.ALIGN_CENTER).setIncludePad(false).build();if(layout.getHeight()<=rect.height()-8&&layout.getLineCount()<=(title?1:(text.contains(" ")||text.contains("/")?2:1)))break;}if(layout!=null){if(title){float width=0;for(int line=0;line<layout.getLineCount();line++)width=Math.max(width,layout.getLineWidth(line));headerNameRight=rect.left+width;}canvas.save();canvas.translate(rect.left,rect.top+(rect.height()-layout.getHeight())/2f);layout.draw(canvas);canvas.restore();}}
     private void spark(Canvas canvas,float x,float y,float r){Paint p=new Paint(3);p.setColor(0xffffd436);Path star=new Path();star.moveTo(x,y-r);star.quadTo(x+r*.15f,y-r*.15f,x+r,y);star.quadTo(x+r*.15f,y+r*.15f,x,y+r);star.quadTo(x-r*.15f,y+r*.15f,x-r,y);star.quadTo(x-r*.15f,y-r*.15f,x,y-r);canvas.drawPath(star,p);}
 
 }

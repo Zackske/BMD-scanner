@@ -75,7 +75,7 @@ final class CustomerIdentity {
             try{
                 result.put("deliveryProfileId",deliveryId).put("deliveryProfileName",delivery.optString("displayName",delivery.optString("company")))
                     .put("deliveryProfileCompany",delivery.optString("company")).put("billingCountry",owner.optString("country"));
-                for(String key:new String[]{"customerId","country","contact","email","phone","vat","address","shipping","extraShipping","documents","documentPolicy","deliveryTerm"})if(delivery.has(key))result.put(key,delivery.get(key));
+                for(String key:new String[]{"customerId","country","contact","email","phone","vat","address","shipping","extraShipping","documents","insideBoxDocuments","documentPolicy","deliveryTerm"})if(delivery.has(key))result.put(key,delivery.get(key));
             }catch(JSONException invalid){throw new IllegalArgumentException(invalid);}return result;
         }
         throw new IllegalArgumentException("Unknown delivery profile");

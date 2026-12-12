@@ -141,7 +141,7 @@ jobs:
         include:
           - suite: order-workflow
             artifact: BMD-Scan-order-workflow-checks
-            classes: com.bmd.scanner.OrderWorkflowTest,com.bmd.scanner.WorkInstructionSearchTest,com.bmd.scanner.GuidedControlTest#optionalPicklistChoiceSurvivesRecreationWithoutCreatingOrder,com.bmd.scanner.GuidedControlTest#privateCustomerSearchSelectsOwnerWithoutChangingRegister,com.bmd.scanner.GuidedControlTest#physicalChecksStayOpenUntilReviewedAndInvalidateOnRecapture,com.bmd.scanner.GuidedControlTest#invoiceNumberRequiresMatchingOwnerAndExplicitReplacement,com.bmd.scanner.GuidedControlTest#invoiceNumberIsReadFromAnActualImageOnDevice,com.bmd.scanner.GuidedControlTest#standaloneExportNeedsLabelReviewButNoFictitiousShippingChecks
+            classes: com.bmd.scanner.HeaderWordmarkTest,com.bmd.scanner.CombinedOrdersTest,com.bmd.scanner.DocumentMarksTest,com.bmd.scanner.OrderWorkflowTest,com.bmd.scanner.WorkInstructionSearchTest,com.bmd.scanner.GuidedControlTest#optionalPicklistChoiceSurvivesRecreationWithoutCreatingOrder,com.bmd.scanner.GuidedControlTest#privateCustomerSearchSelectsOwnerWithoutChangingRegister,com.bmd.scanner.GuidedControlTest#physicalChecksStayOpenUntilReviewedAndInvalidateOnRecapture,com.bmd.scanner.GuidedControlTest#invoiceNumberRequiresMatchingOwnerAndExplicitReplacement,com.bmd.scanner.GuidedControlTest#invoiceNumberIsReadFromAnActualImageOnDevice,com.bmd.scanner.GuidedControlTest#standaloneExportNeedsLabelReviewButNoFictitiousShippingChecks
           - suite: instruction-languages-a
             artifact: BMD-Scan-instruction-languages-a-checks
             classes: com.bmd.scanner.GuidedControlTest#guidedAndCartonScreens_nl,com.bmd.scanner.GuidedControlTest#guidedAndCartonScreens_en,com.bmd.scanner.GuidedControlTest#guidedAndCartonScreens_uk,com.bmd.scanner.GuidedControlTest#guidedAndCartonScreens_tr,com.bmd.scanner.GuidedControlTest#guidedAndCartonScreens_it,com.bmd.scanner.GuidedControlTest#guidedAndCartonScreens_de,com.bmd.scanner.GuidedControlTest#guidedAndCartonScreens_fr,com.bmd.scanner.GuidedControlTest#guidedAndCartonScreens_es
@@ -293,7 +293,7 @@ jobs:
         with:
           name: android-build-reports
           path: verification-reports
-      - name: Require all 112 Android and 90 unit checks without failures or skips
+      - name: Require all 122 Android and 90 unit checks without failures or skips
         run: python3 ci/verify-android-results.py test-evidence verification-reports ci-verification.json
       - name: Verify release APK identity
         env:

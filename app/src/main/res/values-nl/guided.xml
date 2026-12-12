@@ -36,11 +36,11 @@
     <string name="ui_gc_labels_help">Controleer op de producten: juiste etiketten, leesbare codes, lot en vervaldatum.</string>
     <string name="ui_gc_documents_help">Voeg de vereiste originelen toe. Controleer daarna inhoud, handtekeningen en stempels.</string>
     <string name="ui_gc_box_help">Controleer de uiteindelijke doos: verzendlabel en de juiste documenten in de juiste pouches.</string>
-    <string name="ui_gc_check_product_labels">Etiketten, lots en datums zijn aanwezig, leesbaar en gecontroleerd.</string>
+    <string name="ui_gc_check_product_labels">Etiketten, lots en datums zijn leesbaar en juist.</string>
     <string name="ui_gc_check_document_order">Alle documenten horen bij deze klant en order.</string>
     <string name="ui_gc_check_signature_stamp">Benodigde handtekeningen en stempels zijn gecontroleerd.</string>
-    <string name="ui_gc_check_shipping_label">Het juiste verzendlabel zit leesbaar op de doos.</string>
-    <string name="ui_gc_check_pouches">Documenten en EUR.1 zitten volgens de klantinstructies op de doos.</string>
+    <string name="ui_gc_check_shipping_label">Verzendlabel is juist en leesbaar aangebracht.</string>
+    <string name="ui_gc_check_pouches">Documenten zitten op de afgesproken plek.</string>
     <string name="ui_gc_invoice_help">Scan of importeer het origineel. Controleer nummer en klant vóór het koppelen.</string>
     <string name="ui_gc_invoice_review">Herkenning controleren</string>
     <string name="ui_gc_identity_uncertain">Nummer ontbreekt of is onzeker. Vul het correct in vanaf het origineel.</string>

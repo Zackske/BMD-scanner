@@ -38,5 +38,29 @@ public class DesignValidationTest {
         }
     }
 
+    @Test public void productControlShowsTwoEquallySizedAccessibleHomeTiles()throws Exception{
+        try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+            scenario.onActivity(MainActivity::chooseScan);
+            DeviceSupport.await(scenario,a->{
+                View root=((android.app.Dialog)DeviceSupport.get(a,"dialog")).getWindow().getDecorView();
+                return DeviceSupport.tag(root,"product-orders").getWidth()>0;
+            },10);
+            scenario.onActivity(a->{
+                View root=((android.app.Dialog)DeviceSupport.get(a,"dialog")).getWindow().getDecorView();
+                View scan=DeviceSupport.tag(root,"product-scan"),orders=DeviceSupport.tag(root,"product-orders");
+                assertTrue(scan instanceof HomeTile && orders instanceof HomeTile);
+                assertTrue(scan.isClickable() && orders.isClickable() && scan.isFocusable() && orders.isFocusable());
+                assertEquals(a.s("scan"),scan.getContentDescription());
+                assertEquals(a.s("active_orders"),orders.getContentDescription());
+                assertSame(scan.getParent(),orders.getParent());
+                assertEquals(scan.getTop(),orders.getTop());
+                assertEquals(scan.getWidth(),orders.getWidth(),1);
+                assertEquals(scan.getHeight(),orders.getHeight(),2);
+                assertTrue(scan.getHeight()>=scan.getWidth());
+                assertTrue(scan.getRight()<orders.getLeft() || orders.getRight()<scan.getLeft());
+            });
+        }
+    }
+
 }
 

@@ -169,35 +169,71 @@ public class MainActivity extends AppCompatActivity {
         scanWizard=new ScanStartWizard(this,lang,(mode,expected)->{scanWizard=null;startActivity(new Intent(this,BoxScanActivity.class).putExtra("language",lang).putExtra("flowMode",mode).putExtra("expected",expected));},()->scanWizard=null).workflow();
         if(saved!=null)scanWizard.restore(saved);scanWizard.show();
     }
+    private LinearLayout productTileRow(String title){
+        LinearLayout panel=sheet(title,"scan");
+        LinearLayout heading=(LinearLayout)panel.getChildAt(0);
+        View oldTitle=heading.findViewWithTag("sheet-title");
+        int position=heading.indexOfChild(oldTitle);
+        heading.removeView(oldTitle);
+        HeaderWordmark wordmark=new HeaderWordmark(this);
+        wordmark.setTag("sheet-title");
+        wordmark.setText(title);
+        wordmark.setGravity(Gravity.CENTER);
+        wordmark.setMaxLines(1);
+        wordmark.setIncludeFontPadding(false);
+        wordmark.setPadding(dp(4),dp(5),dp(4),dp(5));
+        wordmark.setTypeface(ReferenceArt.menuFace(this,title));
+        wordmark.useReadableText();
+        wordmark.useHomeRules();
+        wordmark.setAutoSizeTextTypeUniformWithConfiguration(10,26,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        heading.addView(wordmark,position,new LinearLayout.LayoutParams(0,dp(48),1));
+        LinearLayout tiles=row();
+        tiles.setBaselineAligned(false);
+        LinearLayout.LayoutParams group=new LinearLayout.LayoutParams(
+                Math.min(dp(420),getResources().getDisplayMetrics().widthPixels-panel.getPaddingLeft()-panel.getPaddingRight()),-2);
+        group.gravity=Gravity.CENTER_HORIZONTAL;
+        panel.addView(tiles,group);
+        return tiles;
+    }
+
+    private void addProductTile(LinearLayout row,String key,String tag,int artwork,Runnable open){
+        boolean first=row.getChildCount()==0;
+        HomeTile tile=new HomeTile(this,first?HomeTile.BLUE:HomeTile.GREEN,artwork,s(key));
+        tile.setTag(tag);
+        click(tile,s(key),open);
+        LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(0,-2,1);
+        if(!first)params.setMarginStart(dp(6));
+        row.addView(tile,params);
+    }
+
     void chooseScan(){
-        LinearLayout panel=sheet(s("bmd_control"),"scan");
-        View scan=action(s("scan"),this::chooseScanRoute);
-        scan.setTag("product-scan");
-        panel.addView(scan);
-        gap(panel,12);
-        View orders=action(s("active_orders"),()->{
-            dialog.dismiss();
-            startActivity(new Intent(this,OrderWorkflowActivity.class).putExtra("language",lang).putExtra("activeOrders",true));
-        });
-        orders.setTag("product-orders");
-        panel.addView(orders);
+        LinearLayout row=productTileRow(s("bmd_control"));
+        addProductTile(row,"scan","product-scan",R.drawable.ref_home_scan,this::chooseScanRoute);
+        addProductTile(row,"active_orders","product-orders",R.drawable.ref_scan_document_blue,this::chooseOrders);
+    }
+
+    private void chooseOrders(){
+        LinearLayout row=productTileRow(s("active_orders"));
+        addProductTile(row,"orders_active_list","orders-active",R.drawable.ref_scan_document_blue,()->openOrders(true));
+        addProductTile(row,"wf_orders","orders-history",R.drawable.ref_home_instructions,()->openOrders(false));
+    }
+
+    private void openOrders(boolean active){
+        dialog.dismiss();
+        startActivity(new Intent(this,OrderWorkflowActivity.class).putExtra("language",lang)
+                .putExtra(active?"activeOrders":"allOrderHistory",true));
     }
 
     private void chooseScanRoute(){
-        LinearLayout panel=sheet(s("scan"),"scan");
-        View picklist=action(s("picklist_control"),()->{
+        LinearLayout row=productTileRow(s("scan"));
+        addProductTile(row,"picklist_control","scan-picklist",R.drawable.ref_scan_document_blue,()->{
             dialog.dismiss();
             startActivity(new Intent(this,GuidedControlActivity.class).putExtra("language",lang).putExtra("picklistControl",true));
         });
-        picklist.setTag("scan-picklist");
-        panel.addView(picklist);
-        gap(panel,12);
-        View stock=action(s("stock_control"),()->{
+        addProductTile(row,"stock_control","scan-stock",R.drawable.ref_scan_pallet_orange,()->{
             dialog.dismiss();
             startActivity(new Intent(this,GenericScanActivity.class).putExtra("language",lang).putExtra("stockControl",true));
         });
-        stock.setTag("scan-stock");
-        panel.addView(stock);
     }
     private void workInProgress(String title,String icon){LinearLayout panel=sheet(title,icon);gap(panel,16);TextView heading=text(s("work_in_progress"),25,true);heading.setGravity(Gravity.CENTER);panel.addView(heading);TextView hint=text(s("in_development"),17,false);hint.setGravity(Gravity.CENTER);panel.addView(hint);gap(panel,24);panel.addView(action(s("back"),()->dialog.dismiss()));}
 

@@ -30,13 +30,18 @@ final class MenuHeader extends ViewGroup {
     private final boolean titleOnly;
     private final boolean liftUpperRibbon;
 
+    // Default for new screens, including every order checklist step.
+    MenuHeader(Context context,String caption,String backLabel,Runnable navigate){
+        this(context,"orders",caption,backLabel,navigate);
+    }
+
     MenuHeader(Context context,String key,String caption,String backLabel,Runnable navigate){
         super(context);setTag("menu-header");setClipChildren(false);
-        titleOnly="settings".equals(key)||"portal".equals(key)||"book".equals(key);
-        liftUpperRibbon="portal".equals(key)||"book".equals(key);
+        titleOnly="orders".equals(key)||"settings".equals(key)||"portal".equals(key)||"book".equals(key);
+        liftUpperRibbon="orders".equals(key)||"portal".equals(key)||"book".equals(key);
         smoke=new Smoke(context);
         back=new BackButton(context,backLabel);back.setTag("menu-back");back.setOnClickListener(v->navigate.run());
-        icon=icon(context,key);icon.setTag("menu-header-icon-"+key);
+        icon="orders".equals(key)?new View(context):icon(context,key);icon.setTag("menu-header-icon-"+key);
         if(titleOnly)icon.setVisibility(GONE);
         title=new HeaderWordmark(context);title.setTag("page-title");title.setText(caption);
         title.setTextColor(ThemeSkin.active.text);title.setTypeface(titleOnly?ReferenceArt.menuFace(context,caption):ReferenceArt.headerFace(context,caption));

@@ -36,6 +36,27 @@ public class OrderWorkflowActivity extends AppCompatActivity {
     @Override public void onCreate(Bundle state){ThemeSkin.prepare(this);super.onCreate(state);language=getIntent().getStringExtra("language");if(language==null)language=getSharedPreferences("MainActivity",0).getString("language","nl");words=new WorkflowText(this,language);LocaleUi.apply(this,language);ThemeSkin.window(this);setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);WindowCompat.setDecorFitsSystemWindows(getWindow(),false);
         customerFilter=getIntent().getStringExtra("customerId");orderId=state==null?getIntent().getStringExtra("orderId"):state.getString("orderId");if(orderId==null)orderId="";tab=state==null?(getIntent().getStringExtra("openTab")!=null?getIntent().getStringExtra("openTab"):(getIntent().getBooleanExtra("documents",false)?"evidence":"count")):state.getString("tab","count");if(state!=null){evidenceId=state.getString("evidenceId","");String camera=state.getString("cameraFile");if(camera!=null)cameraFile=new File(camera);String exported=state.getString("exportFile");if(exported!=null)exportFile=new File(exported);}
         try(InputStream in=getAssets().open("customer-portal/maps.json")){JSONObject countryMaps=new JSONObject(new String(OrderDossier.read(in,2_000_000),StandardCharsets.UTF_8)).getJSONObject("countries");customers=new CustomerRegister(this,countryMaps).read();}catch(Exception e){error(e);}
+        String upload=getIntent().getStringExtra("uploadType");
+        if(state==null && upload!=null && Arrays.asList(types()).contains(upload)){
+            try{
+                order=OrderDossier.load(this,orderId);
+                JSONArray items=order.data.getJSONArray("evidence");
+                for(int i=items.length()-1;i>=0;i--){
+                    JSONObject entry=items.getJSONObject(i);
+                    if(upload.equals(entry.optString("type"))){
+                        evidenceId=entry.getString("id");
+                        break;
+                    }
+                }
+                if(evidenceId.isEmpty())evidenceId=order.newEvidence(upload,"");
+                JSONObject item=order.evidence(evidenceId);
+                if(!item.has("accepted")&&item.getJSONArray("drafts").length()==0&&
+                        (item.optJSONArray("pending")==null||item.getJSONArray("pending").length()==0)){
+                    if(OrderRequirements.photoEvidence(upload))documentPhoto();
+                    else chooseFiles(false);
+                }
+            }catch(Exception e){error(e);finish();return;}
+        }
         getOnBackPressedDispatcher().addCallback(this,new androidx.activity.OnBackPressedCallback(true){public void handleOnBackPressed(){if(busy)return;if(getIntent().getBooleanExtra("returnToGuided",false)){finish();return;}if(!evidenceId.isEmpty()){evidenceId="";tab="evidence";refresh();}else if(!orderId.isEmpty()){orderId="";refresh();}else finish();}});refresh();
     }
     private int dp(float n){return Math.round(n*getResources().getDisplayMetrics().density);}
@@ -43,19 +64,389 @@ public class OrderWorkflowActivity extends AppCompatActivity {
     private LinearLayout col(){LinearLayout v=new LinearLayout(this);v.setOrientation(LinearLayout.VERTICAL);return v;}
     private TextView label(String text,int size,boolean bold){TextView v=new TextView(this);v.setText(text);v.setTextSize(size);v.setTextColor(ThemeSkin.active.text);v.setTypeface(ReferenceArt.face(this,false,bold?850:550));v.setIncludeFontPadding(false);v.setPadding(dp(8),dp(8),dp(8),dp(8));if(android.os.Build.VERSION.SDK_INT>=29)v.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_SIMPLE);v.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);return v;}
     private void gap(LinearLayout view){view.addView(new View(this),new LinearLayout.LayoutParams(1,dp(10)));}
-    private TextView button(String text,String tag,Runnable action){TextView v=label(text,16,true);v.setGravity(Gravity.CENTER);v.setMinHeight(dp(50));v.setMaxLines(3);v.setAutoSizeTextTypeUniformWithConfiguration(11,16,1,android.util.TypedValue.COMPLEX_UNIT_SP);v.setBackground(UiArt.raised(ThemeSkin.active.top,ThemeSkin.active.bottom,ThemeSkin.active.accent,dp(16)));v.setTag(tag);v.setClickable(true);v.setFocusable(true);v.setOnClickListener(w->{if(busy)return;if(android.animation.ValueAnimator.areAnimatorsEnabled()){v.setScaleX(.97f);v.setScaleY(.97f);v.animate().scaleX(1).scaleY(1).setDuration(180).start();}try{action.run();}catch(Exception e){error(e);}});return v;}
+    private TextView button(String text,String tag,Runnable action){TextView v=label(text,16,true);v.setGravity(Gravity.CENTER);v.setMinHeight(dp(50));v.setMaxLines(3);v.setAutoSizeTextTypeUniformWithConfiguration(11,16,1,android.util.TypedValue.COMPLEX_UNIT_SP);v.setBackground(getIntent().hasExtra("uploadType")
+                ?UiArt.card(ThemeSkin.active.top,ThemeSkin.active.bottom,ThemeSkin.active.edge,dp(10))
+                :UiArt.raised(ThemeSkin.active.top,ThemeSkin.active.bottom,ThemeSkin.active.accent,dp(16)));v.setTag(tag);v.setClickable(true);v.setFocusable(true);v.setOnClickListener(w->{if(busy)return;if(android.animation.ValueAnimator.areAnimatorsEnabled()){v.setScaleX(.97f);v.setScaleY(.97f);v.animate().scaleX(1).scaleY(1).setDuration(180).start();}try{action.run();}catch(Exception e){error(e);}});return v;}
     private void add(String text,String tag,Runnable action){body.addView(button(text,tag,action),new LinearLayout.LayoutParams(-1,-2));gap(body);}
-    private void base(String title,String key){root=col();root.setPadding(dp(12),0,dp(12),dp(10));FrameLayout shell=new FrameLayout(this);UiArt.Backdrop backdrop=new UiArt.Backdrop(this);if(getIntent().hasExtra("deliveryProfileId"))backdrop.withoutBottomRibbon();shell.addView(backdrop,new FrameLayout.LayoutParams(-1,-1));shell.addView(root,new FrameLayout.LayoutParams(-1,-1));ViewCompat.setOnApplyWindowInsetsListener(shell,(v,i)->{androidx.core.graphics.Insets in=i.getInsets(WindowInsetsCompat.Type.systemBars()|WindowInsetsCompat.Type.displayCutout());v.setPadding(in.left,in.top,in.right,in.bottom);return WindowInsetsCompat.CONSUMED;});setContentView(shell);ViewCompat.requestApplyInsets(shell);MenuHeader header=new MenuHeader(this,key,title,s("back"),()->getOnBackPressedDispatcher().onBackPressed());root.addView(header,new LinearLayout.LayoutParams(-1,-2));if(order!=null)header.setSubtitle(order.data.optString("customerName").isEmpty()?s("wf_standalone"):order.data.optString("customerName"));body=col();body.setTag("workflow-body");ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));if(android.animation.ValueAnimator.areAnimatorsEnabled()){body.setAlpha(0);body.setTranslationY(dp(8));body.animate().alpha(1).translationY(0).setDuration(650).start();}}
+    private void base(String title){root=col();root.setPadding(dp(12),0,dp(12),dp(10));FrameLayout shell=new FrameLayout(this);UiArt.Backdrop backdrop=new UiArt.Backdrop(this);if(getIntent().hasExtra("deliveryProfileId")||getIntent().getBooleanExtra("allOrderHistory",false))backdrop.withoutBottomRibbon();shell.addView(backdrop,new FrameLayout.LayoutParams(-1,-1));shell.addView(root,new FrameLayout.LayoutParams(-1,-1));ViewCompat.setOnApplyWindowInsetsListener(shell,(v,i)->{androidx.core.graphics.Insets in=i.getInsets(WindowInsetsCompat.Type.systemBars()|WindowInsetsCompat.Type.displayCutout());v.setPadding(in.left,in.top,in.right,in.bottom);return WindowInsetsCompat.CONSUMED;});setContentView(shell);ViewCompat.requestApplyInsets(shell);MenuHeader header=new MenuHeader(this,title,s("back"),()->getOnBackPressedDispatcher().onBackPressed());root.addView(header,new LinearLayout.LayoutParams(-1,-2));if(order!=null)header.setSubtitle(order.data.optString("customerName").isEmpty()?s("wf_standalone"):order.data.optString("customerName"));body=col();body.setTag("workflow-body");ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));if(android.animation.ValueAnimator.areAnimatorsEnabled()){body.setAlpha(0);body.setTranslationY(dp(8));body.animate().alpha(1).translationY(0).setDuration(650).start();}}
     void refresh(){if(isFinishing()||isDestroyed())return;try{if(orderId.isEmpty()){order=null;listPage();}else{order=OrderDossier.load(this,orderId);if(!evidenceId.isEmpty())evidencePage();else dashboard();}}catch(Exception e){error(e);}}
-    private void listPage()throws Exception{if(getIntent().hasExtra("deliveryProfileId")&&customerFilter!=null){customerHistoryTiles();return;}boolean active=getIntent().getBooleanExtra("activeOrders",false);base(s(active?"active_orders":"wf_orders"),"portal");if(!active){add(s("results"),"workflow-legacy",this::legacy);add(s("wf_new_order"),"workflow-new-order",()->identity(null));add(s("wf_start_count")+" · "+s("wf_standalone"),"workflow-standalone",()->create(null));add(s("wf_standalone"),"workflow-standalone-list",()->{customerFilter="";refresh();});if(customerFilter!=null)add(s("wf_all_orders"),"workflow-all-orders",()->{customerFilter=null;refresh();});}
-        EditText search=edit(s("wf_reference"),"");search.setTag("workflow-search");body.addView(search);LinearLayout rows=col();body.addView(rows);List<OrderDossier> orders=OrderDossier.list(this,customerFilter);int unavailable=OrderDossier.unavailable(this).size();if(unavailable>0)body.addView(label(s("wf_error")+" · "+unavailable,14,false));Runnable render=()->{rows.removeAllViews();String q=search.getText().toString().trim().toLowerCase(Locale.ROOT);for(OrderDossier item:orders){if(item.data.has("mergedInto")||active&&item.inHistory())continue;String caption=GuidedChecks.title(item,words)+"\n"+(item.data.optString("customerName").isEmpty()?s("wf_standalone"):item.data.optString("customerName"))+" · "+s(item.data.optBoolean("countConfirmed")?"wf_count_confirmed":"wf_open");if(!caption.toLowerCase(Locale.ROOT).contains(q))continue;rows.addView(button(caption,"workflow-order-"+item.data.optString("id"),()->{if(item.data.optBoolean("guided")){openGuidedOrder(item);}else{orderId=item.data.optString("id");evidenceId="";refresh();}}));gap(rows);}};search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int c,int f){}public void onTextChanged(CharSequence s,int a,int before,int count){render.run();}public void afterTextChanged(Editable e){}});render.run();
+    private void listPage()throws Exception{
+        if(getIntent().getBooleanExtra("allOrderHistory",false)){allOrderHistory();return;}
+        if(getIntent().hasExtra("deliveryProfileId")&&customerFilter!=null){customerHistoryTiles();return;}boolean active=getIntent().getBooleanExtra("activeOrders",false);base(s(active?"orders_active_list":"wf_orders"));if(!active){add(s("results"),"workflow-legacy",this::legacy);add(s("wf_new_order"),"workflow-new-order",()->identity(null));add(s("wf_start_count")+" · "+s("wf_standalone"),"workflow-standalone",()->create(null));add(s("wf_standalone"),"workflow-standalone-list",()->{customerFilter="";refresh();});if(customerFilter!=null)add(s("wf_all_orders"),"workflow-all-orders",()->{customerFilter=null;refresh();});}
+        List<OrderDossier> orders=OrderDossier.list(this,customerFilter);
+        if(active) {
+            orders.removeIf(item -> item.data.has("mergedInto") || (!item.inHistory()&&!item.data.has("picklist")));
+            orders.sort(Comparator.comparingLong((OrderDossier item)->item.data.optLong("created"))
+                    .thenComparing(item->item.data.optString("id")));
+            List<OrderDossier> local=new ArrayList<>(orders);
+            orders.removeIf(OrderDossier::inHistory);
+            Collections.reverse(orders);
+            int unavailable=OrderDossier.unavailable(this).size();
+            if(unavailable>0)body.addView(label(s("wf_error")+" · "+unavailable,14,false));
+            if(orders.isEmpty() && unavailable==0) {
+                TextView empty=label(s("no_active_orders"),20,true);
+                empty.setGravity(Gravity.CENTER);
+                body.addView(empty);
+                return;
+            }
+            LinearLayout target=body;
+            worker.execute(()->{
+                try{
+                    Map<String,Integer> numbers=activeNumbers(ArchivedOrderHistory.list(this),local);
+                    runOnUiThread(()->{
+                        if(isDestroyed()||isFinishing()||body!=target)return;
+                        try{activeTiles(orders,numbers);}catch(Exception e){error(e);}
+                    });
+                }catch(Exception e){runOnUiThread(()->{if(!isDestroyed()&&target==body)error(e);});}
+            });
+            return;
+        }
+        EditText search=edit(s("wf_reference"),"");
+        search.setTag("workflow-search");
+        body.addView(search);
+        LinearLayout rows=col();
+        body.addView(rows);
+        int unavailable=OrderDossier.unavailable(this).size();if(unavailable>0)body.addView(label(s("wf_error")+" · "+unavailable,14,false));Runnable render=()->{rows.removeAllViews();String q=search.getText().toString().trim().toLowerCase(Locale.ROOT);for(OrderDossier item:orders){if(item.data.has("mergedInto"))continue;String caption=GuidedChecks.title(item,words)+"\n"+(item.data.optString("customerName").isEmpty()?s("wf_standalone"):item.data.optString("customerName"))+" · "+s(item.data.optBoolean("countConfirmed")?"wf_count_confirmed":"wf_open");
+            if(!caption.toLowerCase(Locale.ROOT).contains(q))continue;
+            rows.addView(button(caption,"workflow-order-"+item.data.optString("id"),()->{if(item.data.optBoolean("guided")){openGuidedOrder(item);}else{orderId=item.data.optString("id");evidenceId="";refresh();}}));gap(rows);}};search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int c,int f){}public void onTextChanged(CharSequence s,int a,int before,int count){render.run();}public void afterTextChanged(Editable e){}});render.run();
     }
     private String archiveText(String english,String dutch){
         return "nl".equals(Locale.forLanguageTag(language).getLanguage())?dutch:english;
     }
 
+    // Older scans can predate the register import. Resolve tile presentation only, never reassign the order.
+    private JSONObject activeTileCustomer(JSONObject data){
+        JSONObject owner=CustomerIdentity.owner(customers,data.optString("customerId"));
+        if(owner!=null)return owner;
+        String name=data.optString("customerName").trim();
+        if(name.isEmpty())return null;
+        for(int i=0;i<customers.length();i++){
+            JSONObject row=customers.optJSONObject(i);
+            if(row==null||(!name.equalsIgnoreCase(row.optString("displayName").trim())
+                    &&!name.equalsIgnoreCase(row.optString("name").trim())))continue;
+            if(owner!=null)return null;
+            owner=row;
+        }
+        return owner;
+    }
+
+    private static final java.util.regex.Pattern PORTAL_NUMBER=java.util.regex.Pattern.compile("^(\\d{1,8})\\]");
+    static Map<String,Integer> historyCounters(List<JSONObject> archive){
+        Map<String,Integer> totals=new HashMap<>(),highest=new HashMap<>();
+        for(JSONObject entry:archive){
+            String key=entry.optString("customerId")+"/"+entry.optString("profileId");
+            totals.merge(key,1,Integer::sum);
+            String path=entry.optString("reference");
+            java.util.regex.Matcher m=PORTAL_NUMBER.matcher(path.substring(path.lastIndexOf('/')+1));
+            if(m.find())highest.merge(key,Integer.parseInt(m.group(1)),Math::max);
+        }
+        highest.forEach((key,n)->totals.merge(key,n,Math::max));
+        return totals;
+    }
+
+    private Map<String,Integer> activeNumbers(List<JSONObject> archive,List<OrderDossier> local){
+        Map<String,Integer> counters=historyCounters(archive),numbers=new HashMap<>();
+        // Count archived local dossiers as well so completing an order doesn't reuse its number.
+        for(OrderDossier item:local){
+            JSONObject data=item.data,owner=activeTileCustomer(data);
+            String customer=owner==null?data.optString("customerId"):owner.optString("id");
+            if(customer.isEmpty())customer="name:"+data.optString("customerName").trim().toLowerCase(Locale.ROOT);
+            String profile=data.optString("deliveryProfileId");
+            if(owner!=null&&!data.has("deliveryProfileId"))
+                profile=CustomerIdentity.forOrder(owner,data).optString("deliveryProfileId");
+            numbers.put(data.optString("id"),counters.merge(customer+"/"+profile,1,Integer::sum));
+        }
+        return numbers;
+    }
+
+    private void activeTiles(List<OrderDossier> orders,Map<String,Integer> numbers)throws Exception{
+        JSONObject maps;
+        try(InputStream input=getAssets().open("customer-portal/maps.json")){
+            maps=new JSONObject(CustomerRegister.readText(input)).getJSONObject("countries");
+        }
+        LinearLayout row=null;
+        for(int i=0;i<orders.size();i++){
+            OrderDossier item=orders.get(i);
+            JSONObject data=item.data;
+            JSONObject owner=activeTileCustomer(data);
+            JSONObject destination=owner;
+            try{destination=CustomerIdentity.forOrder(owner,data);}
+            catch(IllegalArgumentException obsolete){ /* Keep a removed delivery profile accessible. */ }
+            String country=destination==null?data.optString("country"):destination.optString("country");
+            String name=data.optString("customerName").trim();
+            if(name.isEmpty()&&destination!=null)name=CustomerIdentity.label(destination);
+            if(name.isEmpty())name=s("picklist_control");
+            String status=data.optString("packingDate");
+            if(status.isEmpty())status=s("order_in_progress");
+            else status=java.time.LocalDate.parse(status).format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+            android.graphics.Bitmap flag=archiveFlag(country);
+            LinearLayout tile=orderTileFrame(numbers.get(data.optString("id"))+"] "+status,null,archiveColours(country),()->{
+                if(item.data.optBoolean("guided"))openGuidedOrder(item);
+                else {orderId=data.optString("id");evidenceId="";refresh();}
+            });
+            tile.setTag("workflow-order-"+data.optString("id"));
+            JSONObject map=maps.optJSONObject(country);
+            if(map!=null&&flag!=null){
+                ImageView icon=new ImageView(this);
+                icon.setImageBitmap(countryIcon(map.optString("outline"),flag));
+                icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                icon.setPadding(0,dp(3),0,dp(5));
+                tile.addView(icon,new LinearLayout.LayoutParams(-1,dp(67)));
+            }
+            LinearLayout info=orderTileInset(tile);
+            info.setGravity(Gravity.CENTER);
+            activeLine(info,name,18,Color.WHITE,2);
+            addOrderDivider(info,Color.rgb(125,210,239));
+            activeLine(info,s("wf_order")+" · "+data.optString("reference"),13,Color.rgb(216,235,247),1);
+            int expected=item.rows().stream().mapToInt(p->p.quantity).sum();
+            int scanned=item.counts().count();
+            activeLine(info,scanned+" / "+expected+" "+s("pl_products"),12,
+                    data.optBoolean("countConfirmed")?0xff72e8c5:0xffffd166,1);
+            if(i%2==0){
+                row=new LinearLayout(this);
+                body.addView(row,new LinearLayout.LayoutParams(-1,-2));
+                gap(body);
+            }
+            LinearLayout.LayoutParams cell=new LinearLayout.LayoutParams(0,dp(230),1);
+            if(i%2==0)cell.setMarginEnd(dp(10));
+            row.addView(tile,cell);
+        }
+        if(orders.size()%2==1)row.addView(new Space(this),new LinearLayout.LayoutParams(0,1,1));
+    }
+
+    private void activeLine(LinearLayout parent,String text,int size,int colour,int lines){
+        TextView line=label(text,size,true);
+        line.setPadding(dp(2),0,dp(2),0);
+        line.setGravity(Gravity.CENTER);
+        line.setTextColor(colour);
+        line.setMaxLines(lines);
+        line.setEllipsize(TextUtils.TruncateAt.END);
+        line.setAutoSizeTextTypeUniformWithConfiguration(9,size,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        parent.addView(line,new LinearLayout.LayoutParams(-1,0,lines));
+    }
+
+    private android.graphics.Bitmap countryIcon(String outline,android.graphics.Bitmap flag){
+        android.graphics.Path shape=androidx.core.graphics.PathParser.createPathFromPathData(outline);
+        if(shape==null||shape.isEmpty())return null;
+        android.graphics.RectF bounds=new android.graphics.RectF();
+        shape.computeBounds(bounds,true);
+        int width=dp(114),height=dp(58),pad=dp(3);
+        android.graphics.Matrix fit=new android.graphics.Matrix();
+        fit.setRectToRect(bounds,new android.graphics.RectF(pad,pad,width-pad,height-pad),android.graphics.Matrix.ScaleToFit.CENTER);
+        shape.transform(fit);
+        shape.computeBounds(bounds,true);
+        android.graphics.Bitmap icon=android.graphics.Bitmap.createBitmap(width,height,android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas=new android.graphics.Canvas(icon);
+        android.graphics.Paint paint=new android.graphics.Paint(3);
+        paint.setColor(Color.WHITE);
+        paint.setStyle(android.graphics.Paint.Style.STROKE);
+        paint.setStrokeWidth(dp(1.6f));
+        paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+        paint.setShadowLayer(dp(2),0,dp(1),0xaa00152a);
+        canvas.drawPath(shape,paint);
+        paint.clearShadowLayer();
+        paint.setStyle(android.graphics.Paint.Style.FILL);
+        android.graphics.BitmapShader fill=new android.graphics.BitmapShader(flag,android.graphics.Shader.TileMode.CLAMP,android.graphics.Shader.TileMode.CLAMP);
+        fit.setRectToRect(new android.graphics.RectF(0,0,flag.getWidth(),flag.getHeight()),bounds,android.graphics.Matrix.ScaleToFit.FILL);
+        fill.setLocalMatrix(fit);
+        paint.setShader(fill);
+        canvas.drawPath(shape,paint);
+        return icon;
+    }
+
+    static final class HistoryRow {
+        final String date, caption, id, number;
+        final HistoryArt art;
+        final Runnable open;
+        HistoryRow(String date,String caption,String id,String number,HistoryArt art,Runnable open){
+            this.number=number;this.art=art;
+            this.date=date;this.caption=caption;this.id=id;this.open=open;
+        }
+    }
+
+    static String historyDate(JSONObject data){
+        String packed=data.optString("packingDate");
+        if(!packed.isEmpty())return packed;
+        JSONObject pick=data.optJSONObject("picklist");
+        long time=pick==null?0:pick.optLong("time");
+        return time>0?java.time.Instant.ofEpochMilli(time).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
+                :data.optString("createdDate");
+    }
+
+    private void allOrderHistory(){
+        base(s("wf_orders"));
+        LinearLayout target=body;
+        worker.execute(()->{
+            try{
+                List<HistoryRow> rows=new ArrayList<>();
+                Map<String,JSONObject> owners=new HashMap<>();
+                for(int i=0;i<customers.length();i++){
+                    JSONObject owner=customers.getJSONObject(i);
+                    for(String id:CustomerIdentity.ids(owner))owners.put(id,owner);
+                }
+                JSONObject maps;
+                try(InputStream input=getAssets().open("customer-portal/maps.json")){
+                    maps=new JSONObject(CustomerRegister.readText(input)).getJSONObject("countries");
+                }
+                Map<String,HistoryArt> artwork=new HashMap<>();
+                List<JSONObject> archive=ArchivedOrderHistory.list(this);
+                Map<String,Integer> positions=new HashMap<>();
+                for(int index=archive.size()-1;index>=0;index--){
+                    JSONObject item=archive.get(index);
+                    String cid=item.getString("customerId");
+                    JSONObject owner=owners.get(cid);
+                    String profile=item.optString("profileId");
+                    String key=item.getString("reference");
+                    String title=key.substring(key.lastIndexOf('/')+1);
+                    JSONObject delivery=owner;
+                    if(owner!=null&&!profile.isEmpty()){
+                        try{delivery=CustomerIdentity.profile(owner,profile);}
+                        catch(IllegalArgumentException obsolete){ /* Use the registered parent. */ }
+                    }
+                    JSONObject destination=delivery;
+                    String customer=destination==null?cid:CustomerIdentity.label(destination);
+                    List<String> numbers=new ArrayList<>();
+                    JSONArray orders=item.optJSONArray("shipmentOrders");
+                    for(int i=0;orders!=null&&i<orders.length();i++)numbers.add(orders.optString(i).replace(".",""));
+                    if(numbers.isEmpty()){
+                        JSONArray invoices=item.optJSONArray("invoices");
+                        for(int i=0;invoices!=null&&i<invoices.length();i++)numbers.add("Invoice "+invoices.optString(i));
+                    }
+                    String caption=customer+"\n"+(orders!=null&&orders.length()>0?s("wf_order")+" · ":"")+String.join(" · ",numbers);
+                    String country=destination==null?"":destination.optString("country");
+                    HistoryArt art=artwork.computeIfAbsent(country,c->new HistoryArt(c,maps));
+                    int position=positions.merge(cid+"/"+profile,1,Integer::sum);
+                    java.util.regex.Matcher m=PORTAL_NUMBER.matcher(title);
+                    String number=m.find()?m.group(1):String.valueOf(position);
+                    rows.add(new HistoryRow(item.getString("date"),caption,item.getString("id"),number,art,()->{
+                        List<java.util.regex.Pattern> names=owner==null?Collections.emptyList():archiveCustomerNames(owner,destination);
+                        showArchiveDocuments(item,title,customer,names);
+                    }));
+                }
+                Collections.reverse(rows);
+                List<OrderDossier> local=OrderDossier.list(this,null);
+                local.removeIf(item->item.data.has("mergedInto")||(!item.inHistory()&&!item.data.has("picklist")));
+                local.sort(Comparator.comparingLong((OrderDossier item)->item.data.optLong("created"))
+                        .thenComparing(item->item.data.optString("id")));
+                Map<String,Integer> numbers=activeNumbers(archive,local);
+                Collections.reverse(local);
+                for(OrderDossier item:local){
+                    JSONObject data=item.data;
+                    if(data.has("mergedInto")||(!item.inHistory()&&!(data.has("picklist")&&data.optBoolean("countConfirmed"))))continue;
+                    String customer=data.optString("customerName").trim();
+                    JSONObject destination=activeTileCustomer(data);
+                    try{destination=CustomerIdentity.forOrder(destination,data);}
+                    catch(IllegalArgumentException obsolete){ /* Use the registered parent. */ }
+                    String country=destination==null?data.optString("country"):destination.optString("country");
+                    HistoryArt art=artwork.computeIfAbsent(country,c->new HistoryArt(c,maps));
+                    String caption=(customer.isEmpty()?s("picklist_control"):customer)+"\n"+s("wf_order")+" · "+data.optString("reference");
+                    if(!item.inHistory())caption+=" · "+s("order_in_progress");
+                    rows.add(new HistoryRow(historyDate(data),caption,data.getString("id"),String.valueOf(numbers.get(data.getString("id"))),art,()->{
+                        if(data.optBoolean("guided"))openGuidedOrder(item);
+                        else {orderId=data.optString("id");refresh();}
+                    }));
+                }
+                rows.sort(Comparator.comparing((HistoryRow r)->r.date).reversed());
+                runOnUiThread(()->{
+                    if(!isFinishing()&&!isDestroyed()&&target==body)displayHistory(rows);
+                });
+            }catch(Exception e){runOnUiThread(()->{if(!isDestroyed()&&target==body)error(e);});}
+        });
+    }
+
+    private final class HistoryArt {
+        final int[] colours;
+        final android.graphics.Bitmap icon;
+        HistoryArt(String country,JSONObject maps){
+            colours=archiveColours(country);
+            JSONObject map=maps.optJSONObject(country);
+            android.graphics.Bitmap flag=archiveFlag(country);
+            icon=map==null||flag==null?null:countryIcon(map.optString("outline"),flag);
+        }
+    }
+
+    private final class HistoryCard extends LinearLayout {
+        final TextView badge=orderBadge(""),date=label("",14,true),name=label("",17,true),detail=label("",13,true);
+        final ImageView map=new ImageView(OrderWorkflowActivity.this);
+        final android.graphics.drawable.GradientDrawable surface=new android.graphics.drawable.GradientDrawable();
+        HistoryCard(){
+            super(OrderWorkflowActivity.this);
+            setOrientation(HORIZONTAL);
+            setPadding(dp(8),dp(7),dp(7),dp(7));
+            setLayoutParams(new AbsListView.LayoutParams(-1,dp(88)));
+            surface.setOrientation(android.graphics.drawable.GradientDrawable.Orientation.TL_BR);
+            surface.setCornerRadius(dp(20));
+            surface.setStroke(dp(1),Color.rgb(211,226,238));
+            setBackground(surface);
+            LinearLayout left=col(),head=new LinearLayout(getContext());
+            left.setPadding(0,0,dp(6),0);
+            addView(left,new LinearLayout.LayoutParams(0,-1,40));
+            head.setGravity(Gravity.CENTER_VERTICAL);
+            left.addView(head,new LinearLayout.LayoutParams(-1,dp(25)));
+            head.addView(badge,new LinearLayout.LayoutParams(dp(23),dp(23)));
+            configure(date,14,Color.rgb(13,28,48));
+            head.addView(date,new LinearLayout.LayoutParams(0,-1,1));
+            map.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            map.setPadding(0,dp(3),0,0);
+            left.addView(map,new LinearLayout.LayoutParams(-1,0,1));
+            LinearLayout info=orderTileInset(this);
+            info.setLayoutParams(new LinearLayout.LayoutParams(0,-1,60));
+            configure(name,17,Color.WHITE);
+            configure(detail,13,Color.rgb(216,235,247));
+            info.addView(name,new LinearLayout.LayoutParams(-1,0,1));
+            addOrderDivider(info,Color.rgb(125,210,239));
+            info.addView(detail,new LinearLayout.LayoutParams(-1,0,1));
+        }
+        private void configure(TextView text,int size,int colour){
+            text.setGravity(Gravity.CENTER);
+            text.setMaxLines(1);
+            text.setPadding(dp(2),0,dp(2),0);
+            text.setTextColor(colour);
+            text.setEllipsize(TextUtils.TruncateAt.END);
+            text.setAutoSizeTextTypeUniformWithConfiguration(9,size,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        }
+        void bind(HistoryRow entry){
+            surface.setColors(entry.art.colours);
+            map.setImageBitmap(entry.art.icon);
+            badge.setText(entry.number);
+            date.setText(entry.date.isEmpty()?s("order_in_progress"):java.time.LocalDate.parse(entry.date)
+                    .format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")));
+            String[] parts=entry.caption.split("\n",2);
+            name.setText(parts[0]);
+            detail.setText(parts.length>1?parts[1]:"");
+            setTag("history-order-"+entry.id);
+        }
+    }
+
+    private void displayHistory(List<HistoryRow> rows){
+        if(rows.isEmpty()){
+            TextView empty=label(s("orders_empty_history"),18,true);
+            empty.setTag("history-empty");
+            body.addView(empty);
+            return;
+        }
+        root.removeViewAt(root.getChildCount()-1);
+        ListView list=new ListView(this);
+        list.setTag("all-order-history");
+        list.setDivider(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        list.setDividerHeight(dp(9));
+        list.setAdapter(new BaseAdapter(){
+            public int getCount(){return rows.size();}
+            public HistoryRow getItem(int i){return rows.get(i);}
+            public long getItemId(int i){return i;}
+            public View getView(int i,View recycled,ViewGroup parent){
+                HistoryRow entry=getItem(i);
+                HistoryCard view=recycled==null?new HistoryCard():(HistoryCard)recycled;
+                view.bind(entry);
+                return view;
+            }
+        });
+        list.setOnItemClickListener((parent,view,index,id)->rows.get(index).open.run());
+        root.addView(list,new LinearLayout.LayoutParams(-1,0,1));
+    }
+
     private void customerHistoryTiles()throws Exception{
-        base(s("wf_orders"),"portal");
+        base(s("wf_orders"));
         JSONObject customer=CustomerIdentity.owner(customers,customerFilter);
         if(customer==null)return;
         String profile=getIntent().getStringExtra("deliveryProfileId");
@@ -256,8 +647,24 @@ public class OrderWorkflowActivity extends AppCompatActivity {
         return null;
     }
 
-    private View archiveTile(JSONObject item,String title,android.graphics.Bitmap flag,int[] colours,
-            List<java.util.regex.Pattern> customerNames,Runnable action){
+    private TextView orderBadge(String value){
+        TextView number=label(value,11,true);
+        number.setGravity(Gravity.CENTER);
+        number.setPadding(0,0,0,0);
+        number.setMaxLines(1);
+        number.setAutoSizeTextTypeUniformWithConfiguration(7,11,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        number.setTextColor(Color.WHITE);
+        android.graphics.drawable.GradientDrawable badge=new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.rgb(44,69,91),Color.rgb(6,24,42)});
+        badge.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        badge.setStroke(dp(1.5f),Color.rgb(204,222,237));
+        number.setBackground(badge);
+        number.setElevation(dp(2));
+        return number;
+    }
+
+    private LinearLayout orderTileFrame(String title,android.graphics.Bitmap flag,int[] colours,Runnable action){
         LinearLayout tile=col();
         tile.setPadding(dp(9),dp(8),dp(9),dp(9));
         android.graphics.drawable.GradientDrawable surface=new android.graphics.drawable.GradientDrawable(
@@ -279,19 +686,7 @@ public class OrderWorkflowActivity extends AppCompatActivity {
         java.util.regex.Matcher numbered=java.util.regex.Pattern.compile("^(\\d+)\\]\\s*(.*)$").matcher(title);
         String dateText=title;
         if(numbered.matches()){
-            TextView number=label(numbered.group(1),11,true);
-            number.setGravity(Gravity.CENTER);
-            number.setPadding(0,0,0,0);
-            number.setMaxLines(1);
-            number.setAutoSizeTextTypeUniformWithConfiguration(7,11,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-            number.setTextColor(Color.WHITE);
-            android.graphics.drawable.GradientDrawable badge=new android.graphics.drawable.GradientDrawable(
-                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{Color.rgb(44,69,91),Color.rgb(6,24,42)});
-            badge.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-            badge.setStroke(dp(1.5f),Color.rgb(204,222,237));
-            number.setBackground(badge);
-            number.setElevation(dp(2));
+            TextView number=orderBadge(numbered.group(1));
             dateRow.addView(number,new LinearLayout.LayoutParams(dp(23),dp(23)));
             dateText=numbered.group(2);
         }
@@ -313,6 +708,21 @@ public class OrderWorkflowActivity extends AppCompatActivity {
         }
         tile.addView(top);
         addOrderDivider(tile,Color.rgb(16,39,66));
+        return tile;
+    }
+
+    private LinearLayout orderTileInset(LinearLayout tile){
+        LinearLayout details=col();
+        details.setPadding(dp(4),dp(5),dp(4),dp(5));
+        android.graphics.drawable.GradientDrawable inset=new android.graphics.drawable.GradientDrawable();
+        inset.setColor(Color.rgb(21,38,61));inset.setCornerRadius(dp(14));details.setBackground(inset);
+        tile.addView(details,new LinearLayout.LayoutParams(-1,0,1));
+        return details;
+    }
+
+    private View archiveTile(JSONObject item,String title,android.graphics.Bitmap flag,int[] colours,
+            List<java.util.regex.Pattern> customerNames,Runnable action){
+        LinearLayout tile=orderTileFrame(title,flag,colours,action);
         LinearLayout references=new LinearLayout(this);
         List<String> numbers=new ArrayList<>();
         JSONArray shipmentOrders=item.optJSONArray("shipmentOrders");
@@ -327,11 +737,7 @@ public class OrderWorkflowActivity extends AppCompatActivity {
         addOrderColumn(references,"Ref(s)",customerReferences(item),true);
         tile.addView(references);
 
-        LinearLayout details=col();
-        details.setPadding(dp(4),dp(5),dp(4),dp(5));
-        android.graphics.drawable.GradientDrawable inset=new android.graphics.drawable.GradientDrawable();
-        inset.setColor(Color.rgb(21,38,61));inset.setCornerRadius(dp(14));details.setBackground(inset);
-        tile.addView(details,new LinearLayout.LayoutParams(-1,0,1));
+        LinearLayout details=orderTileInset(tile);
         JSONArray files=item.optJSONArray("files");
         List<TextView> names=new ArrayList<>();
         for(int i=0;files!=null&&i<files.length();i++){
@@ -424,7 +830,7 @@ public class OrderWorkflowActivity extends AppCompatActivity {
 
     private void showArchiveDocuments(JSONObject item,String title,String customer,List<java.util.regex.Pattern> customerNames){
         LinearLayout screen=col();
-        MenuHeader header=new MenuHeader(this,"portal",s("wf_orders"),s("back"),()->archiveOrderDialog.dismiss());
+        MenuHeader header=new MenuHeader(this,s("wf_orders"),s("back"),()->archiveOrderDialog.dismiss());
         header.setPadding(dp(16),dp(8),dp(16),0);
         header.setSubtitle(customer);
         screen.addView(header);
@@ -456,7 +862,7 @@ public class OrderWorkflowActivity extends AppCompatActivity {
 
     private void showArchivePdf(JSONObject file,String name,int pageIndex){
         LinearLayout screen=col();
-        MenuHeader header=new MenuHeader(this,"portal",name,s("back"),()->archivePdfDialog.dismiss());
+        MenuHeader header=new MenuHeader(this,name,s("back"),()->archivePdfDialog.dismiss());
         header.setPadding(dp(16),dp(8),dp(16),0);
         screen.addView(header);
         LinearLayout reader=col();
@@ -537,7 +943,7 @@ public class OrderWorkflowActivity extends AppCompatActivity {
     private OrderDossier createOrder(JSONObject c,String reference)throws Exception{OrderDossier created=OrderDossier.create(this,c==null?"":c.optString("id"),c==null?"":c.optString("customerId"),c==null?"":c.optString("name"),reference,requirements(c));CustomerIdentity.stamp(created.data,c);created.save(true,false);return created;}
     private void create(JSONObject customer){work(()->{OrderDossier created=createOrder(customer,"");created.data.put("operator",getPreferences(0).getString("operator",""));created.save(true,false);orderId=created.data.getString("id");});}
     private void dashboard()throws Exception{
-        base(GuidedChecks.title(order,words),"box");WorkflowCounts counts=order.counts();LinearLayout tabs=new LinearLayout(this);for(String name:new String[]{"count","evidence","transfer"}){TextView b=button(s("wf_"+name),"workflow-tab-"+name,()->{tab=name;refresh();});b.setSelected(tab.equals(name));if(tab.equals(name))b.setTextColor(ThemeSkin.active.accent);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(56),1);p.setMargins(dp(2),0,dp(2),dp(10));tabs.addView(b,p);}root.addView(tabs,1);
+        base(GuidedChecks.title(order,words));WorkflowCounts counts=order.counts();LinearLayout tabs=new LinearLayout(this);for(String name:new String[]{"count","evidence","transfer"}){TextView b=button(s("wf_"+name),"workflow-tab-"+name,()->{tab=name;refresh();});b.setSelected(tab.equals(name));if(tab.equals(name))b.setTextColor(ThemeSkin.active.accent);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(56),1);p.setMargins(dp(2),0,dp(2),dp(10));tabs.addView(b,p);}root.addView(tabs,1);
         TextView state=label(s("wf_count")+": "+counts.count()+" · "+s(order.data.optBoolean("countConfirmed")?(order.rows().isEmpty()?"wf_counted_no_list":"wf_count_confirmed"):"wf_open")+"\n"+s("wf_evidence")+": "+s(order.evidenceComplete()?"saved":"wf_missing")+" · "+s("wf_transfer")+": "+transferStatus(),14,true);state.setTag("workflow-status");body.addView(state);gap(body);
         if(tab.equals("evidence")){evidenceList();return;}if(tab.equals("transfer")){transferPage();return;}
         if(order.rows().isEmpty()){body.addView(label(s("wf_picklist_optional"),15,false));add(s("wf_add_picklist"),"workflow-picklist",this::picklist);add(s("wf_skip_picklist"),"workflow-skip-picklist",()->newPhase(null));}else{add(s("pl_picklist"),"workflow-picklist",this::picklist);body.addView(label(s("wf_count")+" · "+counts.count()+" / "+order.rows().stream().mapToInt(r->r.quantity).sum(),23,true));}
@@ -550,18 +956,61 @@ public class OrderWorkflowActivity extends AppCompatActivity {
     private void picklist(){Runnable capture=()->child.launch(new Intent(this,PicklistActivity.class).putExtra("language",language).putExtra("orderDossierId",orderId).putExtra("newControl",true));if(order.data.has("picklist"))new android.app.AlertDialog.Builder(this).setTitle(s("pl_picklist")).setItems(new String[]{s("wf_originals"),s("wf_add_picklist")},(d,n)->{if(n==0)files(order.data.optJSONObject("picklist").optJSONArray("files"));else capture.run();}).show();else capture.run();}
     private void legacy(){try{List<String> names=new ArrayList<>();List<Intent> intents=new ArrayList<>();File[] lists=new File(getFilesDir(),"picklists").listFiles();if(lists!=null)for(File file:lists)if(new File(file,"picklist.json").isFile()){PicklistJob job=PicklistJob.load(this,file.getPath());names.add(s("pl_picklist")+" · "+(job.order.isEmpty()?file.getName():job.order));intents.add(new Intent(this,PicklistActivity.class).putExtra("language",language).putExtra("picklistJob",file.getPath()));}File[] boxes=new File(getFilesDir(),"boxes").listFiles();if(boxes!=null)for(File file:boxes)if(new File(file,"session.json").isFile()){JSONObject session=new JSONObject(new String(Files.readAllBytes(new File(file,"session.json").toPath()),StandardCharsets.UTF_8));if(session.has("orderDossierId")||session.has("picklistJob"))continue;names.add(s("wf_phase")+" · "+file.getName());intents.add(new Intent(this,BoxScanActivity.class).putExtra("language",language).putExtra("legacyFolder",file.getPath()));}new android.app.AlertDialog.Builder(this).setTitle(s("results")).setItems(names.toArray(new String[0]),(d,n)->child.launch(intents.get(n))).show();}catch(Exception e){error(e);}}
     private void mapping(){try{Set<String> gtins=new LinkedHashSet<>();JSONArray phases=order.data.getJSONArray("phases");for(int i=0;i<phases.length();i++){JSONObject p=phases.getJSONObject(i);if(!p.has("accepted"))continue;JSONArray items=p.getJSONObject("accepted").getJSONObject("session").getJSONArray("items");for(int j=0;j<items.length();j++){LotData parsed=LotData.parse(items.getJSONObject(j).getString("value"));if(!parsed.gtin.isEmpty())gtins.add(parsed.gtin);}}String[] values=gtins.toArray(new String[0]);new android.app.AlertDialog.Builder(this).setTitle(s("pl_mapping")).setItems(values,(d,n)->{Set<String> articles=new LinkedHashSet<>();try{for(PicklistData.Row row:order.rows())articles.add(row.article);}catch(Exception e){error(e);return;}String[] choices=articles.toArray(new String[0]);new android.app.AlertDialog.Builder(this).setTitle(values[n]).setItems(choices,(x,k)->work(()->{OrderDossier current=OrderDossier.load(this,orderId);current.data.getJSONObject("gtinArticles").put(values[n],choices[k]);current.save(true,true);})).show();}).show();}catch(Exception e){error(e);}}
-    private String[] types(){return new String[]{"invoice","shipment","customer_invoice","coo","eur1","coc","awb","nefeza","closed_box","shipping_label","damage","other"};}
-    String typeName(String type){return words.type(type);}
+    private String[] types(){
+        List<String> types=new ArrayList<>(OrderRequirements.DOCUMENT_ORDER);
+        types.add("customer_invoice");
+        if(order!=null&&OrderRequirements.requiredTypes(order.data.optJSONArray("required")).contains("pack_inside"))
+            types.addAll(PackingPhotos.slots(order.data));
+        else types.addAll(Arrays.asList("closed_box","shipping_label"));
+        types.addAll(Arrays.asList("damage","other"));
+        return types.toArray(new String[0]);
+    }
+    String typeName(String type){
+        if(type.equals("shipping_label"))return s("wf_shipping_label")+" · "+s("camera");
+        return OrderRequirements.documentName(words,type);
+    }
     private String requiredName(String type){JSONObject copies=order==null?null:order.data.optJSONObject("requiredCopies");int n=copies==null?0:copies.optInt(type);return (n>0?n+" × ":"")+typeName(type);}
-    private void evidenceList()throws Exception{add(s("wf_add_evidence"),"workflow-add-evidence",this::addEvidence);JSONArray required=order.data.getJSONArray("required");for(int i=0;i<required.length();i++){String type=required.getString(i);boolean done=false;JSONArray es=order.data.getJSONArray("evidence");for(int j=0;j<es.length();j++){JSONObject item=es.getJSONObject(j);if(type.equals(item.getString("type"))&&(item.has("accepted")||item.optBoolean("notApplicable")))done=true;}body.addView(label((done?"✓ ":"○ ")+requiredName(type)+" · "+s("wf_required"),16,true));}
+    private void evidenceList()throws Exception{add(s("wf_add_evidence"),"workflow-add-evidence",this::addEvidence);for(String type:PackingPhotos.required(order.data)){boolean done=false;JSONArray es=order.data.getJSONArray("evidence");for(int j=0;j<es.length();j++){JSONObject item=es.getJSONObject(j);if(type.equals(item.getString("type"))&&(item.has("accepted")||item.optBoolean("notApplicable")))done=true;}body.addView(label((done?"✓ ":"○ ")+requiredName(type)+" · "+s("wf_required"),16,true));}
         JSONArray es=order.data.getJSONArray("evidence");for(int i=0;i<es.length();i++){JSONObject item=es.getJSONObject(i);String id=item.getString("id");add(typeName(item.getString("type"))+" · "+s(item.has("accepted")?"saved":"wf_draft"),"workflow-evidence-"+id,()->{evidenceId=id;refresh();});}JSONArray phases=order.data.getJSONArray("phases");for(int i=0;i<phases.length();i++){JSONObject p=phases.getJSONObject(i);if(p.has("accepted"))add(s("wf_phase")+" "+(i+1)+" · "+s("wf_originals"),"workflow-evidence-phase-"+i,()->files(p.optJSONObject("accepted").optJSONArray("files")));}add(s("wf_checklist_rules"),"workflow-evidence-rules",this::rules);}
     private void addEvidence(){String[] types=types(),labels=new String[types.length];for(int i=0;i<types.length;i++)labels[i]=typeName(types[i]);new android.app.AlertDialog.Builder(this).setTitle(s("wf_document_type")).setItems(labels,(d,n)->{try{JSONArray phases=order.data.getJSONArray("phases");String[] links=new String[phases.length()+1];links[0]=s("wf_order");for(int i=0;i<phases.length();i++)links[i+1]=s("wf_phase")+" "+(i+1);new android.app.AlertDialog.Builder(this).setTitle(s("wf_phase_link")).setItems(links,(a,k)->work(()->{OrderDossier current=OrderDossier.load(this,orderId);evidenceId=current.newEvidence(types[n],k==0?"":current.data.getJSONArray("phases").getJSONObject(k-1).getString("id"));})).show();}catch(Exception e){error(e);}}).show();}
-    private void evidencePage()throws Exception{JSONObject item=order.evidence(evidenceId);base(typeName(item.getString("type")),"document");if(item.has("accepted")){JSONObject confirmed=item.getJSONObject("accepted");body.addView(label(confirmed.optString("reviewer")+" · "+words.time(confirmed.optLong("time")),14,false));}body.addView(label(order.data.getString("reference")+"\n"+s("wf_draft_help"),15,false));JSONArray pending=item.optJSONArray("pending");if(pending!=null&&pending.length()>0){body.addView(label(s("wf_draft_help"),14,false));add(s("again"),"workflow-evidence-retry",()->work(()->OrderDossier.load(this,orderId).importPending(evidenceId)));add(s("wf_discard"),"workflow-evidence-discard",()->work(()->{OrderDossier current=OrderDossier.load(this,orderId);current.evidence(evidenceId).put("pending",new JSONArray());current.save(true,false);}));}JSONArray drafts=item.getJSONArray("drafts");for(int i=0;i<drafts.length();i++){final int position=i;JSONObject file=drafts.getJSONObject(i);add((i+1)+" · "+s("wf_originals"),"workflow-page-"+i,()->open(file));LinearLayout actions=new LinearLayout(this);actions.addView(button("↑",null,()->movePage(position,-1)),new LinearLayout.LayoutParams(0,dp(44),1));actions.addView(button("↓",null,()->movePage(position,1)),new LinearLayout.LayoutParams(0,dp(44),1));actions.addView(button(s("delete"),null,()->work(()->{OrderDossier current=OrderDossier.load(this,orderId);JSONArray next=new JSONArray(),old=current.evidence(evidenceId).getJSONArray("drafts");for(int j=0;j<old.length();j++)if(j!=position)next.put(old.get(j));current.evidence(evidenceId).put("drafts",next);current.save(true,false);})),new LinearLayout.LayoutParams(0,dp(44),1));body.addView(actions);}
-        if(item.optString("type").equals("invoice")){add(s("gc_add_invoice"),"workflow-invoice-recognize",()->child.launch(new Intent(this,InvoiceIntakeActivity.class).putExtra("language",language).putExtra("orderId",orderId)));}else add(s("pl_photo"),"workflow-evidence-camera",this::documentPhoto);if(!item.optString("type").equals("invoice"))add(s("pl_pdf"),"workflow-evidence-import",()->imports.launch(new String[]{"application/pdf","image/*","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/vnd.openxmlformats-officedocument.wordprocessingml.document","text/csv"}));if(drafts.length()>0)add(s("wf_confirm_evidence"),"workflow-evidence-confirm",()->reviewer(who->work(()->OrderDossier.load(this,orderId).confirmEvidence(evidenceId,who))));if(item.has("accepted")){add(s("wf_originals"),"workflow-evidence-original",()->files(item.optJSONObject("accepted").optJSONArray("files")));add(s("pl_edit"),"workflow-evidence-edit",()->work(()->OrderDossier.load(this,orderId).startEvidenceRevision(evidenceId)));}
+    private void chooseFiles(boolean photo){
+        if(photo)imports.launch(new String[]{"image/*","application/pdf"});
+        else imports.launch(new String[]{"application/pdf","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document","text/csv"});
+    }
+
+    private void evidencePage()throws Exception{JSONObject item=order.evidence(evidenceId);base(typeName(item.getString("type")));if(item.has("accepted")){JSONObject confirmed=item.getJSONObject("accepted");body.addView(label(confirmed.optString("reviewer")+" · "+words.time(confirmed.optLong("time")),14,false));}body.addView(label(order.data.getString("reference")+"\n"+s("wf_draft_help"),15,false));JSONArray pending=item.optJSONArray("pending");if(pending!=null&&pending.length()>0){body.addView(label(s("wf_draft_help"),14,false));add(s("again"),"workflow-evidence-retry",()->work(()->OrderDossier.load(this,orderId).importPending(evidenceId)));add(s("wf_discard"),"workflow-evidence-discard",()->work(()->{OrderDossier current=OrderDossier.load(this,orderId);current.evidence(evidenceId).put("pending",new JSONArray());current.save(true,false);}));}JSONArray drafts=item.getJSONArray("drafts");for(int i=0;i<drafts.length();i++){final int position=i;JSONObject file=drafts.getJSONObject(i);add((i+1)+" · "+s("wf_originals"),"workflow-page-"+i,()->open(file));LinearLayout actions=new LinearLayout(this);actions.addView(button("↑",null,()->movePage(position,-1)),new LinearLayout.LayoutParams(0,dp(44),1));actions.addView(button("↓",null,()->movePage(position,1)),new LinearLayout.LayoutParams(0,dp(44),1));actions.addView(button(s("delete"),null,()->work(()->{OrderDossier current=OrderDossier.load(this,orderId);JSONArray next=new JSONArray(),old=current.evidence(evidenceId).getJSONArray("drafts");for(int j=0;j<old.length();j++)if(j!=position)next.put(old.get(j));current.evidence(evidenceId).put("drafts",next);current.save(true,false);})),new LinearLayout.LayoutParams(0,dp(44),1));body.addView(actions);}
+        if(item.optString("type").equals("invoice")){add(s("gc_add_invoice"),"workflow-invoice-recognize",()->child.launch(new Intent(this,InvoiceIntakeActivity.class).putExtra("language",language).putExtra("orderId",orderId)));}else {
+            boolean photo=OrderRequirements.photoEvidence(item.getString("type"));
+            if(photo)add(s("pl_photo"),"workflow-evidence-camera",this::documentPhoto);
+            if(!PackingPhotos.isPhoto(item.getString("type")))
+                add(s(photo?"pl_pdf":"upload_file"),"workflow-evidence-import",()->chooseFiles(photo));
+        }
+        if(drafts.length()>0){
+            String rule=getIntent().getBooleanExtra("returnToGuided",false) && getIntent().hasExtra("uploadType")
+                    ? "" : OrderRequirements.confirmation(this,order.data,item.getString("type"));
+            android.widget.CheckBox checked=new android.widget.CheckBox(this);
+            if(!rule.isEmpty()){
+                checked.setText(s(rule));
+                checked.setTextColor(ThemeSkin.active.text);
+                checked.setTag("workflow-mark");
+                body.addView(checked);
+            }
+            add(s("wf_confirm_evidence"),"workflow-evidence-confirm",()->{
+                if(!rule.isEmpty()&&!checked.isChecked()){checked.setError(s(rule));return;}
+                reviewer(who->work(()->{
+                    OrderDossier current=OrderDossier.load(this,orderId);
+                    current.confirmEvidence(evidenceId,who,rule);
+                    if(getIntent().hasExtra("uploadType"))runOnUiThread(this::finish);
+                }));
+            });
+        }
+        if(item.has("accepted")){add(s("wf_originals"),"workflow-evidence-original",()->files(item.optJSONObject("accepted").optJSONArray("files")));add(s("pl_edit"),"workflow-evidence-edit",()->work(()->OrderDossier.load(this,orderId).startEvidenceRevision(evidenceId)));}
         JSONObject rules=order.data.optJSONObject("allowNotApplicable");if(rules!=null&&rules.optBoolean(item.getString("type")))add(s("wf_na"),"workflow-na",()->reviewer(who->work(()->OrderDossier.load(this,orderId).notApplicable(evidenceId,who))));}
     private void movePage(int from,int offset){work(()->{OrderDossier current=OrderDossier.load(this,orderId);JSONArray pages=current.evidence(evidenceId).getJSONArray("drafts");int to=from+offset;if(to<0||to>=pages.length())return;Object a=pages.get(from),b=pages.get(to);pages.put(from,b).put(to,a);current.save(true,false);});}
     private void documentPhoto(){if(androidx.core.content.ContextCompat.checkSelfPermission(this,android.Manifest.permission.CAMERA)!=android.content.pm.PackageManager.PERMISSION_GRANTED){cameraPermission.launch(android.Manifest.permission.CAMERA);return;}try{File dir=new File(getCacheDir(),"exports");dir.mkdirs();cameraFile=new File(dir,"document-"+UUID.randomUUID()+".jpg");photograph.launch(FileProvider.getUriForFile(this,getPackageName()+".provider",cameraFile));}catch(Exception e){error(e);}}
-    void importEvidence(List<Uri> uris){work(()->{List<JSONObject> sources=new ArrayList<>();for(Uri uri:uris){String mime=getContentResolver().getType(uri);if(mime==null)throw new IOException("Document type");String ext=mime.equals("application/pdf")?".pdf":mime.equals("image/png")?".png":mime.equals("image/webp")?".webp":mime.equals("image/heic")?".heic":mime.equals("image/heif")?".heif":mime.startsWith("image/")?".jpg":mime.contains("spreadsheetml")?".xlsx":mime.contains("wordprocessingml")?".docx":mime.equals("text/csv")?".csv":null;if(ext==null)throw new IOException("Document type");try{getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(SecurityException ownOrTemporarySource){}sources.add(new JSONObject().put("id",UUID.randomUUID().toString()).put("uri",uri.toString()).put("mime",mime).put("extension",ext));}OrderDossier current=OrderDossier.load(this,orderId);current.queueEvidence(evidenceId,sources);current.importPending(evidenceId);});}
+    void importEvidence(List<Uri> uris){work(()->{List<JSONObject> sources=new ArrayList<>();for(Uri uri:uris){String mime=getContentResolver().getType(uri);if(mime==null)throw new IOException("Document type");if(mime.startsWith("image/")&&!OrderRequirements.photoEvidence(order.evidence(evidenceId).getString("type")))throw new IOException("Document required");
+            String ext=mime.equals("application/pdf")?".pdf":mime.equals("image/png")?".png":mime.equals("image/webp")?".webp":mime.equals("image/heic")?".heic":mime.equals("image/heif")?".heif":mime.startsWith("image/")?".jpg":mime.contains("spreadsheetml")?".xlsx":mime.contains("wordprocessingml")?".docx":mime.equals("text/csv")?".csv":null;if(ext==null)throw new IOException("Document type");try{getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(SecurityException ownOrTemporarySource){}sources.add(new JSONObject().put("id",UUID.randomUUID().toString()).put("uri",uri.toString()).put("mime",mime).put("extension",ext));}OrderDossier current=OrderDossier.load(this,orderId);current.queueEvidence(evidenceId,sources);current.importPending(evidenceId);});}
     private void rules(){try{String[] types=types(),labels=new String[types.length];boolean[] selected=new boolean[types.length];Set<String> required=new HashSet<>();JSONArray rs=order.data.getJSONArray("required");for(int i=0;i<rs.length();i++)required.add(rs.getString(i));for(int i=0;i<types.length;i++){labels[i]=typeName(types[i]);selected[i]=required.contains(types[i]);}new android.app.AlertDialog.Builder(this).setTitle(s("wf_required_help")).setMultiChoiceItems(labels,selected,(d,n,on)->selected[n]=on).setPositiveButton(s("done"),(d,n)->work(()->{OrderDossier current=OrderDossier.load(this,orderId);JSONArray next=new JSONArray();for(int i=0;i<types.length;i++)if(selected[i])next.put(types[i]);current.data.put("required",next);current.save(true,false);})).setNeutralButton(s("wf_allow_na"),(d,n)->{boolean[] allowed=new boolean[types.length];new android.app.AlertDialog.Builder(this).setTitle(s("wf_allow_na")).setMultiChoiceItems(labels,allowed,(x,k,on)->allowed[k]=on).setPositiveButton(s("done"),(x,k)->work(()->{OrderDossier current=OrderDossier.load(this,orderId);JSONObject rules=new JSONObject();for(int i=0;i<types.length;i++)rules.put(types[i],allowed[i]);current.data.put("allowNotApplicable",rules);current.save(true,false);})).show();}).setNegativeButton(s("back"),null).show();}catch(Exception e){error(e);}}
     private String transferStatus(){JSONObject transfer=order.data.optJSONObject("transfer");String status=transfer==null?"pending":transfer.optString("status");return s(status.equals("available")?"wf_pc_available":status.equals("awaiting_pc")?"wf_pc_wait":"wf_transfer_wait");}
     private void transferPage()throws Exception{addArchiveAction();body.addView(label(s("wf_pc_help"),15,false));add(s("wf_choose_folder"),"workflow-company-folder",()->companyFolder.launch(OrderTransfer.configured(this)));add(s("wf_transfer"),"workflow-transfer",()->work(()->{OrderDossier current=OrderDossier.load(this,orderId);OrderBundle bundle=OrderBundle.prepare(this,current,words);Uri tree=OrderTransfer.configured(this);if(tree==null)throw new IOException("Choose destination");new OrderTransfer(this,tree).transfer(current,bundle);}));add(s("local_save")+" · ZIP","workflow-save-zip",()->export(true));add(s("share")+" · ZIP","workflow-share-zip",()->export(false));add(s("wf_receipt"),"workflow-pc-receipt",()->receipt.launch(new String[]{"application/json","text/plain"}));boolean ready=order.data.optBoolean("countConfirmed")&&order.canConfirmCount()&&order.evidenceComplete()&&(!order.data.optBoolean("guided")||GuidedChecks.complete(order));for(String tag:new String[]{"workflow-transfer","workflow-save-zip","workflow-share-zip"}){View control=body.findViewWithTag(tag);boolean enabled=ready&&(!tag.equals("workflow-transfer")||OrderTransfer.configured(this)!=null);control.setEnabled(enabled);control.setAlpha(enabled?1:.45f);}View confirmation=body.findViewWithTag("workflow-pc-receipt");boolean hasTransfer=order.data.optJSONObject("transfer")!=null&&order.data.getJSONObject("transfer").has("manifestSha256");confirmation.setEnabled(hasTransfer);confirmation.setAlpha(hasTransfer?1:.45f);if(!ready)body.addView(label(s("wf_missing"),15,true));}
