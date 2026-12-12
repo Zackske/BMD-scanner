@@ -185,7 +185,8 @@ public class MainActivity extends AppCompatActivity {
         wordmark.setTypeface(ReferenceArt.menuFace(this,title));
         wordmark.useReadableText();
         wordmark.useHomeRules();
-        wordmark.setAutoSizeTextTypeUniformWithConfiguration(10,26,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                wordmark,10,26,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         heading.addView(wordmark,position,new LinearLayout.LayoutParams(0,dp(48),1));
         LinearLayout tiles=row();
         tiles.setBaselineAligned(false);
