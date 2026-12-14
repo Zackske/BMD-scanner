@@ -16,6 +16,50 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class Lab11DeviceTest {
+    @Test public void liveCountsRepeatedLotsInOneFrameWithoutRecounting() throws Exception {
+        int width=720,height=1280;
+        java.nio.ByteBuffer y=java.nio.ByteBuffer.allocateDirect(width*height);
+        while(y.hasRemaining())y.put((byte)240);
+        y.rewind();
+        for(int i=0;i<9;i++){
+            String lot=i<4?"2610143":i<7?"2610134":"2610152";
+            BitMatrix code=new MultiFormatWriter().encode("01087206342000661728041810"+lot,BarcodeFormat.DATA_MATRIX,108,108);
+            int left=110+192*(i%3),top=266+320*(i/3);
+            for(int row=0;row<code.getHeight();row++)for(int x=0;x<code.getWidth();x++)
+                if(code.get(x,row))y.put((row+top)*width+left+x,(byte)16);
+        }
+        ClassLoader loader=getClass().getClassLoader();
+        ImageProxy.PlaneProxy plane=new ImageProxy.PlaneProxy(){
+            public int getRowStride(){return width;}
+            public int getPixelStride(){return 1;}
+            public java.nio.ByteBuffer getBuffer(){return y.duplicate();}
+        };
+        ImageInfo info=(ImageInfo)Proxy.newProxyInstance(loader,new Class[]{ImageInfo.class},(p,m,a)->0);
+        ImageProxy frame=(ImageProxy)Proxy.newProxyInstance(loader,new Class[]{ImageProxy.class},(p,m,a)->{
+            switch(m.getName()){
+                case "getFormat":return ImageFormat.YUV_420_888;
+                case "getPlanes":return new ImageProxy.PlaneProxy[]{plane};
+                case "getWidth":return width;
+                case "getHeight":return height;
+                case "getCropRect":return new Rect(0,0,width,height);
+                case "getImageInfo":return info;
+                default:throw new UnsupportedOperationException(m.getName());
+            }
+        });
+        DetailReader reader=new DetailReader();
+        BoxFusion fusion=new BoxFusion();
+        StockLedger counts=new StockLedger(true);
+        try{
+            for(int i=0;i<4;i++){
+                long now=android.os.SystemClock.elapsedRealtime();
+                counts.observe(fusion.collect(reader.read(frame,0).locations,now),now);
+                assertEquals(9,counts.total);
+                for(StockLedger.Row row:counts.rows.values())
+                    assertEquals(row.lot.equals("2610143")?4:row.lot.equals("2610134")?3:2,row.quantity);
+            }
+        }finally{reader.close();}
+    }
+
     @Test public void twoScalesPreserveRepeatedCodesOnOddSizedPhoto() throws Exception {
         Bitmap frame=Bitmap.createBitmap(2799,1323,Bitmap.Config.ARGB_8888);
         try {

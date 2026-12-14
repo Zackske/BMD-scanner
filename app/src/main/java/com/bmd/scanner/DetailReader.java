@@ -12,6 +12,7 @@ import static com.bmd.scanner.ScanTracker.Detection;
 final class DetailReader {
     private final ExecutorService pool=new ThreadPoolExecutor(1,1,0L,TimeUnit.MILLISECONDS,new SynchronousQueue<>());
     private int tile;
+    private long nextMatrixPass;
     void close(){pool.shutdown();}
     GenericCodeReader.Frame read(ImageProxy image,int sensitivity){
         Future<List<Detection>> detail=null;
@@ -39,14 +40,43 @@ final class DetailReader {
         }catch(RuntimeException ignored){ /* Full frame remains available. */ }
         GenericCodeReader.Frame base=GenericCodeReader.readFrame(image,sensitivity);
         if(detail!=null)try{
-            for(Detection d:detail.get(35,TimeUnit.MILLISECONDS)){
-                boolean overlap=false;
-                for(Detection e:base.locations)if(Math.hypot(d.x()-e.x(),d.y()-e.y())<.65*Math.max(BoxFusion.size(d),BoxFusion.size(e))){overlap=true;break;}
-                if(!overlap)base.locations.add(d);
-            }
+            for(Detection d:detail.get(35,TimeUnit.MILLISECONDS))merge(base.locations,d);
         }catch(InterruptedException e){Thread.currentThread().interrupt();}
         catch(ExecutionException|TimeoutException e){detail.cancel(false);}
+        // A rotating tile may see only some copies of a lot at once. Check
+        // all Data Matrices together on the same frame, never across captures.
+        long now=android.os.SystemClock.elapsedRealtime();
+        if(now>=nextMatrixPass){
+            nextMatrixPass=now+750;
+            for(Detection d:locations(matrixReader().read(image),0,0))merge(base.locations,d);
+        }
         return base;
+    }
+    private static void merge(List<Detection> found,Detection d){
+        for(Detection e:found){
+            if(Math.hypot(d.x()-e.x(),d.y()-e.y())<.65*Math.max(BoxFusion.size(d),BoxFusion.size(e)))return;
+        }
+        found.add(d);
+    }
+    private static BarcodeReader matrixReader(){
+        BarcodeReader.Options o=new BarcodeReader.Options();
+        o.setFormats(EnumSet.of(BarcodeReader.Format.DATA_MATRIX));
+        o.setTryHarder(true);o.setTryRotate(true);o.setTryDownscale(false);o.setMaxNumberOfSymbols(255);
+        o.setTextMode(BarcodeReader.TextMode.PLAIN);
+        return new BarcodeReader(o);
+    }
+    private static List<Detection> locations(List<BarcodeReader.Result> results,int left,int top){
+        List<Detection> result=new ArrayList<>();
+        for(BarcodeReader.Result c:results){
+            if(c.getError()!=null||c.getText()==null||StockLedger.identify(c.getText())==null)continue;
+            BarcodeReader.Position p=c.getPosition();
+            int l=Integer.MAX_VALUE,t=Integer.MAX_VALUE,b=Integer.MIN_VALUE,r=Integer.MIN_VALUE;
+            for(android.graphics.Point q:Arrays.asList(p.getTopLeft(),p.getBottomLeft(),p.getTopRight(),p.getBottomRight())){
+                l=Math.min(l,q.x);r=Math.max(r,q.x);t=Math.min(t,q.y);b=Math.max(b,q.y);
+            }
+            result.add(new Detection(c.getText(),"DATA MATRIX",left+l,top+t,left+r,top+b));
+        }
+        return result;
     }
     private List<Detection> decode(byte[] y,int w,int h,int left,int top){
         int[] pixels=new int[w*h];
@@ -58,21 +88,7 @@ final class DetailReader {
         }
         Bitmap bitmap=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
         try{
-            BarcodeReader.Options o=new BarcodeReader.Options();
-            o.setFormats(EnumSet.of(BarcodeReader.Format.DATA_MATRIX));
-            o.setTryHarder(true);o.setTryDownscale(false);o.setMaxNumberOfSymbols(255);
-            o.setTextMode(BarcodeReader.TextMode.PLAIN);
-            List<Detection> result=new ArrayList<>();
-            for(BarcodeReader.Result c:new BarcodeReader(o).read(bitmap,new Rect(),0)){
-                if(c.getError()!=null||c.getText()==null||StockLedger.identify(c.getText())==null)continue;
-                BarcodeReader.Position p=c.getPosition();
-                int l=w,t=h,b=0,r=0;
-                for(android.graphics.Point q:Arrays.asList(p.getTopLeft(),p.getBottomLeft(),p.getTopRight(),p.getBottomRight())){
-                    l=Math.min(l,q.x);r=Math.max(r,q.x);t=Math.min(t,q.y);b=Math.max(b,q.y);
-                }
-                result.add(new Detection(c.getText(),"DATA MATRIX",left+l,top+t,left+r,top+b));
-            }
-            return result;
+            return locations(matrixReader().read(bitmap,new Rect(),0),left,top);
         }finally{bitmap.recycle();}
     }
 }
