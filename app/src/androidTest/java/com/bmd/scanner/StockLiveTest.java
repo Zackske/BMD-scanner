@@ -22,9 +22,18 @@ public class StockLiveTest {
             assertEquals(1,codes.size());
             assertEquals(1,ordinary.size());
             scenario.onActivity(a->{
+                if((boolean)DeviceSupport.get(a,"single"))((View)DeviceSupport.get(a,"mode")).performClick();
                 assertTrue(button(a,"stock-shutter").isSelected());
+                assertFalse(((View)DeviceSupport.get(a,"hint")).isShown());
                 assertFalse(button(a,"generic-history").isShown());
                 assertFalse(button(a,"generic-save").isShown());
+                View live=button(a,"mode-live");
+                assertTrue(live.isSelected());
+                live.performClick();
+                assertFalse(live.isSelected());
+                assertFalse((boolean)DeviceSupport.get(a,"scanning"));
+                live.performClick();
+                assertTrue((boolean)DeviceSupport.get(a,"scanning"));
                 a.observeStock(ordinary,0);
                 assertNotNull(DeviceSupport.tag(panel(a).getWindow().getDecorView(),"generic-copy"));
                 assertFalse(button(a,"generic-save").isShown());
@@ -55,3 +64,5 @@ public class StockLiveTest {
         }
     }
 }
+
+

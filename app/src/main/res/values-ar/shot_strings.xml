@@ -1,0 +1,15 @@
+<resources>
+    <string name="ui_shot_batch">%1$d جديد · %2$d في القائمة</string>
+    <string name="ui_shot_duplicate">رقم تسلسلي مكرر</string>
+    <string name="ui_shot_none">لم يتم العثور على رموز BMD</string>
+    <string name="ui_shot_verify">تحقق من العدد</string>
+    <string name="ui_shot_add">إضافة</string>
+    <string name="ui_shot_choose">اختر One-Shot أو Live</string>
+    <string name="ui_shot_hold">ثبّت الكاميرا · جارٍ المسح…</string>
+    <string name="ui_shot_reading">تم التصوير · جارٍ قراءة الرموز…</string>
+    <string name="ui_shot_restart">إعادة العد</string>
+    <string name="ui_shot_zoom">تكبير</string>
+    <string name="ui_shot_full">عرض الصورة كاملة</string>
+    <string name="ui_shot_gestures">استخدم إصبعين أو انقر مرتين للتكبير. اسحب لتحريك الصورة.</string>
+    <string name="ui_shot_focus">تم اختيار نقطة التركيز · 5 s</string>
+</resources>

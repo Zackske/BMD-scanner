@@ -50,7 +50,7 @@
     <string name="ui_pl_no_auto">Een passend totaal is geen automatische vrijgave van de zending.</string>
     <string name="ui_pl_new">Nieuwe picklist</string>
     <string name="ui_pl_error">Inlezen of controleren mislukt. Bekijk de bron en probeer opnieuw.</string>
-    <string name="ui_pl_camera_denied">Camera niet beschikbaar. Je kunt ook een PDF of foto kiezen.</string>
+    <string name="ui_pl_camera_denied">Camera niet beschikbaar.</string>
     <string name="ui_pl_expected">Verwacht: %1$d producten</string>
     <string name="ui_pl_fixed_count">Het aantal komt uit de picklist. Pas de bronregels aan vóór je de dozen scant.</string>
     <string name="ui_pl_identity_missing">Artikel of vervaldatum niet vastgesteld. Controleer de productcode; alleen een lot is onvoldoende.</string>

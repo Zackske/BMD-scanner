@@ -1,0 +1,15 @@
+<resources>
+    <string name="ui_shot_batch">新增 %1$d · 列表中 %2$d</string>
+    <string name="ui_shot_duplicate">序列号重复</string>
+    <string name="ui_shot_none">未找到 BMD 代码</string>
+    <string name="ui_shot_verify">请核对数量</string>
+    <string name="ui_shot_add">添加</string>
+    <string name="ui_shot_choose">选择 One-Shot 或 Live</string>
+    <string name="ui_shot_hold">请保持稳定 · 正在扫描…</string>
+    <string name="ui_shot_reading">已拍照 · 正在读取代码…</string>
+    <string name="ui_shot_restart">重新计数</string>
+    <string name="ui_shot_zoom">放大</string>
+    <string name="ui_shot_full">显示完整照片</string>
+    <string name="ui_shot_gestures">双指捏合或轻点两次缩放，拖动平移。</string>
+    <string name="ui_shot_focus">已选择对焦点 · 5 s</string>
+</resources>

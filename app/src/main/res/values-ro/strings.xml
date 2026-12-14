@@ -269,7 +269,7 @@
     <string name="ui_pl_no_auto" formatted="false">Un total egal nu autorizează automat expedierea.</string>
     <string name="ui_pl_new" formatted="false">Listă de pregătire nouă</string>
     <string name="ui_pl_error" formatted="false">Citirea sau verificarea a eșuat. Verifică sursa și încearcă din nou.</string>
-    <string name="ui_pl_camera_denied" formatted="false">Camera nu este disponibilă. Poți alege și un PDF sau o fotografie.</string>
+    <string name="ui_pl_camera_denied" formatted="false">Camera nu este disponibilă.</string>
     <string name="ui_pl_expected" formatted="false">Așteptat: %1$d produse</string>
     <string name="ui_pl_fixed_count" formatted="false">Lista de pregătire stabilește numărul. Editează liniile înainte de scanarea cutiilor.</string>
     <string name="ui_pl_identity_missing" formatted="false">Articol sau expirare necunoscută. Verifică codul produsului; lotul singur nu este suficient.</string>

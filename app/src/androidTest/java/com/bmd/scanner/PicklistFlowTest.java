@@ -25,6 +25,66 @@ public class PicklistFlowTest {
         File file=new File(DeviceSupport.context().getCacheDir(),"anonymous-shipment-columns.pdf");PdfDocument pdf=new PdfDocument();PdfDocument.Page page=pdf.startPage(new PdfDocument.PageInfo.Builder(595,842,1).create());Canvas c=page.getCanvas();c.drawColor(Color.WHITE);Paint p=new Paint(3);p.setColor(Color.BLACK);p.setTextSize(17);c.drawText("Picklist - test fixture",40,65,p);p.setTextSize(12);c.drawText("Order 20260488",40,95,p);p.setTextSize(10);c.drawText("Part ID",40,260,p);c.drawText("Description",112,260,p);c.drawText("Backorder",305,260,p);c.drawText("Enclosed",371,260,p);c.drawText("Lot Number",423,260,p);c.drawText("Exp Date",510,260,p);
         for(int n=0;n<7;n++){int y=282+n*22;c.drawText(ARTICLES[n],40,y,p);c.drawText("Protege DEB PTCA Cath.",112,y,p);c.drawText("0",335,y,p);c.drawText(Integer.toString(COUNTS[n]),393,y,p);c.drawText(LOTS[n],423,y,p);c.drawText(DATES[n],510,y,p);}c.drawText("Total",305,480,p);c.drawText("0",335,480,p);c.drawText("28",393,480,p);c.drawText("Page 1 of 1",490,805,p);pdf.finishPage(page);try(OutputStream out=new FileOutputStream(file)){pdf.writeTo(out);}pdf.close();return file;
     }
+    @Test public void cameraOnlyShutterFitsOverPreviewAndCapturesAnotherPage()throws Exception{
+        Context context=DeviceSupport.context();
+        PicklistJob job=PicklistJob.create(context);
+        job.save();
+        Intent launch=new Intent(context,PicklistActivity.class).putExtra("language","nl")
+            .putExtra("picklistJob",job.directory.getPath());
+        try(ActivityScenario<PicklistActivity> scene=ActivityScenario.launch(launch)){
+            waitForPage(scene,a->DeviceSupport.get(a,"camera")!=null);
+            scene.onActivity(a->{
+                checkFinder(a);
+                // Supply a distinct first page since the emulator camera is static.
+                a.data=PicklistData.parse(Collections.singletonList(new PicklistData.Page(
+                    Arrays.asList("Order 12345678","Page 1 of 2"),"first-page")));
+                a.reviewPage();
+                assertTrue(DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-add-page").performClick());
+            });
+            waitForPage(scene,a->DeviceSupport.get(a,"camera")!=null&&
+                ((androidx.camera.view.PreviewView)DeviceSupport.get(a,"preview")).getPreviewStreamState().getValue()
+                    ==androidx.camera.view.PreviewView.StreamState.STREAMING);
+            scene.onActivity(a->{
+                checkFinder(a);
+                assertTrue(DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-photo").performClick());
+            });
+            waitForPage(scene,a->DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-review")!=null);
+            scene.onActivity(a->{
+                assertEquals(2,a.data.pages.size());
+                assertEquals("first-page",a.data.pages.get(0).digest);
+                assertFalse(a.job.confirmed);
+                assertEquals(1,a.job.directory.listFiles(f->f.getName().endsWith(".jpg")&&f.length()>0).length);
+            });
+        }
+    }
+
+    private static void waitForPage(ActivityScenario<PicklistActivity> scene,
+                                    java.util.function.Predicate<PicklistActivity> condition)throws Exception{
+        boolean[] ready={false};
+        for(int i=0;i<450;i++){
+            scene.onActivity(a->ready[0]=condition.test(a));
+            if(ready[0])return;
+            Thread.sleep(100);
+        }
+        fail("Picklist page did not reach expected state");
+    }
+
+    private static void checkFinder(PicklistActivity a){
+        android.view.View root=a.getWindow().getDecorView();
+        assertNull(DeviceSupport.tag(root,"picklist-import"));
+        android.view.View button=DeviceSupport.tag(root,"picklist-photo");
+        android.view.View preview=DeviceSupport.tag(root,"picklist-preview");
+        assertEquals(a.s("pl_photo"),button.getContentDescription());
+        assertTrue(button.isClickable());
+        Rect photo=new Rect(),camera=new Rect();
+        assertTrue(button.getGlobalVisibleRect(photo));
+        assertTrue(preview.getGlobalVisibleRect(camera));
+        assertEquals(button.getHeight(),photo.height());
+        assertEquals(button.getWidth(),photo.width());
+        assertTrue(camera.contains(photo));
+        assertTrue(camera.height()>root.getHeight()*.6);
+    }
+
     private static void verifiedShot(ActivityScenario<PicklistActivity> scene,String name)throws Exception{
         for(int attempt=0;attempt<3;attempt++){
             DeviceSupport.shot(scene,name);File file=new File(DeviceSupport.context().getExternalFilesDir(null),"screenshots/"+name+".png");Bitmap image=BitmapFactory.decodeFile(file.getPath());Set<Integer> colours=new HashSet<>();for(int y=image.getHeight()/5;y<image.getHeight()*4/5;y+=8)for(int x=image.getWidth()/10;x<image.getWidth()*9/10;x+=8)colours.add(image.getPixel(x,y));image.recycle();if(colours.size()>20)return;scene.onActivity(a->a.getWindow().getDecorView().invalidate());Thread.sleep(600);
@@ -32,9 +92,30 @@ public class PicklistFlowTest {
     }
     @Test public void realPdfOcrRecognizesSevenLotsAndRequiresHumanConfirmation()throws Exception{
         PicklistData data=PicklistData.parse(PicklistReader.read(DeviceSupport.context(),fixture(),"application/pdf"));assertEquals("OCR must preserve all table rows",7,data.rows.size());assertEquals(28,data.total());assertTrue(data.consistent());for(int n=0;n<7;n++){assertEquals(ARTICLES[n],data.rows.get(n).article);assertEquals(LOTS[n],data.rows.get(n).lot);assertEquals(COUNTS[n],data.rows.get(n).quantity);}
-        PicklistJob job=PicklistJob.create(DeviceSupport.context());job.save();File source=new File(job.directory,"test-source.pdf");java.nio.file.Files.copy(fixture().toPath(),source.toPath());android.net.Uri sourceUri=androidx.core.content.FileProvider.getUriForFile(DeviceSupport.context(),DeviceSupport.context().getPackageName()+".provider",source);
-        try(ActivityScenario<PicklistActivity> scene=ActivityScenario.launch(new Intent(DeviceSupport.context(),PicklistActivity.class).putExtra("language","nl").putExtra("picklistJob",job.directory.getPath()))){scene.onActivity(a->a.importDocuments(Collections.singletonList(sourceUri)));long deadline=android.os.SystemClock.elapsedRealtime()+90000;java.util.concurrent.atomic.AtomicBoolean loaded=new java.util.concurrent.atomic.AtomicBoolean();while(android.os.SystemClock.elapsedRealtime()<deadline){scene.onActivity(a->loaded.set(a.data.rows.size()==7&&DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-review")!=null));if(loaded.get())break;Thread.sleep(200);}assertTrue("Imported PDF must reach native review",loaded.get());verifiedShot(scene,"build46-picklist-review-nl");scene.onActivity(a->{assertNotNull(DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-review"));DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-next").performClick();assertNull(DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-total"));((CheckBox)DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-ack")).setChecked(true);DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-next").performClick();assertEquals("28",((TextView)DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-total")).getText().toString());});verifiedShot(scene,"build46-picklist-count-28");android.app.Instrumentation inst=InstrumentationRegistry.getInstrumentation();android.app.Instrumentation.ActivityMonitor monitor=inst.addMonitor(BoxScanActivity.class.getName(),null,false);android.app.Activity child=null;PicklistActivity[] parent={null};
-            try{scene.onActivity(a->{parent[0]=a;DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-next").performClick();});DeviceSupport.dismissLauncherAnr();androidx.test.uiautomator.UiObject2 packing=androidx.test.uiautomator.UiDevice.getInstance(inst).wait(androidx.test.uiautomator.Until.findObject(androidx.test.uiautomator.By.desc("In de doos")),10000);assertNotNull("The packing popup must be visible before choosing a carton",packing);packing.click();child=monitor.waitForActivityWithTimeout(20000);assertNotNull("Confirmed picklist must start the first carton",child);BoxScanActivity box=(BoxScanActivity)child;java.util.concurrent.atomic.AtomicBoolean bound=new java.util.concurrent.atomic.AtomicBoolean();long end=android.os.SystemClock.elapsedRealtime()+30000;while(android.os.SystemClock.elapsedRealtime()<end){inst.runOnMainSync(()->{androidx.camera.lifecycle.ProcessCameraProvider provider=(androidx.camera.lifecycle.ProcessCameraProvider)DeviceSupport.get(box,"provider");androidx.camera.core.ImageCapture camera=(androidx.camera.core.ImageCapture)DeviceSupport.get(box,"capture");bound.set(provider!=null&&camera!=null&&provider.isBound(camera));});if(bound.get())break;Thread.sleep(150);}assertTrue("Product camera must bind",bound.get());inst.runOnMainSync(parent[0]::finish);inst.waitForIdleSync();inst.runOnMainSync(()->{assertEquals(28,box.session.expected);try{assertNotNull("Parent lifecycle must not overwrite the new carton link",PicklistJob.load(DeviceSupport.context(),job.directory.getPath()).cartons.get(0));}catch(Exception error){throw new AssertionError(error);}androidx.camera.lifecycle.ProcessCameraProvider provider=(androidx.camera.lifecycle.ProcessCameraProvider)DeviceSupport.get(box,"provider");assertTrue("Closing document camera must not unbind product camera",provider.isBound((androidx.camera.core.ImageCapture)DeviceSupport.get(box,"capture")));});DeviceSupport.shot(null,"build46-first-carton-markers");}finally{if(child!=null){android.app.Activity close=child;inst.runOnMainSync(close::finish);}inst.removeMonitor(monitor);}}
+        PicklistJob job=PicklistJob.create(DeviceSupport.context());job.save();File source=new File(job.directory,"test-source.pdf");java.nio.file.Files.copy(fixture().toPath(),source.toPath());
+        try(ActivityScenario<PicklistActivity> scene=ActivityScenario.launch(new Intent(DeviceSupport.context(),PicklistActivity.class).putExtra("language","nl").putExtra("picklistJob",job.directory.getPath()))){scene.onActivity(a->a.readPage(source,"application/pdf"));long deadline=android.os.SystemClock.elapsedRealtime()+90000;java.util.concurrent.atomic.AtomicBoolean loaded=new java.util.concurrent.atomic.AtomicBoolean();while(android.os.SystemClock.elapsedRealtime()<deadline){scene.onActivity(a->loaded.set(a.data.rows.size()==7&&DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-review")!=null));if(loaded.get())break;Thread.sleep(200);}assertTrue("OCR fixture must reach native review",loaded.get());verifiedShot(scene,"build46-picklist-review-nl");scene.onActivity(a->{assertNotNull(DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-review"));DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-next").performClick();assertNull(DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-total"));((CheckBox)DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-ack")).setChecked(true);DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-next").performClick();assertEquals("28",((TextView)DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-total")).getText().toString());});verifiedShot(scene,"build46-picklist-count-28");android.app.Instrumentation inst=InstrumentationRegistry.getInstrumentation();android.app.Instrumentation.ActivityMonitor monitor=inst.addMonitor(BoxScanActivity.class.getName(),null,false);android.app.Activity child=null;
+            android.app.Instrumentation.ActivityMonitor products=inst.addMonitor(GenericScanActivity.class.getName(),null,false);
+            GenericScanActivity[] scanner={null};
+            PicklistActivity[] parent={null};
+            try{scene.onActivity(a->{parent[0]=a;DeviceSupport.tag(a.getWindow().getDecorView(),"picklist-next").performClick();});DeviceSupport.dismissLauncherAnr();androidx.test.uiautomator.UiObject2 packing=androidx.test.uiautomator.UiDevice.getInstance(inst).wait(androidx.test.uiautomator.Until.findObject(androidx.test.uiautomator.By.desc("In de doos")),10000);assertNotNull("The packing popup must be visible before choosing a carton",packing);packing.click();child=monitor.waitForActivityWithTimeout(20000);assertNotNull("Confirmed picklist must start the first carton",child);BoxScanActivity box=(BoxScanActivity)child;
+                scanner[0]=(GenericScanActivity)products.waitForActivityWithTimeout(20000);
+                assertNotNull("Carton must open integrated scanner",scanner[0]);
+                java.util.concurrent.atomic.AtomicBoolean bound=new java.util.concurrent.atomic.AtomicBoolean();long end=android.os.SystemClock.elapsedRealtime()+30000;while(android.os.SystemClock.elapsedRealtime()<end){inst.runOnMainSync(()->bound.set(productStreamReady(scanner[0])));if(bound.get())break;Thread.sleep(150);}assertTrue("Product camera must bind",bound.get());inst.runOnMainSync(parent[0]::finish);inst.waitForIdleSync();inst.runOnMainSync(()->{assertEquals(28,box.session.expected);try{assertNotNull("Parent lifecycle must not overwrite the new carton link",PicklistJob.load(DeviceSupport.context(),job.directory.getPath()).cartons.get(0));}catch(Exception error){throw new AssertionError(error);}assertTrue("Closing document camera must not unbind product camera",productStreamReady(scanner[0]));});DeviceSupport.shot(null,"build46-first-carton-markers");}finally{
+                if(scanner[0]!=null)inst.runOnMainSync(scanner[0]::finish);
+                if(child!=null){android.app.Activity close=child;inst.runOnMainSync(close::finish);}
+                inst.removeMonitor(products);
+                inst.removeMonitor(monitor);
+            }
+        }
+    }
+
+    private static boolean productStreamReady(GenericScanActivity a){
+        androidx.camera.lifecycle.ProcessCameraProvider provider=(androidx.camera.lifecycle.ProcessCameraProvider)DeviceSupport.get(a,"provider");
+        androidx.camera.core.UseCase capture=(androidx.camera.core.UseCase)DeviceSupport.get(a,"photoCapture");
+        if(capture==null)capture=(androidx.camera.core.UseCase)DeviceSupport.get(a,"analysis");
+        androidx.camera.view.PreviewView preview=(androidx.camera.view.PreviewView)DeviceSupport.get(a,"preview");
+        return provider!=null&&capture!=null&&provider.isBound(capture)&&
+                preview.getPreviewStreamState().getValue()==androidx.camera.view.PreviewView.StreamState.STREAMING;
     }
     private void reviewAndCapacityForTheme(String theme)throws Exception{
         for(String language:MainActivity.LANGS){DeviceSupport.context().getSharedPreferences("MainActivity",0).edit().putString("colourTheme",theme).commit();PicklistJob job=PicklistJob.create(DeviceSupport.context());job.rows.add(new PicklistData.Row("PRO2020","2610129","2028-04-15",556,false));job.save();

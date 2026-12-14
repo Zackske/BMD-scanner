@@ -50,7 +50,7 @@
     <string name="ui_pl_no_auto">A matching total does not automatically release the shipment.</string>
     <string name="ui_pl_new">New picklist</string>
     <string name="ui_pl_error">Reading or checking failed. Inspect the source and retry.</string>
-    <string name="ui_pl_camera_denied">Camera unavailable. You can also choose a PDF or photo.</string>
+    <string name="ui_pl_camera_denied">Camera unavailable.</string>
     <string name="ui_pl_expected">Expected: %1$d products</string>
     <string name="ui_pl_fixed_count">The picklist determines the count. Edit its lines before scanning cartons.</string>
     <string name="ui_pl_identity_missing">Article or expiry unknown. Check the product code; a lot alone is insufficient.</string>

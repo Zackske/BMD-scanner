@@ -36,6 +36,7 @@ final class GenericCodeReader {
             }
             float[] mapped=CodeFocusPoint.map(x,y,rotation,crop.left,crop.top,crop.width(),crop.height(),image.getWidth(),image.getHeight());
             float distance=(x/width-.5f)*(x/width-.5f)+(y/height-.5f)*(y/height-.5f);
+            if(code.getFormat()==BarcodeReader.Format.DATA_MATRIX){distance-=1f;if(code.getError()!=null)distance-=1f;}
             if(mapped!=null&&distance<best){best=distance;focus=mapped;}
         }
         // Locations with decoding errors can guide focus, but are never reported as read codes.

@@ -1,0 +1,15 @@
+<resources>
+    <string name="ui_shot_batch">%1$d yeni · %2$d listede</string>
+    <string name="ui_shot_duplicate">Yinelenen seri numarası</string>
+    <string name="ui_shot_none">BMD kodu bulunamadı</string>
+    <string name="ui_shot_verify">Adedi kontrol edin</string>
+    <string name="ui_shot_add">Ekle</string>
+    <string name="ui_shot_choose">One-Shot veya Live seçin</string>
+    <string name="ui_shot_hold">Sabit tutun · Taranıyor…</string>
+    <string name="ui_shot_reading">Fotoğraf çekildi · Kodlar okunuyor…</string>
+    <string name="ui_shot_restart">Sayımı yeniden başlat</string>
+    <string name="ui_shot_zoom">Yakınlaştır</string>
+    <string name="ui_shot_full">Fotoğrafın tamamını göster</string>
+    <string name="ui_shot_gestures">Yakınlaştırmak için iki parmağınızı kullanın veya iki kez dokunun. Taşımak için sürükleyin.</string>
+    <string name="ui_shot_focus">Odak noktası seçildi · 5 s</string>
+</resources>

@@ -50,7 +50,7 @@
     <string name="ui_pl_no_auto">Un total correcto no autoriza automáticamente el envío.</string>
     <string name="ui_pl_new">Nueva lista</string>
     <string name="ui_pl_error">Error al leer o revisar. Comprueba el origen y reintenta.</string>
-    <string name="ui_pl_camera_denied">Cámara no disponible. Puedes elegir PDF o foto.</string>
+    <string name="ui_pl_camera_denied">Cámara no disponible.</string>
     <string name="ui_pl_expected">Esperados: %1$d productos</string>
     <string name="ui_pl_fixed_count">La lista determina la cantidad. Edita las líneas antes de escanear cajas.</string>
     <string name="ui_pl_identity_missing">Artículo o caducidad desconocidos. Revisa el código; el lote no basta.</string>

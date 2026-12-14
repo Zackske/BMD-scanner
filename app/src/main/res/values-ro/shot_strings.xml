@@ -1,0 +1,15 @@
+<resources>
+    <string name="ui_shot_batch">%1$d noi · %2$d în listă</string>
+    <string name="ui_shot_duplicate">Număr de serie duplicat</string>
+    <string name="ui_shot_none">Nu s-au găsit coduri BMD</string>
+    <string name="ui_shot_verify">Verifică numărul de produse</string>
+    <string name="ui_shot_add">Adaugă</string>
+    <string name="ui_shot_choose">Alege One-Shot sau Live</string>
+    <string name="ui_shot_hold">Ține nemișcat · Scanare…</string>
+    <string name="ui_shot_reading">Fotografie făcută · Citire coduri…</string>
+    <string name="ui_shot_restart">Reia numărătoarea</string>
+    <string name="ui_shot_zoom">Mărește</string>
+    <string name="ui_shot_full">Arată fotografia completă</string>
+    <string name="ui_shot_gestures">Folosește două degete sau atinge de două ori pentru zoom. Trage pentru a deplasa.</string>
+    <string name="ui_shot_focus">Punct de focalizare selectat · 5 s</string>
+</resources>

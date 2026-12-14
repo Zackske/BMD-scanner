@@ -1,0 +1,15 @@
+<resources>
+    <string name="ui_shot_batch">%1$d novos · %2$d na lista</string>
+    <string name="ui_shot_duplicate">Número de série duplicado</string>
+    <string name="ui_shot_none">Nenhum código BMD detetado</string>
+    <string name="ui_shot_verify">Verifique a quantidade</string>
+    <string name="ui_shot_add">Adicionar</string>
+    <string name="ui_shot_choose">Escolha One-Shot ou Live</string>
+    <string name="ui_shot_hold">Não se mexa · A ler códigos…</string>
+    <string name="ui_shot_reading">Foto tirada · A ler códigos…</string>
+    <string name="ui_shot_restart">Reiniciar contagem</string>
+    <string name="ui_shot_zoom">Ampliar</string>
+    <string name="ui_shot_full">Ver foto completa</string>
+    <string name="ui_shot_gestures">Use dois dedos ou toque duas vezes para ampliar. Arraste para mover.</string>
+    <string name="ui_shot_focus">Ponto de focagem selecionado · 5 s</string>
+</resources>

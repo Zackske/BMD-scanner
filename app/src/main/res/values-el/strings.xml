@@ -269,7 +269,7 @@
     <string name="ui_pl_no_auto" formatted="false">Η συμφωνία του συνόλου δεν εγκρίνει αυτόματα την αποστολή.</string>
     <string name="ui_pl_new" formatted="false">Νέα λίστα συλλογής</string>
     <string name="ui_pl_error" formatted="false">Η ανάγνωση ή ο έλεγχος απέτυχε. Ελέγξτε την πηγή και δοκιμάστε ξανά.</string>
-    <string name="ui_pl_camera_denied" formatted="false">Η κάμερα δεν είναι διαθέσιμη. Μπορείτε επίσης να επιλέξετε PDF ή φωτογραφία.</string>
+    <string name="ui_pl_camera_denied" formatted="false">Η κάμερα δεν είναι διαθέσιμη.</string>
     <string name="ui_pl_expected" formatted="false">Αναμένονται: %1$d προϊόντα</string>
     <string name="ui_pl_fixed_count" formatted="false">Ο αριθμός καθορίζεται από τη λίστα συλλογής. Επεξεργαστείτε τις γραμμές της πριν σαρώσετε κουτιά.</string>
     <string name="ui_pl_identity_missing" formatted="false">Άγνωστος κωδικός είδους ή ημερομηνία λήξης. Ελέγξτε τον κώδικα προϊόντος· η παρτίδα από μόνη της δεν αρκεί.</string>

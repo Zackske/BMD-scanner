@@ -35,12 +35,16 @@ public class PicklistActivity extends AppCompatActivity {
     private ProcessCameraProvider provider;private Preview previewUseCase;private ImageCapture camera;private PreviewView preview;
     private LinearLayout root,body;private TextView message;private String screen="capture";private boolean busy,destroyed,reviewAcknowledged;
     private Toast currentToast;private File exportFile;private final ProductCatalog lotColours=new ProductCatalog();
-    private final ActivityResultLauncher<String> permission=registerForActivityResult(new ActivityResultContracts.RequestPermission(),ok->{if(ok)capturePage();else toast(s("pl_camera_denied"));});
-    private final ActivityResultLauncher<String[]> documents=registerForActivityResult(new ActivityResultContracts.OpenMultipleDocuments(),uris->{if(!uris.isEmpty())importDocuments(uris);});
+    private final ActivityResultLauncher<String> permission=registerForActivityResult(
+        new ActivityResultContracts.RequestPermission(),ok->{
+            if(destroyed||!screen.equals("capture"))return;
+            if(ok)bindPageCamera();
+            else message.setText(s("permission"));
+        });
     private final ActivityResultLauncher<Intent> scan=registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),r->{try{job=PicklistJob.load(this,job.directory.getPath());dashboard();}catch(Exception e){fail(e);}});
     private final ActivityResultLauncher<String> save=registerForActivityResult(new ActivityResultContracts.CreateDocument("application/zip"),uri->{if(uri!=null&&exportFile!=null)worker.execute(()->{try(InputStream in=new FileInputStream(exportFile);OutputStream out=getContentResolver().openOutputStream(uri)){if(out==null)throw new IOException();transfer(in,out);runOnUiThread(()->toast(s("saved")));}catch(Exception e){fail(e);}});});
     @Override public void onCreate(Bundle state){ThemeSkin.prepare(this);super.onCreate(state);skin=ThemeSkin.active;language=getIntent().getStringExtra("language");if(language==null)language="nl";Configuration cfg=new Configuration(getResources().getConfiguration());cfg.setLocale(Locale.forLanguageTag(language));words=createConfigurationContext(cfg);LocaleUi.apply(this,language);setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);WindowCompat.setDecorFitsSystemWindows(getWindow(),false);ThemeSkin.window(this);if(state!=null&&state.getString("exportFile")!=null){File saved=new File(state.getString("exportFile"));try{if(saved.isFile()&&new File(getCacheDir(),"exports").getCanonicalFile().equals(saved.getCanonicalFile().getParentFile()))exportFile=saved;}catch(IOException ignored){}}
-        getOnBackPressedDispatcher().addCallback(this,new androidx.activity.OnBackPressedCallback(true){@Override public void handleOnBackPressed(){if(busy)return;if(screen.equals("review"))capturePage();else if(screen.equals("count"))reviewPage();else finish();}});
+        getOnBackPressedDispatcher().addCallback(this,new androidx.activity.OnBackPressedCallback(true){@Override public void handleOnBackPressed(){if(busy)return;if(screen.equals("review"))capturePage();else if(screen.equals("count"))reviewPage();else if(screen.equals("capture")&&!data.pages.isEmpty()){replacementPage=-1;saveDraft();reviewPage();}else finish();}});
         try{String path=state==null?getIntent().getStringExtra("picklistJob"):state.getString("job");boolean fresh=state==null&&getIntent().getBooleanExtra("newControl",false);if(path==null&&!fresh)path=getPreferences(0).getString("lastJob",null);if(path!=null){job=PicklistJob.load(this,path);restoreDraft();}else{job=PicklistJob.create(this);job.controlMode="picking".equals(getIntent().getStringExtra("controlMode"))?"picking":"final";job.captureMode=job.isPicking()?"stack":"box";job.save();}getPreferences(0).edit().putString("lastJob",job.directory.getPath()).apply();
             if(job.confirmed)dashboard();else if(state!=null&&state.getString("screen","").equals("count"))countPage();else if(!data.rows.isEmpty())reviewPage();else capturePage();
         }catch(Exception e){try{job=PicklistJob.create(this);job.controlMode="picking".equals(getIntent().getStringExtra("controlMode"))?"picking":"final";job.captureMode=job.isPicking()?"stack":"box";job.save();capturePage();}catch(Exception ignored){finish();}}
@@ -56,26 +60,192 @@ public class PicklistActivity extends AppCompatActivity {
         MenuHeader header=new MenuHeader(this,heading,s("back"),()->{if(!busy)getOnBackPressedDispatcher().onBackPressed();});
         if(page.equals("capture"))header.compact();header.title.setTag("picklist-heading");if(getIntent().hasExtra("orderDossierId"))try{header.setSubtitle(OrderDossier.load(this,getIntent().getStringExtra("orderDossierId")).data.getString("reference"));}catch(Exception error){fail(error);}root.addView(header,new LinearLayout.LayoutParams(-1,-2));
 
-        TextView badge=text(s("pl_step",step,s(step==2?"pl_picklist":step==3?"wizard_count":"pl_products")),14,true);badge.setGravity(Gravity.CENTER);badge.setBackground(surface());root.addView(badge,new LinearLayout.LayoutParams(-1,dp(34)));gap(root,6);
+        if(!page.equals("capture")){
+            TextView badge=text(s("pl_step",step,s(step==2?"pl_picklist":step==3?"wizard_count":"pl_products")),14,true);badge.setGravity(Gravity.CENTER);badge.setBackground(surface());root.addView(badge,new LinearLayout.LayoutParams(-1,dp(34)));gap(root,6);
+        }
         LinearLayout progress=new LinearLayout(this);progress.setGravity(Gravity.CENTER_VERTICAL);String[] keys={"wizard_type","pl_picklist_short","wizard_count","pl_products"};for(int n=0;n<4;n++){
             final int position=n+1;LinearLayout cell=column();cell.setGravity(Gravity.CENTER);View dot=new View(this){final Paint p=new Paint(3);@Override protected void onDraw(Canvas c){float x=getWidth()/2f,y=getHeight()/2f,r=dp(7);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1.5f));p.setColor(position<=step?skin.accent:skin.secondary);c.drawCircle(x,y,r,p);if(position<step){Path check=new Path();check.moveTo(x-r*.5f,y);check.lineTo(x-r*.05f,y+r*.35f);check.lineTo(x+r*.55f,y-r*.4f);c.drawPath(check,p);}else if(position==step){p.setStyle(Paint.Style.FILL);c.drawCircle(x,y,r*.45f,p);}}};cell.addView(dot,new LinearLayout.LayoutParams(dp(20),dp(20)));
             TextView label=text(s(keys[n]),11,n+1==step);label.setPadding(0,0,0,0);label.setTextColor(n+1<=step?skin.accent:skin.secondary);label.setGravity(Gravity.CENTER);label.setMaxLines(1);label.setAutoSizeTextTypeUniformWithConfiguration(8,11,1,android.util.TypedValue.COMPLEX_UNIT_SP);label.setTag("picklist-progress-"+n);cell.addView(label,new LinearLayout.LayoutParams(-1,dp(18)));progress.addView(cell,new LinearLayout.LayoutParams(0,dp(40),1));
         }root.addView(progress,new LinearLayout.LayoutParams(-1,dp(44)));
+        if(page.equals("capture"))return;
         message=text("",13,false);message.setTextColor(skin.secondary);message.setGravity(Gravity.CENTER);root.addView(message,new LinearLayout.LayoutParams(-1,-2));body=column();body.setTag("picklist-"+page);ScrollView scroll=new ScrollView(this);scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
     }
     private void footer(String label,Runnable run){gap(root,8);TextView next=action(label,run,true);next.setTag("picklist-next");root.addView(next,new LinearLayout.LayoutParams(-1,-2));}
     private void info(String value){TextView t=text(value,14,false);t.setGravity(Gravity.CENTER);body.addView(t);}
-    private void capturePage(){base("capture",s("pl_capture"),2);message.setText(s("pl_frame"));int index=root.getChildCount()-1;root.removeViewAt(index);FrameLayout cameraFrame=new FrameLayout(this);cameraFrame.setBackground(surface());preview=new PreviewView(this);preview.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);cameraFrame.addView(preview,new FrameLayout.LayoutParams(-1,-1));root.addView(cameraFrame,new LinearLayout.LayoutParams(-1,0,1));
-        TextView pages=text(s("pl_pages",data.pages.size()),13,false);pages.setGravity(Gravity.CENTER);root.addView(pages);LinearLayout controls=new LinearLayout(this);TextView photo=action("◉  "+s("pl_photo"),this::takePhoto,true);photo.setTag("picklist-photo");controls.addView(photo,new LinearLayout.LayoutParams(0,dp(54),1));TextView pdf=action(s("pl_pdf"),()->documents.launch(new String[]{"application/pdf","image/*"}),false);pdf.setTag("picklist-import");LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(0,dp(54),.7f);pp.leftMargin=dp(8);controls.addView(pdf,pp);root.addView(controls);if(!data.pages.isEmpty())footer(s("pl_review"),this::reviewPage);
-        if(ContextCompat.checkSelfPermission(this,Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED){ListenableFuture<ProcessCameraProvider> f=ProcessCameraProvider.getInstance(this);f.addListener(()->{if(destroyed||!screen.equals("capture"))return;try{provider=f.get();stopCamera();Preview live=new Preview.Builder().build();previewUseCase=live;camera=new ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY).build();live.setSurfaceProvider(preview.getSurfaceProvider());provider.bindToLifecycle(this,CameraSelector.DEFAULT_BACK_CAMERA,live,camera);}catch(Exception e){message.setText(s("pl_camera_denied"));}},ContextCompat.getMainExecutor(this));}else permission.launch(Manifest.permission.CAMERA);
+    private void capturePage(){
+        base("capture",s("pl_capture"),2);
+        FrameLayout finder=new FrameLayout(this);
+        finder.setTag("picklist-capture");
+        finder.setBackground(surface());
+        finder.setClipToOutline(true);
+        LinearLayout.LayoutParams area=new LinearLayout.LayoutParams(-1,0,1);
+        area.topMargin=dp(8);
+        root.addView(finder,area);
+        preview=new PreviewView(this);
+        preview.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);
+        preview.setScaleType(PreviewView.ScaleType.FILL_CENTER);
+        preview.setTag("picklist-preview");
+        finder.addView(preview,new FrameLayout.LayoutParams(-1,-1));
+
+        // Keep the guide and controls out of the saved page.
+        finder.addView(new PageGuide(),new FrameLayout.LayoutParams(-1,-1));
+        message=text(captureHint(),14,true);
+        message.setTag("picklist-hint");
+        message.setGravity(Gravity.CENTER);
+        message.setTextColor(Color.WHITE);
+        message.setMaxLines(2);
+        message.setPadding(dp(8),0,dp(8),0);
+        message.setAutoSizeTextTypeUniformWithConfiguration(10,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        message.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        finder.addView(message,new FrameLayout.LayoutParams(-1,dp(44),Gravity.TOP));
+
+        final int ink=0xff002239;
+        LinearLayout shutter=new LinearLayout(this);
+        shutter.setTag("picklist-photo");
+        shutter.setGravity(Gravity.CENTER);
+        shutter.setPadding(dp(12),0,dp(12),0);
+        shutter.setContentDescription(s("pl_photo"));
+        shutter.setFocusable(true);
+        shutter.setElevation(dp(5));
+        int accent=skin==ThemeSkin.LIGHT?0xff33d4ec:skin.accent;
+        GradientDrawable face=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{Color.WHITE,accent});
+        face.setCornerRadius(dp(30));
+        face.setStroke(dp(1),0xe6ffffff);
+        shutter.setBackground(new android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(0x44002239),face,null));
+        shutter.addView(new UiArt.Icon(this,"camera",ink,true),new LinearLayout.LayoutParams(dp(26),dp(26)));
+        TextView label=text(s("pl_photo"),18,true);
+        label.setTextColor(ink);
+        label.setPaddingRelative(dp(8),0,0,0);
+        label.setMaxLines(2);
+        label.setGravity(Gravity.CENTER);
+        label.setAutoSizeTextTypeUniformWithConfiguration(11,18,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        shutter.addView(label,new LinearLayout.LayoutParams(-2,-1));
+        FrameLayout.LayoutParams position=new FrameLayout.LayoutParams(
+            Math.min(dp(232),getResources().getDisplayMetrics().widthPixels-dp(56)),dp(54),Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
+        position.bottomMargin=dp(16);
+        finder.addView(shutter,position);
+        shutter.setOnClickListener(v->{
+            if(busy)return;
+            if(!hasCameraPermission())permission.launch(Manifest.permission.CAMERA);
+            else if(camera==null)bindPageCamera();
+            else takePhoto();
+        });
+        if(hasCameraPermission())bindPageCamera();
+        else permission.launch(Manifest.permission.CAMERA);
     }
-    private void takePhoto(){if(camera==null){toast(s("pl_camera_denied"));return;}busy=true;message.setText(s("pl_reading"));File file=new File(job.directory,"page-"+UUID.randomUUID()+".jpg");camera.takePicture(new ImageCapture.OutputFileOptions.Builder(file).build(),ContextCompat.getMainExecutor(this),new ImageCapture.OnImageSavedCallback(){public void onImageSaved(ImageCapture.OutputFileResults r){readFiles(Collections.singletonList(file),Collections.singletonList("image/jpeg"));}public void onError(ImageCaptureException e){busy=false;fail(e);}});}
-    void importDocuments(List<Uri> uris){busy=true;message.setText(s("pl_reading"));worker.execute(()->{List<File> files=new ArrayList<>();List<String> types=new ArrayList<>();try{for(Uri uri:uris){String type=getContentResolver().getType(uri);if(type==null)throw new IOException("Mime");if(!type.equals("application/pdf")&&!type.startsWith("image/"))throw new IOException("Mime");File file=new File(job.directory,"source-"+UUID.randomUUID()+(type.equals("application/pdf")?".pdf":".jpg"));try(InputStream in=getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(file)){if(in==null)throw new IOException();transferLimited(in,out);}files.add(file);types.add(type);}readOnWorker(files,types);}catch(Exception e){busy=false;fail(e);}});}
-    private void readFiles(List<File> files,List<String> types){worker.execute(()->readOnWorker(files,types));}
-    private void readOnWorker(List<File> files,List<String> types){try{String scanDate=java.time.LocalDate.now().toString();List<PicklistData.Page> incoming=new ArrayList<>();for(int i=0;i<files.size();i++)incoming.addAll(PicklistReader.read(this,files.get(i),types.get(i)));PicklistData next=PicklistRevision.apply(data,incoming,replacementPage);replacementPage=-1;runOnUiThread(()->{if(destroyed)return;busy=false;data=next;if(job.scannedDate.isEmpty()&&!incoming.isEmpty())job.scannedDate=scanDate;reviewAcknowledged=false;saveDraft();reviewPage();});}catch(Exception e){busy=false;fail(e);}}
+
+    private String captureHint(){
+        if(replacementPage>=0)return s("gc_retake_page")+" · "+(replacementPage+1);
+        return data.pages.isEmpty()?s("pl_frame"):s("pl_pages",data.pages.size());
+    }
+
+    private final class PageGuide extends View {
+        private final Paint pen=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path brackets=new Path();
+        private LinearGradient shade;
+
+        PageGuide(){
+            super(PicklistActivity.this);
+            pen.setStrokeCap(Paint.Cap.ROUND);
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        @Override protected void onSizeChanged(int w,int h,int oldW,int oldH){
+            if(w==0||h==0)return;
+            float top=Math.min(dp(44),h*.24f),bottom=Math.min(dp(80),h*.42f);
+            shade=new LinearGradient(0,0,0,h,new int[]{0xed00172e,0x9900172e,0,0,0xba00172e},
+                new float[]{0,top*.72f/h,top*1.6f/h,1-bottom/h,1},Shader.TileMode.CLAMP);
+            brackets.reset();
+            float inset=dp(14),length=Math.min(dp(24),(h-top-bottom)/4),radius=length*.4f;
+            for(int x:new int[]{1,-1})for(int y:new int[]{1,-1}){
+                float left=x==1?inset:w-inset,edge=y==1?top:h-bottom;
+                brackets.moveTo(left+x*length,edge);
+                brackets.lineTo(left+x*radius,edge);
+                brackets.quadTo(left,edge,left,edge+y*radius);
+                brackets.lineTo(left,edge+y*length);
+            }
+        }
+
+        @Override protected void onDraw(Canvas c){
+            pen.setStyle(Paint.Style.FILL);
+            pen.setShader(shade);
+            c.drawRect(0,0,getWidth(),getHeight(),pen);
+            pen.setShader(null);
+            pen.setStyle(Paint.Style.STROKE);
+            pen.setStrokeWidth(dp(4));
+            pen.setColor(0x99001a30);
+            c.drawPath(brackets,pen);
+            pen.setStrokeWidth(dp(2));
+            pen.setColor(skin.accent);
+            c.drawPath(brackets,pen);
+        }
+    }
+
+    private boolean hasCameraPermission(){
+        return ContextCompat.checkSelfPermission(this,Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void bindPageCamera(){
+        PreviewView target=preview;
+        ListenableFuture<ProcessCameraProvider> future=ProcessCameraProvider.getInstance(this);
+        future.addListener(()->{
+            if(destroyed||!screen.equals("capture")||target!=preview||camera!=null)return;
+            try{
+                provider=future.get();
+                previewUseCase=new Preview.Builder().build();
+                previewUseCase.setSurfaceProvider(target.getSurfaceProvider());
+                ImageCapture capture=new ImageCapture.Builder()
+                    .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY).build();
+                provider.bindToLifecycle(this,CameraSelector.DEFAULT_BACK_CAMERA,previewUseCase,capture);
+                camera=capture;
+                message.setText(captureHint());
+            }catch(Exception e){
+                stopCamera();
+                message.setText(s("pl_camera_denied"));
+            }
+        },ContextCompat.getMainExecutor(this));
+    }
+
+    private void takePhoto(){
+        busy=true;
+        message.setText(s("pl_reading"));
+        File page=new File(job.directory,"page-"+UUID.randomUUID()+".jpg");
+        camera.takePicture(new ImageCapture.OutputFileOptions.Builder(page).build(),
+            ContextCompat.getMainExecutor(this),new ImageCapture.OnImageSavedCallback(){
+                @Override public void onImageSaved(ImageCapture.OutputFileResults result){
+                    if(!destroyed)readPage(page,"image/jpeg");
+                }
+                @Override public void onError(ImageCaptureException e){fail(e);}
+            });
+    }
+
+    void readPage(File page,String mime){
+        busy=true;
+        message.setText(s("pl_reading"));
+        worker.execute(()->{
+            try{
+                String scanDate=java.time.LocalDate.now().toString();
+                List<PicklistData.Page> incoming=PicklistReader.read(this,page,mime);
+                PicklistData next=PicklistRevision.apply(data,incoming,replacementPage);
+                runOnUiThread(()->{
+                    if(destroyed)return;
+                    busy=false;
+                    replacementPage=-1;
+                    data=next;
+                    if(job.scannedDate.isEmpty()&&!incoming.isEmpty())job.scannedDate=scanDate;
+                    reviewAcknowledged=false;
+                    saveDraft();
+                    reviewPage();
+                });
+            }catch(Exception e){fail(e);}
+        });
+    }
     void reviewPage(){lotColours.colours.clear();base("review",s("pl_review"),2);message.setText(s("pl_rows_total",data.rows.size(),data.total()));if(!data.order.isEmpty())info(s("pl_order",data.order));info(s("pl_pending"));if(!data.kind.isEmpty())info(s("pl_source_warning"));if(data.unparsed>0||data.missingPages>0)info(s("pl_uncertain"));if(data.declared>=0)info(s("pl_source_total",data.declared));if(getIntent().hasExtra("orderDossierId"))customerReview();
         for(int n=0;n<data.rows.size();n++){final int index=n;PicklistData.Row row=data.rows.get(n);LinearLayout line=new LinearLayout(this);line.setPadding(dp(8),dp(6),dp(8),dp(6));line.setGravity(Gravity.CENTER_VERTICAL);line.setBackground(surface());TextView product=text(row.article,16,true);product.setMaxLines(2);line.addView(product,new LinearLayout.LayoutParams(0,-2,1));TextView lot=text(row.lot+"\n"+row.expiry,13,false);lot.setTag("picklist-lot-"+index);lot.setTextColor(skin==ThemeSkin.LIGHT?skin.text:lotColours.colour(row.lot));line.addView(lot,new LinearLayout.LayoutParams(0,-2,1));TextView count=text(Integer.toString(row.quantity),20,true);count.setGravity(Gravity.CENTER);line.addView(count,new LinearLayout.LayoutParams(dp(40),-2));TextView edit=text("✎",23,true);edit.setContentDescription(s("pl_edit"));edit.setOnClickListener(v->editRow(index));line.addView(edit,new LinearLayout.LayoutParams(dp(38),dp(44)));body.addView(line);gap(body,6);}
-        body.addView(action("+  "+s("pl_add_row"),()->editRow(-1),false));gap(body,8);body.addView(action(s("pl_source"),this::viewSource,false));body.addView(action(s("pl_add_page"),()->{replacementPage=-1;capturePage();},false));if(!data.pages.isEmpty())body.addView(action(s("gc_retake_page"),this::chooseReplacementPage,false));
+        body.addView(action("+  "+s("pl_add_row"),()->editRow(-1),false));gap(body,8);body.addView(action(s("pl_source"),this::viewSource,false));TextView addPage=action(s("pl_add_page"),()->{replacementPage=-1;capturePage();},false);addPage.setTag("picklist-add-page");body.addView(addPage);if(!data.pages.isEmpty())body.addView(action(s("gc_retake_page"),this::chooseReplacementPage,false));
         CheckBox ack=new CheckBox(this);ack.setTag("picklist-ack");ack.setText(s("pl_ack"));ack.setTextColor(skin.text);ack.setChecked(reviewAcknowledged);ack.setOnCheckedChangeListener((v,on)->reviewAcknowledged=on);body.addView(ack);footer(s("pl_confirm"),()->{if(!reviewAcknowledged||data.rows.isEmpty()||data.missingPages>0||data.total()<1||data.total()>10000||(data.declared>=0&&data.declared!=data.total())){toast(s("pl_check_rows"));return;}job.rows.clear();job.rows.addAll(data.rows);job.order=data.order;job.allocation=null;data.unparsed=0;saveDraft();if(getIntent().hasExtra("orderDossierId")){confirmDossierPicklist();return;}if(job.isPicking())confirmControl("stack");else countPage();});
     }
     private void confirmDossierPicklist(){try{if(!customerReviewed||reviewedCustomer==null||reviewedCustomer.optBoolean("deliveryProfileUnresolved")){toast(s("gc_customer_ack"));return;}OrderDossier dossier=OrderDossier.load(this,getIntent().getStringExtra("orderDossierId"));if(!job.order.isEmpty()&&!dossier.data.getString("reference").startsWith("BMD-")&&!dossier.data.getString("reference").equalsIgnoreCase(job.order)){toast(s("wf_wrong_order"));return;}LinearLayout panel=column();panel.setPadding(dp(16),dp(12),dp(16),dp(12));panel.setBackgroundColor(skin.background);panel.addView(text(dossier.data.getString("reference")+" · "+s("pl_ack"),15,true));EditText reviewer=new EditText(this);reviewer.setText(dossier.data.optString("operator"));reviewer.setHint(s("wf_reviewer"));reviewer.setTextColor(skin.text);reviewer.setSingleLine();panel.addView(reviewer);android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setTitle(s("wf_reviewer")).setView(panel).setPositiveButton(s("done"),null).setNegativeButton(s("back"),null).create();dialog.setOnShowListener(d->dialog.getButton(-1).setOnClickListener(v->{String name=reviewer.getText().toString().trim();if(name.isEmpty()){reviewer.setError(s("wf_reviewer"));return;}dialog.dismiss();busy=true;message.setText(s("busy"));worker.execute(()->{try{OrderDossier current=OrderDossier.load(this,getIntent().getStringExtra("orderDossierId"));if(reviewedCustomer!=null){String selected=reviewedCustomer.optString("id");if(!current.data.optString("customerId").isEmpty()&&!CustomerIdentity.owns(reviewedCustomer,current.data.optString("customerId")))throw new IOException("Customer mismatch");if(current.data.optString("customerId").isEmpty()){current.data.put("customerId",selected).put("customerCode",reviewedCustomer.optString("customerId")).put("customerName",reviewedCustomer.optString("name")).put("required",OrderRequirements.forCustomer(reviewedCustomer)).put("customerRequired",OrderRequirements.forCustomer(reviewedCustomer));current.save(true,false);}CustomerIdentity.stamp(current.data,reviewedCustomer);current.save(true,false);}current.attachPicklist(job,name);runOnUiThread(()->{busy=false;setResult(RESULT_OK);finish();});}catch(Exception error){fail(error);}});}));dialog.show();}catch(Exception error){fail(error);}}
@@ -102,7 +272,6 @@ public class PicklistActivity extends AppCompatActivity {
     private static void zipFile(ZipOutputStream z,File file,String name)throws IOException{z.putNextEntry(new ZipEntry(name));try(InputStream in=new FileInputStream(file)){transfer(in,z);}z.closeEntry();}
     private void viewSource(){File[] files=job.directory.listFiles(f->f.getName().startsWith("source-")||f.getName().startsWith("page-"));if(files==null||files.length==0)return;String[] names=new String[files.length];for(int i=0;i<files.length;i++)names[i]=s("pl_picklist")+" "+(i+1)+(files[i].getName().endsWith("pdf")?" · PDF":" · "+s("pl_photo"));new android.app.AlertDialog.Builder(this).setTitle(s("pl_source")).setItems(names,(d,n)->{try{Uri uri=FileProvider.getUriForFile(this,getPackageName()+".provider",files[n]);startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(uri,files[n].getName().endsWith("pdf")?"application/pdf":"image/jpeg").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));}catch(Exception e){fail(e);}}).show();}
     private static void transfer(InputStream in,OutputStream out)throws IOException{byte[] buffer=new byte[16384];int n;while((n=in.read(buffer))!=-1)out.write(buffer,0,n);}
-    private static void transferLimited(InputStream in,OutputStream out)throws IOException{byte[] buffer=new byte[16384];int n;long bytes=0;while((n=in.read(buffer))!=-1){bytes+=n;if(bytes>100_000_000)throw new IOException("100 MB");out.write(buffer,0,n);}}
     private void saveDraft(){if(job==null||job.confirmed)return;try{job.rows.clear();job.rows.addAll(data.rows);job.save();JSONObject o=new JSONObject().put("order",data.order).put("declared",data.declared).put("unparsed",data.unparsed).put("missing",data.missingPages).put("kind",data.kind);JSONArray pages=new JSONArray();for(PicklistData.Page page:data.pages)pages.put(new JSONObject().put("digest",page.digest).put("lines",new JSONArray(page.lines)));JSONArray ownership=new JSONArray();for(PicklistData.Row row:data.rows)ownership.put(row.sourcePage);o.put("rowPages",ownership).put("replacementPage",replacementPage);o.put("pages",pages);android.util.AtomicFile target=new android.util.AtomicFile(new File(job.directory,"draft.json"));FileOutputStream stream=target.startWrite();try{stream.write(o.toString().getBytes(StandardCharsets.UTF_8));target.finishWrite(stream);}catch(Exception error){target.failWrite(stream);throw error;}}catch(Exception e){fail(e);}}
     private void restoreDraft()throws Exception{File file=new File(job.directory,"draft.json");if(file.exists()){JSONObject o=new JSONObject(new String(java.nio.file.Files.readAllBytes(file.toPath()),StandardCharsets.UTF_8));data.order=o.optString("order");data.declared=o.optInt("declared",-1);data.unparsed=o.optInt("unparsed");data.missingPages=o.optInt("missing");data.kind=o.optString("kind");JSONArray pages=o.getJSONArray("pages");for(int n=0;n<pages.length();n++){JSONObject p=pages.getJSONObject(n);List<String> lines=new ArrayList<>();JSONArray ls=p.getJSONArray("lines");for(int i=0;i<ls.length();i++)lines.add(ls.getString(i));data.pages.add(new PicklistData.Page(lines,p.getString("digest")));}}data.rows.addAll(job.rows);if(file.exists()){JSONObject saved=new JSONObject(new String(java.nio.file.Files.readAllBytes(file.toPath()),StandardCharsets.UTF_8));JSONArray owners=saved.optJSONArray("rowPages");if(owners!=null&&owners.length()==data.rows.size())for(int i=0;i<owners.length();i++)data.rows.get(i).sourcePage=owners.optInt(i,-1);replacementPage=saved.optInt("replacementPage",-1);}}
     private void stopCamera(){if(provider!=null){if(camera!=null)provider.unbind(camera);if(previewUseCase!=null)provider.unbind(previewUseCase);}camera=null;previewUseCase=null;}

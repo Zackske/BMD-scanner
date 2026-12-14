@@ -1,0 +1,15 @@
+<resources>
+    <string name="ui_shot_batch">%1$d नए · सूची में %2$d</string>
+    <string name="ui_shot_duplicate">दोहराया गया सीरियल नंबर</string>
+    <string name="ui_shot_none">कोई BMD कोड नहीं मिला</string>
+    <string name="ui_shot_verify">संख्या जाँचें</string>
+    <string name="ui_shot_add">जोड़ें</string>
+    <string name="ui_shot_choose">One-Shot या Live चुनें</string>
+    <string name="ui_shot_hold">स्थिर रखें · स्कैन हो रहा है…</string>
+    <string name="ui_shot_reading">फ़ोटो ली गई · कोड पढ़ रहे हैं…</string>
+    <string name="ui_shot_restart">गिनती फिर से शुरू करें</string>
+    <string name="ui_shot_zoom">ज़ूम करें</string>
+    <string name="ui_shot_full">पूरी फ़ोटो दिखाएँ</string>
+    <string name="ui_shot_gestures">ज़ूम करने के लिए दो उँगलियों का उपयोग करें या दो बार टैप करें। खिसकाने के लिए खींचें।</string>
+    <string name="ui_shot_focus">फ़ोकस बिंदु चुना गया · 5 s</string>
+</resources>

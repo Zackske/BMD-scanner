@@ -53,6 +53,17 @@ public class BoxScanActivity extends AppCompatActivity {
     private ScannerControls.Torch torchControl;private boolean torchPending;private PopupWindow formatPopup;
     private PreviewView preview;private ScanOverlay overlay;private ProcessCameraProvider provider;private androidx.camera.core.Camera camera;private ImageCapture capture;
     private LinearLayout root;private TextView status,legend;private View shutter;private Context words;private String lang,mode="both";private boolean busy=false,torch=false,ready=false,inCamera=false,destroyed=false;private long lastFrame;private int epoch,zoomEpoch;private boolean zoomMoving;private File packageFile;private android.app.Dialog activeSheet;private final Set<Integer> checkedIds=new HashSet<>();private boolean buildingCamera=false;private boolean includeImages=true;private String flowMode="box";
+    private final ActivityResultLauncher<Intent> productCamera=registerForActivityResult(
+        new ActivityResultContracts.StartActivityForResult(),result->{
+            if(destroyed||session==null)return;
+            Intent data=result.getData();
+            if(result.getResultCode()!=RESULT_OK||data==null){summary();return;}
+            try{
+                File image=PicklistCapture.accepted(this,folder,data);
+                if(!isStack()&&overview==null)markerAcknowledged=data.getBooleanExtra("markerAcknowledged",false);
+                processPhoto(image);
+            }catch(Exception e){summary();error(e);}
+        });
     private final ActivityResultLauncher<String> permission=registerForActivityResult(new ActivityResultContracts.RequestPermission(),ok->{if(ok)cameraPage();else summary();});
     private final ActivityResultLauncher<String[]> picker=registerForActivityResult(new ActivityResultContracts.OpenDocument(),uri->{if(uri!=null)importPhoto(uri);});
     private final ActivityResultLauncher<Intent> save=registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),result->{Uri uri=result.getResultCode()==RESULT_OK&&result.getData()!=null?result.getData().getData():null;if(uri!=null&&packageFile!=null){File source=packageFile;worker.execute(()->{try(InputStream in=new FileInputStream(source);OutputStream out=getContentResolver().openOutputStream(uri)){if(out==null)throw new IOException("Output");copy(in,out);runOnUiThread(()->new android.app.AlertDialog.Builder(this).setMessage(s("saved")).setPositiveButton(s("share"),(d,w)->share(source)).setNegativeButton(s("done"),null).show());}catch(Exception e){error(e);}});}});
@@ -87,7 +98,22 @@ public class BoxScanActivity extends AppCompatActivity {
     private void scroll(LinearLayout content){ScrollView sv=new ScrollView(this);sv.addView(content);root.addView(sv,new LinearLayout.LayoutParams(-1,0,1));ThemeSkin.footer(root);}
     private int next(){return overview==null?0:session.shots.size()+1;}
     private String stepLabel(){if(isStack())return s("wizard_rescan_stack");int step=next();if(step==0)return s("overview");if(step>4)return s("extra_photo");return s("detail_photo",step)+" · "+s(new String[]{"top_left","top_right","bottom_left","bottom_right"}[step-1]);}
-    private void cameraPage(){if(ContextCompat.checkSelfPermission(this,Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED){permission.launch(Manifest.permission.CAMERA);return;}boolean resumeScanning=inCamera&&scanning;buildingCamera=true;base(s("qr_count_check"));buildingCamera=false;setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);root.removeAllViews();root.setPadding(0,0,0,0);inCamera=true;scanning=resumeScanning;scanRun++;preferredCameraZoom=1;live.reset();liveProducts.reset();liveProducts.colours.putAll(session.products.colours);ready=false;
+    private boolean picklistCamera(){return matrixOnly||picklistJob!=null;}
+
+    private void openProductCamera(){
+        String title=isStack()?s("wf_before_packing"):stepLabel();
+        if(picklistJob!=null&&!picklistJob.isPicking())
+            title=s("pl_carton",cartonIndex+1,picklistJob.plan().boxes)+" · "+title;
+        int target=getIntent().getIntExtra("expected",session.expected);
+        if(isStack()&&target>0)title+=" · "+s("pl_expected",target);
+        Intent request=PicklistCapture.request(this,folder,lang,title,isStack()?target:0,!isStack()&&overview==null);
+        request.putStringArrayListExtra("picklistLots",new ArrayList<>(session.products.colours.keySet()));
+        productCamera.launch(request);
+    }
+
+    private void cameraPage(){
+        if(picklistCamera()){openProductCamera();return;}
+        if(ContextCompat.checkSelfPermission(this,Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED){permission.launch(Manifest.permission.CAMERA);return;}boolean resumeScanning=inCamera&&scanning;buildingCamera=true;base(s("qr_count_check"));buildingCamera=false;setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);root.removeAllViews();root.setPadding(0,0,0,0);inCamera=true;scanning=resumeScanning;scanRun++;preferredCameraZoom=1;live.reset();liveProducts.reset();liveProducts.colours.putAll(session.products.colours);ready=false;
         FrameLayout frame=new FrameLayout(this);frame.setTag("box-camera-viewport");root.addView(frame,new LinearLayout.LayoutParams(-1,0,1));preview=new PreviewView(this);preview.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);preview.setScaleType(PreviewView.ScaleType.FILL_CENTER);frame.addView(preview,new FrameLayout.LayoutParams(-1,-1));overlay=new ScanOverlay(this);overlay.catalog(liveProducts);frame.addView(overlay,new FrameLayout.LayoutParams(-1,-1));
         LinearLayout tools=new LinearLayout(this);tools.setGravity(Gravity.CENTER_VERTICAL);tools.setPadding(dp(5),dp(2),dp(5),dp(2));tools.setBackground(ScannerControls.toolbar(this));tools.setTag("box-toolbar");
         View back=new BackButton(this,s("back"),true);back.setTag("box-back");back.setOnClickListener(v->{if(!busy)summary();});tools.addView(back,new LinearLayout.LayoutParams(dp(44),dp(44)));
@@ -186,13 +212,40 @@ public class BoxScanActivity extends AppCompatActivity {
     private void analyze(ImageProxy img,int token){if(!scanning||busy||codeResult!=null||settingsPopup!=null||zoomMoving||!inCamera||token!=epoch||SystemClock.elapsedRealtime()-lastFrame<500){img.close();return;}lastFrame=SystemClock.elapsedRealtime();final int zoomFrame=zoomEpoch,run=scanRun;try{ImageProxyTransformFactory factory=new ImageProxyTransformFactory();factory.setUsingRotationDegrees(true);factory.setUsingCropRect(false);OutputTransform source=factory.getOutputTransform(img);int w=img.getWidth(),h=img.getHeight(),angle=img.getImageInfo().getRotationDegrees(),rw=angle%180==0?w:h,rh=angle%180==0?h:w;ImageProxy.PlaneProxy plane=img.getPlanes()[0];java.nio.ByteBuffer bytes=plane.getBuffer();byte[] gray=new byte[w*h];for(int y=0;y<h;y++)for(int x=0;x<w;x++){int nx=angle==90?h-1-y:angle==180?w-1-x:angle==270?y:x,ny=angle==90?x:angle==180?h-1-y:angle==270?w-1-x:y;gray[ny*rw+nx]=bytes.get(y*plane.getRowStride()+x*plane.getPixelStride());}List<ScanTracker.Detection> found=NativeCodes.decode(gray,rw,rh,mode);List<ScanTracker.Detection> uncertain=mode.equals("bar")?new ArrayList<>():CodeCandidates.find(gray,rw,rh,found);runOnUiThread(()->{if(!scanning||run!=scanRun||token!=epoch||zoomFrame!=zoomEpoch||zoomMoving||busy||codeResult!=null||settingsPopup!=null||preview==null||!inCamera)return;OutputTransform target=preview.getOutputTransform();if(target==null)return;CoordinateTransform transform=new CoordinateTransform(source,target);List<ScanTracker.Detection> mapped=new ArrayList<>();for(ScanTracker.Detection d:found)if(!BoxSession.marker(d.value)){RectF r=new RectF(d.left*rw,d.top*rh,d.right*rw,d.bottom*rh);transform.mapRect(r);if(r.centerX()<0||r.centerY()<0||r.centerX()>preview.getWidth()||r.centerY()>preview.getHeight())continue;mapped.add(new ScanTracker.Detection(d.value,d.kind,r.left/preview.getWidth(),r.top/preview.getHeight(),r.right/preview.getWidth(),r.bottom/preview.getHeight()));}List<ScanTracker.Detection> unknown=new ArrayList<>();for(ScanTracker.Detection d:uncertain){RectF r=new RectF(d.left*rw,d.top*rh,d.right*rw,d.bottom*rh);transform.mapRect(r);unknown.add(new ScanTracker.Detection("","Candidate",r.left/preview.getWidth(),r.top/preview.getHeight(),r.right/preview.getWidth(),r.bottom/preview.getHeight()));}overlay.candidates(unknown);visibleLinks=ControlCodeLinks.links(mapped);overlay.links(visibleLinks);List<ScanTracker.Detection> productCodes=ControlCodeLinks.products(mapped);int sensitivity=getSharedPreferences("MainActivity",0).getInt("sensitivity",1);ScanTracker tracker=scanRows();int added=tracker.update(productCodes,SystemClock.elapsedRealtime(),sensitivity==0?3:sensitivity==2?1:2);if(added>0)ScanFeedback.signal(root);overlay.update(tracker.visible(SystemClock.elapsedRealtime()));int visible=liveProducts.view(tracker.items()).size();if(added>0&&tracker==session.tracker)session.reviewed=false;legend.setText(Integer.toString(visible));legend.setContentDescription(s("lots_title")+", "+visible);if(!mapped.isEmpty()){ScanTracker.Detection nearest=mapped.get(0);for(ScanTracker.Detection candidate:mapped)if(Math.hypot(candidate.x()-.5f,candidate.y()-.5f)<Math.hypot(nearest.x()-.5f,nearest.y()-.5f))nearest=candidate;focusPreview(nearest.x()*preview.getWidth(),nearest.y()*preview.getHeight(),false);}});}catch(Exception e){android.util.Log.w("BMD-box","Live analysis",e);}finally{img.close();}}
     private void takePhoto(){if(!ready||capture==null||busy||codeResult!=null||zoomMoving||settingsPopup!=null||markerPopup!=null)return;busy=true;shutter.setEnabled(false);if(ValueAnimator.areAnimatorsEnabled()){preview.setAlpha(.2f);preview.animate().alpha(1).setDuration(300).start();}File file=new File(folder,"shot-"+System.currentTimeMillis()+".jpg");capture.takePicture(new ImageCapture.OutputFileOptions.Builder(file).build(),ContextCompat.getMainExecutor(this),new ImageCapture.OnImageSavedCallback(){@Override public void onImageSaved(@NonNull ImageCapture.OutputFileResults r){processPhoto(file);}@Override public void onError(@NonNull ImageCaptureException e){busy=false;shutter.setEnabled(true);error(e);}});}
     private void importPhoto(Uri uri){busy=true;File f=new File(folder,"import-"+System.currentTimeMillis()+".jpg");worker.execute(()->{try{Bitmap b=read(uri,3072);try(OutputStream out=new FileOutputStream(f)){b.compress(Bitmap.CompressFormat.JPEG,98,out);}b.recycle();runOnUiThread(()->processPhoto(f));}catch(Exception e){busy=false;error(e);}});}
-    private void processPhoto(File file){if(isStack()){processStackPhoto(file);return;}busy=true;stopCamera();base(s("busy"));root.addView(text(s("busy"),20));worker.execute(()->{try{Bitmap bitmap=read(Uri.fromFile(file),3072);List<ScanTracker.Detection> codes=BoxSession.select(NativeCodes.decode(bitmap,"both"),mode);if(overview==null){runOnUiThread(()->{if(destroyed){bitmap.recycle();return;}try{try(InputStream in=new FileInputStream(file);OutputStream out=new FileOutputStream(overviewFile)){copy(in,out);}overview=bitmap;reference=codes;busy=false;persist();cameraPage();}catch(Exception e){busy=false;error(e);}});return;}BoxRegistration.Result alignment=BoxRegistration.align(bitmap,overview,codes,reference);runOnUiThread(()->{if(destroyed){bitmap.recycle();return;}pending=bitmap;pendingFile=file;pendingCodes=codes;busy=false;placement(alignment);});}catch(Exception e){runOnUiThread(()->{busy=false;summary();error(e);});}});}
+    private List<ScanTracker.Detection> photoCodes(File file,Bitmap image,String selectedMode)throws Exception{
+        if(!picklistCamera())return BoxSession.select(NativeCodes.decode(image,"both"),selectedMode);
+        List<ScanTracker.Detection> codes=file.getName().startsWith("scan-")?PicklistCapture.read(file)
+            :PicklistCapture.normalise(OneShot.scan(image),image);
+        // Keep the original marker registration and four placements. Markers
+        // never contribute to the product count or the review overlay.
+        if(!isStack()){
+            for(ScanTracker.Detection d:NativeCodes.decode(image,"qr"))
+                if(BoxSession.marker(d.value))codes.add(d);
+        }
+        return codes;
+    }
+
+    private void processPhoto(File file){if(isStack()){processStackPhoto(file);return;}busy=true;stopCamera();base(s("busy"));root.addView(text(s("busy"),20));worker.execute(()->{try{Bitmap bitmap=read(Uri.fromFile(file),3072);List<ScanTracker.Detection> codes=photoCodes(file,bitmap,mode);if(overview==null){
+            if(matrixOnly&&(!markerAcknowledged||!allMarkers(codes))){
+                bitmap.recycle();
+                runOnUiThread(()->{
+                    if(destroyed)return;
+                    busy=false;
+                    summary();
+                    Toast.makeText(this,s("marker_help"),Toast.LENGTH_LONG).show();
+                });
+                return;
+            }
+            runOnUiThread(()->{if(destroyed){bitmap.recycle();return;}try{try(InputStream in=new FileInputStream(file);OutputStream out=new FileOutputStream(overviewFile)){copy(in,out);}overview=bitmap;reference=codes;busy=false;persist();cameraPage();}catch(Exception e){busy=false;error(e);}});return;}BoxRegistration.Result alignment=BoxRegistration.align(bitmap,overview,codes,reference);runOnUiThread(()->{if(destroyed){bitmap.recycle();return;}pending=bitmap;pendingFile=file;pendingCodes=codes;busy=false;placement(alignment);});}catch(Exception e){runOnUiThread(()->{busy=false;summary();error(e);});}});}
+    private static boolean allMarkers(List<ScanTracker.Detection> codes){
+        Set<String> names=new HashSet<>();
+        for(ScanTracker.Detection d:codes)if(BoxSession.marker(d.value))names.add(d.value);
+        return names.size()==4;
+    }
+
     private void processStackPhoto(File file){
-        busy=true;stopCamera();base(s("busy"));root.addView(text(s("busy"),20));final int expected=session.expected;final String selectedMode=mode;final List<ScanTracker.Item> scanned=matrixOnly?session.tracker.all():Collections.emptyList();final List<Integer> history=new ArrayList<>(session.expectedHistory);final Map<String,Integer> colours=new HashMap<>(session.products.colours);
-        worker.execute(()->{Bitmap image=null;try{image=read(Uri.fromFile(file),3072);List<ScanTracker.Detection> codes=BoxSession.select(NativeCodes.decode(image,"both"),selectedMode);BoxSession captured=new BoxSession(expected,true,orderDossierId!=null);captured.expectedHistory.clear();captured.expectedHistory.addAll(history);captured.products.colours.putAll(colours);captured.add(file.getName(),codes,new double[]{1,0,0,0,1,0,0,0,1});if(!scanned.isEmpty()){
-                    captured.tracker.restore(scanned);
-                    captured.shots.set(0,new BoxSession.Shot(file.getName(),new double[]{1,0,0,0,1,0,0,0,1},Collections.emptySet()));
-                }Bitmap photo=image;
+        busy=true;stopCamera();base(s("busy"));root.addView(text(s("busy"),20));final int expected=session.expected;final String selectedMode=mode;final List<Integer> history=new ArrayList<>(session.expectedHistory);final Map<String,Integer> colours=new HashMap<>(session.products.colours);
+        worker.execute(()->{Bitmap image=null;try{image=read(Uri.fromFile(file),3072);List<ScanTracker.Detection> codes=photoCodes(file,image,selectedMode);BoxSession captured=new BoxSession(expected,true,orderDossierId!=null);captured.expectedHistory.clear();captured.expectedHistory.addAll(history);captured.products.colours.putAll(colours);captured.add(file.getName(),codes,new double[]{1,0,0,0,1,0,0,0,1});Bitmap photo=image;
             runOnUiThread(()->{if(destroyed){photo.recycle();return;}if(overview!=null)overview.recycle();overview=photo;overviewFile=file;session=captured;reference.clear();checkedIds.clear();busy=false;persist();summary();});
         }catch(Exception e){if(image!=null)image.recycle();runOnUiThread(()->{if(destroyed)return;busy=false;summary();error(e);});}});
     }

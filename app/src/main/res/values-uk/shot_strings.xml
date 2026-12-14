@@ -1,0 +1,15 @@
+<resources>
+    <string name="ui_shot_batch">%1$d нових · %2$d у списку</string>
+    <string name="ui_shot_duplicate">Повторний серійний номер</string>
+    <string name="ui_shot_none">Коди BMD не знайдено</string>
+    <string name="ui_shot_verify">Перевірте кількість</string>
+    <string name="ui_shot_add">Додати</string>
+    <string name="ui_shot_choose">Виберіть One-Shot або Live</string>
+    <string name="ui_shot_hold">Не рухайтеся · Сканування…</string>
+    <string name="ui_shot_reading">Знімок зроблено · Зчитування кодів…</string>
+    <string name="ui_shot_restart">Почати підрахунок заново</string>
+    <string name="ui_shot_zoom">Збільшити</string>
+    <string name="ui_shot_full">Показати все фото</string>
+    <string name="ui_shot_gestures">Для масштабування використайте два пальці або торкніться двічі. Перетягніть, щоб перемістити.</string>
+    <string name="ui_shot_focus">Точку фокусування вибрано · 5 s</string>
+</resources>

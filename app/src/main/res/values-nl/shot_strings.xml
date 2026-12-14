@@ -1,0 +1,15 @@
+<resources>
+    <string name="ui_shot_batch">%1$d nieuw · %2$d in lijst</string>
+    <string name="ui_shot_duplicate">Dubbel serienummer</string>
+    <string name="ui_shot_none">Geen BMD-codes gevonden</string>
+    <string name="ui_shot_verify">Controleer het aantal</string>
+    <string name="ui_shot_add">Toevoegen</string>
+    <string name="ui_shot_choose">Kies One-Shot of Live</string>
+    <string name="ui_shot_hold">Houd stil · Codes scannen…</string>
+    <string name="ui_shot_reading">Opname gemaakt · Codes lezen…</string>
+    <string name="ui_shot_restart">Telling herstarten</string>
+    <string name="ui_shot_zoom">Inzoomen</string>
+    <string name="ui_shot_full">Hele foto tonen</string>
+    <string name="ui_shot_gestures">Knijp of tik dubbel om te zoomen. Sleep om te verschuiven.</string>
+    <string name="ui_shot_focus">Scherpstelpunt gekozen · 5 s</string>
+</resources>

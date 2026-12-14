@@ -50,7 +50,7 @@
     <string name="ui_pl_no_auto">Un total correct ne libère pas automatiquement l’expédition.</string>
     <string name="ui_pl_new">Nouvelle liste</string>
     <string name="ui_pl_error">Échec de lecture ou contrôle. Vérifiez la source et réessayez.</string>
-    <string name="ui_pl_camera_denied">Caméra indisponible. Choisissez un PDF ou une photo.</string>
+    <string name="ui_pl_camera_denied">Caméra indisponible.</string>
     <string name="ui_pl_expected">Attendus : %1$d produits</string>
     <string name="ui_pl_fixed_count">La liste détermine le nombre. Modifiez les lignes avant de scanner.</string>
     <string name="ui_pl_identity_missing">Article ou péremption inconnu. Vérifiez le code ; le lot seul ne suffit pas.</string>

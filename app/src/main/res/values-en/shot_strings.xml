@@ -1,0 +1,15 @@
+<resources>
+    <string name="ui_shot_batch">%1$d new · %2$d in list</string>
+    <string name="ui_shot_duplicate">Duplicate serial number</string>
+    <string name="ui_shot_none">No BMD codes found</string>
+    <string name="ui_shot_verify">Check the count</string>
+    <string name="ui_shot_add">Add</string>
+    <string name="ui_shot_choose">Choose One-Shot or Live</string>
+    <string name="ui_shot_hold">Hold still · Scanning codes…</string>
+    <string name="ui_shot_reading">Photo taken · Reading codes…</string>
+    <string name="ui_shot_restart">Restart count</string>
+    <string name="ui_shot_zoom">Zoom in</string>
+    <string name="ui_shot_full">Show full photo</string>
+    <string name="ui_shot_gestures">Pinch or double-tap to zoom. Drag to move.</string>
+    <string name="ui_shot_focus">Focus point selected · 5 s</string>
+</resources>

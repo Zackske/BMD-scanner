@@ -1,0 +1,15 @@
+<resources>
+    <string name="ui_shot_batch">%1$d νέα · %2$d στη λίστα</string>
+    <string name="ui_shot_duplicate">Διπλός σειριακός αριθμός</string>
+    <string name="ui_shot_none">Δεν βρέθηκαν κωδικοί BMD</string>
+    <string name="ui_shot_verify">Ελέγξτε την ποσότητα</string>
+    <string name="ui_shot_add">Προσθήκη</string>
+    <string name="ui_shot_choose">Επιλέξτε One-Shot ή Live</string>
+    <string name="ui_shot_hold">Κρατήστε σταθερά · Σάρωση…</string>
+    <string name="ui_shot_reading">Έγινε λήψη · Ανάγνωση κωδικών…</string>
+    <string name="ui_shot_restart">Νέα καταμέτρηση</string>
+    <string name="ui_shot_zoom">Μεγέθυνση</string>
+    <string name="ui_shot_full">Ολόκληρη φωτογραφία</string>
+    <string name="ui_shot_gestures">Χρησιμοποιήστε δύο δάχτυλα ή πατήστε δύο φορές για μεγέθυνση. Σύρετε για μετακίνηση.</string>
+    <string name="ui_shot_focus">Επιλέχθηκε σημείο εστίασης · 5 s</string>
+</resources>

@@ -50,7 +50,7 @@
     <string name="ui_pl_no_auto">Eine passende Summe gibt die Sendung nicht automatisch frei.</string>
     <string name="ui_pl_new">Neue Liste</string>
     <string name="ui_pl_error">Lesen oder Prüfen fehlgeschlagen. Quelle prüfen und erneut versuchen.</string>
-    <string name="ui_pl_camera_denied">Kamera nicht verfügbar. PDF oder Foto auswählen.</string>
+    <string name="ui_pl_camera_denied">Kamera nicht verfügbar.</string>
     <string name="ui_pl_expected">Erwartet: %1$d Produkte</string>
     <string name="ui_pl_fixed_count">Die Liste bestimmt die Anzahl. Positionen vor dem Scannen bearbeiten.</string>
     <string name="ui_pl_identity_missing">Artikel oder Verfall unbekannt. Produktcode prüfen; die Charge allein reicht nicht.</string>

@@ -50,7 +50,7 @@
     <string name="ui_pl_no_auto">Збіг кількості не означає автоматичного дозволу на відвантаження.</string>
     <string name="ui_pl_new">Новий лист</string>
     <string name="ui_pl_error">Помилка зчитування чи перевірки. Перегляньте джерело та повторіть.</string>
-    <string name="ui_pl_camera_denied">Камера недоступна. Виберіть PDF або фото.</string>
+    <string name="ui_pl_camera_denied">Камера недоступна.</string>
     <string name="ui_pl_expected">Очікується: %1$d виробів</string>
     <string name="ui_pl_fixed_count">Кількість визначає лист. Відредагуйте його перед скануванням коробок.</string>
     <string name="ui_pl_identity_missing">Невідомий артикул чи строк. Перевірте код; самої партії недостатньо.</string>

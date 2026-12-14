@@ -50,7 +50,7 @@
     <string name="ui_pl_no_auto">कुल मेल खाने से शिपमेंट अपने आप स्वीकृत नहीं होता।</string>
     <string name="ui_pl_new">नई पिकलिस्ट</string>
     <string name="ui_pl_error">पढ़ना या जाँचना विफल। स्रोत देखें और दोबारा प्रयास करें।</string>
-    <string name="ui_pl_camera_denied">कैमरा उपलब्ध नहीं। PDF या फ़ोटो चुन सकते हैं।</string>
+    <string name="ui_pl_camera_denied">कैमरा उपलब्ध नहीं।</string>
     <string name="ui_pl_expected">अपेक्षित: %1$d उत्पाद</string>
     <string name="ui_pl_fixed_count">संख्या पिकलिस्ट से आती है। डिब्बे स्कैन करने से पहले पंक्तियाँ बदलें।</string>
     <string name="ui_pl_identity_missing">उत्पाद या समाप्ति अज्ञात। कोड जाँचें; केवल लॉट पर्याप्त नहीं।</string>

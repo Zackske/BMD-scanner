@@ -269,7 +269,7 @@
     <string name="ui_pl_no_auto" formatted="false">Zgodność sumy nie zwalnia automatycznie wysyłki.</string>
     <string name="ui_pl_new" formatted="false">Nowa lista kompletacyjna</string>
     <string name="ui_pl_error" formatted="false">Odczyt lub kontrola nie powiodły się. Sprawdź źródło i spróbuj ponownie.</string>
-    <string name="ui_pl_camera_denied" formatted="false">Aparat niedostępny. Możesz też wybrać PDF lub zdjęcie.</string>
+    <string name="ui_pl_camera_denied" formatted="false">Aparat niedostępny.</string>
     <string name="ui_pl_expected" formatted="false">Oczekiwano: %1$d produktów</string>
     <string name="ui_pl_fixed_count" formatted="false">Liczbę wyznacza lista kompletacyjna. Edytuj jej pozycje przed skanowaniem kartonów.</string>
     <string name="ui_pl_identity_missing" formatted="false">Nieznany artykuł lub termin ważności. Sprawdź kod produktu; sama partia nie wystarcza.</string>

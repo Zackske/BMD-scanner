@@ -5,6 +5,9 @@ import java.util.regex.*;
 
 /** Session counts. Repeated frames are observations, not new units. */
 final class StockLedger {
+    private final boolean singleBox;
+    StockLedger(){this(false);}
+    StockLedger(boolean singleBox){this.singleBox=singleBox;}
     private static final Pattern ARTICLE=Pattern.compile("(?i)^(?:BMD[ :_-]+)?(PRO\\d{4})(?:[ \\t;,\\x1d]+(?:LOT[ :=]+)?([\\w./-]{1,20}))?$");
     private static final Pattern SERIAL=Pattern.compile("(?:\\(21\\)|\\x1d21|^01\\d{14}(?:17\\d{6})?21)([^()\\x1d]{1,20})");
     private static final Pattern GTIN=Pattern.compile("\\d87206342\\d{5}");
@@ -61,7 +64,7 @@ final class StockLedger {
         }
         for(String key:new ArrayList<>(visible.keySet())){
             if(seen.containsKey(key))absent.remove(key);
-            else if(now-absent.computeIfAbsent(key,k->now)>=1250){
+            else if((!singleBox||key.startsWith("other:"))&&now-absent.computeIfAbsent(key,k->now)>=1250){
                 visible.remove(key);
                 absent.remove(key);
             }
@@ -84,6 +87,22 @@ final class StockLedger {
     void restoreVisible(List<String> keys,int[] counts){
         if(keys!=null&&counts!=null)for(int i=0;i<keys.size();i++)visible.put(keys.get(i),counts[i]);
     }
+    // Each accepted exposure represents a new physical batch. Keep serials unique
+    // across batches, but allow identical unnumbered packages in different boxes.
+    StockLedger previewBatch(List<GenericCode> codes){
+        StockLedger batch=new StockLedger(true);
+        batch.serials.addAll(serials);
+        batch.observe(codes,0);
+        return batch;
+    }
+    void appendBatch(StockLedger batch){
+        for(Row r:batch.rows.values()){
+            Row dest=rows.computeIfAbsent(r.key(),k->new Row(r.article,r.gtin,r.lot,r.expiry));
+            dest.quantity+=r.quantity;
+            total+=r.quantity;
+        }
+        serials.addAll(batch.serials);
+    }
     String csv(){
         StringBuilder out=new StringBuilder();
         for(Row r:rows.values()){
@@ -93,3 +112,5 @@ final class StockLedger {
         return out.toString();
     }
 }
+
+

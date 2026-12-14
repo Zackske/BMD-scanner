@@ -269,7 +269,7 @@
     <string name="ui_pl_no_auto" formatted="false">总数相符不会自动批准发货。</string>
     <string name="ui_pl_new" formatted="false">新拣货单</string>
     <string name="ui_pl_error" formatted="false">读取或核查失败。请检查源文件并重试。</string>
-    <string name="ui_pl_camera_denied" formatted="false">相机不可用。您也可以选择 PDF 或照片。</string>
+    <string name="ui_pl_camera_denied" formatted="false">相机不可用。</string>
     <string name="ui_pl_expected" formatted="false">预计：%1$d 件产品</string>
     <string name="ui_pl_fixed_count" formatted="false">数量由拣货单确定。扫描箱子前，请先编辑清单行。</string>
     <string name="ui_pl_identity_missing" formatted="false">货号或有效期未知。请检查产品码；仅有批次不足以确认产品。</string>

@@ -50,7 +50,7 @@
     <string name="ui_pl_no_auto">Um total correto não libera automaticamente a expedição.</string>
     <string name="ui_pl_new">Nova lista</string>
     <string name="ui_pl_error">Falha na leitura ou conferência. Veja a origem e tente novamente.</string>
-    <string name="ui_pl_camera_denied">Câmara indisponível. Pode escolher PDF ou foto.</string>
+    <string name="ui_pl_camera_denied">Câmara indisponível.</string>
     <string name="ui_pl_expected">Esperados: %1$d produtos</string>
     <string name="ui_pl_fixed_count">A lista determina a quantidade. Edite as linhas antes de digitalizar.</string>
     <string name="ui_pl_identity_missing">Artigo ou validade desconhecidos. Confira o código; só o lote não basta.</string>
