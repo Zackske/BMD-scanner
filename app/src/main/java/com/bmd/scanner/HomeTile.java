@@ -16,10 +16,11 @@ import android.view.View;
 
 /** The home tile palette, artwork proportions and label layout, also used in Product Control. */
 final class HomeTile extends View {
-    static final int BLUE=0, GREEN=1;
+    static final int BLUE=0, GREEN=1, PURPLE=2, YELLOW=3, ARCHIVE=4, AUBERGINE=5;
     private static final int[][] PALETTE={
         {0xff31bdff,0xff071bc0,0xff73edff},{0xff39f997,0xff006b2b,0xff8affb3},
-        {0xffd34cff,0xff460096,0xfff1a2ff},{0xffffc02d,0xff8e230b,0xffffdb76}
+        {0xffd34cff,0xff460096,0xfff1a2ff},{0xffffed2c,0xffb67d00,0xfffff585},
+        {0xffc48a51,0xff54270f,0xffffd599},{0xffc239b5,0xff59004e,0xffffa7ee}
     };
     private final int colour, artwork;
     private final String label;
@@ -53,7 +54,10 @@ final class HomeTile extends View {
         Drawable face=ReferenceArt.homeTile(c[0],c[1],c[2],r.width()*.14f);
         face.setBounds(Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom));
         face.draw(canvas);
-        OrbitalArtwork.draw(canvas,context,artwork,iconBounds(r),OrbitalArtwork.surfaceInk(c[0]));
+        RectF frame=iconBounds(r);
+        int ring=OrbitalArtwork.surfaceInk(c[0]);
+        if(artwork==OrderFolder.ARTWORK)OrderFolder.YELLOW.draw(canvas,context,frame,0xffffec00);
+        else OrbitalArtwork.draw(canvas,context,artwork,frame,ring);
         drawLabel(canvas,context,r,label);
     }
     static RectF iconBounds(RectF r){

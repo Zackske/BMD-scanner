@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ui_historical_orders">पिछले ऑर्डर</string>
     <string name="ui_wf_orders">ऑर्डर इतिहास</string>
     <string name="ui_wf_dossier">ऑर्डर दस्तावेज़</string>
     <string name="ui_wf_order">ऑर्डर</string>

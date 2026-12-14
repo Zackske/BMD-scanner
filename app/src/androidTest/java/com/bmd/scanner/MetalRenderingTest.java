@@ -7,6 +7,56 @@ import org.junit.runner.RunWith;
 import static org.junit.Assert.*;
 @RunWith(AndroidJUnit4.class)
 public class MetalRenderingTest {
+    @Test public void settingsGearsKeepOpenCentresAndDistinctMetals(){
+        SettingsGears gears=new SettingsGears();
+        for(int size:new int[]{32,48,96,384}){
+            Bitmap image=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
+            try{
+                gears.setBounds(0,0,size,size);
+                gears.draw(new Canvas(image));
+                assertEquals(0,Color.alpha(image.getPixel(size*35/100,size*63/100)));
+                assertEquals(0,Color.alpha(image.getPixel(size*74/100,size*26/100)));
+                int silver=0,gold=0;
+                for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+                    int p=image.getPixel(x,y);
+                    if(Color.alpha(p)<180)continue;
+                    if(y>size/2 && Color.blue(p)>160 && Color.red(p)<=Color.blue(p))silver++;
+                    if(y<size/2 && Color.red(p)>190 && Color.red(p)-Color.blue(p)>80)gold++;
+                }
+                assertTrue("Silver at "+size,silver>size*size/10);
+                assertTrue("Gold at "+size,gold>size*size/20);
+            }finally{image.recycle();}
+        }
+    }
+    @Test public void menuIconsKeepBothStarsAndAnAscendingRing(){
+        int[] icons={R.drawable.ref_scan_final_check,R.drawable.ref_home_customers,
+                R.drawable.ref_home_instructions,R.drawable.ref_home_settings,R.drawable.ref_home_scan,
+                R.drawable.ref_scan_document_blue,R.drawable.active_order_box,R.drawable.archive_cabinet,
+                R.drawable.core_stack,R.drawable.core_scan_count,R.drawable.core_settings_language,
+                R.drawable.core_settings_theme,R.drawable.core_settings_about,R.drawable.wi_carton_orbit,
+                R.drawable.wi_packing_orbit,R.drawable.wi_fedex_orbit,R.drawable.wi_dhl_orbit,
+                R.drawable.wi_ups_orbit,R.drawable.wi_outlook_orbit};
+        Bitmap sample=Bitmap.createBitmap(240,200,Bitmap.Config.ARGB_8888);
+        try{
+            for(int id:icons){
+                sample.eraseColor(Color.TRANSPARENT);
+                OrbitalArtwork.draw(new Canvas(sample),DeviceSupport.context(),id,new RectF(20,0,220,200),0xff00ccff);
+                String name=DeviceSupport.context().getResources().getResourceEntryName(id);
+                int gold=0,silver=0,left=0,right=0;
+                for(int y=0;y<200;y++)for(int x=0;x<240;x++){
+                    int pixel=sample.getPixel(x,y);
+                    if(Color.alpha(pixel)<160)continue;
+                    if(x>172&&x<204&&y<45&&Color.red(pixel)>185&&Color.blue(pixel)<100)gold++;
+                    if(x>=207&&y>45&&y<62&&Color.blue(pixel)>140&&Math.abs(Color.red(pixel)-Color.blue(pixel))<8)silver++;
+                    if(x<40&&y>134)left++;
+                    if(x>200&&y<115&&y>70)right++;
+                }
+                assertTrue(name+" gold star",gold>20);
+                assertTrue(name+" silver star",silver>5);
+                assertTrue(name+" lower left and upper right arcs",left>10&&right>10);
+            }
+        }finally{sample.recycle();}
+    }
     @Test public void sharedArtworkKeepsGoldSparkleAndRingColourAcrossThemes(){
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{ThemeSkin previous=ThemeSkin.active;try{
             int[][] colours={{0xff31bdff,0xff071bc0,0xff73edff},{0xff39f997,0xff006b2b,0xff8affb3},{0xffd34cff,0xff460096,0xfff1a2ff},{0xffffc02d,0xff8e230b,0xffffdb76}};

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ui_historical_orders">Frühere Aufträge</string>
     <string name="ui_wf_orders">Auftragshistorie</string>
     <string name="ui_wf_dossier">Auftragsakte</string>
     <string name="ui_wf_order">Auftrag</string>

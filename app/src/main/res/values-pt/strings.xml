@@ -52,6 +52,7 @@
     <string name="ui_low" formatted="false">Baixa</string>
     <string name="ui_normal" formatted="false">Normal</string>
     <string name="ui_high" formatted="false">Alta</string>
+    <string name="ui_scan_sound" formatted="false">Reproduzir som</string>
     <string name="ui_vibrate" formatted="false">Vibrar após a leitura</string>
     <string name="ui_vibrate_hint" formatted="false">Uma vibração curta por código</string>
     <string name="ui_lamp" formatted="false">Lanterna</string>
@@ -101,4 +102,6 @@
     <string name="ui_theme_orange" formatted="false">Sol</string>
     <string name="ui_theme_gold" formatted="false">Ouro real</string>
     <string name="ui_theme_pink" formatted="false">Coração</string>
+    <string name="ui_stock_finish">Concluir</string>
+    <string name="ui_stock_pause">Pausar</string>
 </resources>

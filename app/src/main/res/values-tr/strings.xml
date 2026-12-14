@@ -52,6 +52,7 @@
     <string name="ui_low" formatted="false">Düşük</string>
     <string name="ui_normal" formatted="false">Normal</string>
     <string name="ui_high" formatted="false">Yüksek</string>
+    <string name="ui_scan_sound" formatted="false">Ses çal</string>
     <string name="ui_vibrate" formatted="false">Tarama sonrası titreşim</string>
     <string name="ui_vibrate_hint" formatted="false">Taranan her kod için kısa titreşim</string>
     <string name="ui_lamp" formatted="false">Işık</string>
@@ -101,4 +102,6 @@
     <string name="ui_theme_orange" formatted="false">Güneş</string>
     <string name="ui_theme_gold" formatted="false">Altın Taç</string>
     <string name="ui_theme_pink" formatted="false">Gül kalbi</string>
+    <string name="ui_stock_finish">Tamamla</string>
+    <string name="ui_stock_pause">Duraklat</string>
 </resources>

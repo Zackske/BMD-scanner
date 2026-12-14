@@ -33,24 +33,31 @@ public class DesignValidationTest {
     }
     @Test public void homeOpensFinalControlDirectlyWithoutRetiredScannerTiles()throws Exception{
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-            scenario.onActivity(a->{View root=a.getWindow().getDecorView();View home=DeviceSupport.tag(root,"reference-home");assertEquals(a.s("bmd_control"),DeviceSupport.tag(home,"qr").getContentDescription());assertEquals(a.s("portal"),DeviceSupport.tag(home,"photo").getContentDescription());DeviceSupport.tag(home,"qr").performClick();assertNull(a.scanWizard);View choice=((android.app.Dialog)DeviceSupport.get(a,"dialog")).getWindow().getDecorView();assertNotNull(DeviceSupport.tag(choice,"product-orders"));DeviceSupport.tag(choice,"product-scan").performClick();View routes=((android.app.Dialog)DeviceSupport.get(a,"dialog")).getWindow().getDecorView();assertNotNull(DeviceSupport.tag(routes,"scan-picklist"));assertNotNull(DeviceSupport.tag(routes,"scan-stock"));});
+            scenario.onActivity(a->{View root=a.getWindow().getDecorView();View home=DeviceSupport.tag(root,"reference-home");assertEquals(a.s("bmd_control"),DeviceSupport.tag(home,"qr").getContentDescription());assertEquals(a.s("portal"),DeviceSupport.tag(home,"photo").getContentDescription());DeviceSupport.tag(home,"qr").performClick();assertNull(a.scanWizard);View routes=((android.app.Dialog)DeviceSupport.get(a,"dialog")).getWindow().getDecorView();assertNotNull(DeviceSupport.tag(routes,"scan-picklist"));assertNotNull(DeviceSupport.tag(routes,"scan-stock"));});
             DeviceSupport.shot(scenario,"control-home-scan-routes");
+            scenario.onActivity(a->{
+                View routes=((android.app.Dialog)DeviceSupport.get(a,"dialog")).getWindow().getDecorView();
+                View title=DeviceSupport.tag(routes,"sheet-title");
+                assertTrue(title instanceof HeaderWordmark);
+                android.view.ViewGroup heading=(android.view.ViewGroup)title.getParent();
+                assertEquals(2,heading.getChildCount());
+                assertEquals(heading.getWidth()/2f,(title.getLeft()+title.getRight())/2f,1f);
+            });
         }
     }
 
     @Test public void productControlShowsTwoEquallySizedAccessibleHomeTiles()throws Exception{
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-            scenario.onActivity(MainActivity::chooseScan);
             DeviceSupport.await(scenario,a->{
-                View root=((android.app.Dialog)DeviceSupport.get(a,"dialog")).getWindow().getDecorView();
+                View root=a.getWindow().getDecorView();
                 return DeviceSupport.tag(root,"product-orders").getWidth()>0;
             },10);
             scenario.onActivity(a->{
-                View root=((android.app.Dialog)DeviceSupport.get(a,"dialog")).getWindow().getDecorView();
-                View scan=DeviceSupport.tag(root,"product-scan"),orders=DeviceSupport.tag(root,"product-orders");
+                View root=a.getWindow().getDecorView();
+                View scan=DeviceSupport.tag(root,"qr"),orders=DeviceSupport.tag(root,"product-orders");
                 assertTrue(scan instanceof HomeTile && orders instanceof HomeTile);
                 assertTrue(scan.isClickable() && orders.isClickable() && scan.isFocusable() && orders.isFocusable());
-                assertEquals(a.s("scan"),scan.getContentDescription());
+                assertEquals(a.s("bmd_control"),scan.getContentDescription());
                 assertEquals(a.s("active_orders"),orders.getContentDescription());
                 assertSame(scan.getParent(),orders.getParent());
                 assertEquals(scan.getTop(),orders.getTop());
@@ -58,6 +65,28 @@ public class DesignValidationTest {
                 assertEquals(scan.getHeight(),orders.getHeight(),2);
                 assertTrue(scan.getHeight()>=scan.getWidth());
                 assertTrue(scan.getRight()<orders.getLeft() || orders.getRight()<scan.getLeft());
+                assertSame(DeviceSupport.tag(root,"reference-home"),orders.getParent());
+                orders.performClick();
+            });
+            DeviceSupport.await(scenario,a->{
+                View menu=DeviceSupport.tag(((android.app.Dialog)DeviceSupport.get(a,"dialog")).getWindow().getDecorView(),"orders-menu");
+                return menu!=null && menu.getWidth()>0;
+            },10);
+            scenario.onActivity(a->{
+                android.app.Dialog chooser=(android.app.Dialog)DeviceSupport.get(a,"dialog");
+                assertTrue(chooser.isShowing());
+                View root=chooser.getWindow().getDecorView();
+                assertTrue(DeviceSupport.tag(root,"sheet-title") instanceof HeaderWordmark);
+                View active=DeviceSupport.tag(root,"orders-active"),history=DeviceSupport.tag(root,"orders-history");
+                assertTrue(active instanceof HomeTile && history instanceof HomeTile);
+                assertEquals(a.s("historical_orders"),history.getContentDescription());
+                assertEquals(active.getWidth(),history.getWidth(),1);
+                assertSame(active.getParent(),history.getParent());
+                chooser.dismiss();
+                View page=a.getWindow().getDecorView();
+                assertNotNull(DeviceSupport.tag(page,"product-orders"));
+                assertFalse(chooser.isShowing());
+                assertNotNull(DeviceSupport.tag(page,"reference-home"));
             });
         }
     }

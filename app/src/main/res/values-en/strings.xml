@@ -52,6 +52,7 @@
     <string name="ui_low" formatted="false">Low</string>
     <string name="ui_normal" formatted="false">Normal</string>
     <string name="ui_high" formatted="false">High</string>
+    <string name="ui_scan_sound" formatted="false">Play sound</string>
     <string name="ui_vibrate" formatted="false">Vibrate after scan</string>
     <string name="ui_vibrate_hint" formatted="false">One short vibration per scanned code</string>
     <string name="ui_lamp" formatted="false">Light</string>
@@ -101,4 +102,6 @@
     <string name="ui_theme_orange" formatted="false">Sunshine</string>
     <string name="ui_theme_gold" formatted="false">Royal Gold</string>
     <string name="ui_theme_pink" formatted="false">Roseheart</string>
+    <string name="ui_stock_finish">Finish</string>
+    <string name="ui_stock_pause">Pause</string>
 </resources>

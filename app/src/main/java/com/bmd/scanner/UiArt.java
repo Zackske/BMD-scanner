@@ -101,7 +101,7 @@ final class UiArt {
         final int tint;private final String kind;private boolean boxed=true,tileDecoration=false;private final Paint p=new Paint(3);private final Icon fallback;
         Magic(Context c,String name,int tint){super(c);kind=name;this.tint=ThemeSkin.active==ThemeSkin.LIGHT?mix(tint,ThemeSkin.LIGHT.text,.22f):tint;fallback=new Icon(c,name,ThemeSkin.active==ThemeSkin.LIGHT?0xff12365a:0xffe4f3ff);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
         Magic unboxed(){boxed=false;return this;}
-        Magic tileIcon(){tileDecoration=true;return this;}
+        Magic tileIcon(){tileDecoration=true;setLayerType(LAYER_TYPE_SOFTWARE,null);return this;}
         private void metal(Canvas c,Path path,int colour){
             c.save();c.translate(0,2.5f);p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(mix(colour,0xff071526,.7f));c.drawPath(path,p);c.restore();
             p.setShader(new LinearGradient(15,10,75,88,new int[]{0xffffffff,mix(colour,Color.WHITE,.65f),mix(colour,0xff1a3045,.48f),0xfff6fcff},new float[]{0,.25f,.68f,1},Shader.TileMode.CLAMP));p.setStyle(Paint.Style.FILL);c.drawPath(path,p);p.setShader(null);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.8f);p.setColor(0xbaffffff);c.drawPath(path,p);p.setStyle(Paint.Style.FILL);
@@ -163,7 +163,7 @@ final class UiArt {
     static class Icon extends View {
         boolean decorated=false;
         private final String kind;private final int color;private final boolean flat;private final Paint p=new Paint(3);
-        Icon tileIcon(){decorated=true;return this;}
+        Icon tileIcon(){decorated=true;setLayerType(LAYER_TYPE_SOFTWARE,null);return this;}
         Icon(Context c,String kind){this(c,kind,Color.WHITE);}
         Icon(Context c,String kind,int color){this(c,kind,color,false);}
         Icon(Context c,String kind,int color,boolean flat){super(c);this.kind=kind;this.flat=flat;this.color=flat?color:ThemeSkin.icon(color);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}

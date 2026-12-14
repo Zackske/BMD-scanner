@@ -53,6 +53,7 @@
     <string name="ui_low" formatted="false">Redusă</string>
     <string name="ui_normal" formatted="false">Normală</string>
     <string name="ui_high" formatted="false">Ridicată</string>
+    <string name="ui_scan_sound" formatted="false">Redă un sunet</string>
     <string name="ui_vibrate" formatted="false">Vibrație după scanare</string>
     <string name="ui_vibrate_hint" formatted="false">O vibrație scurtă pentru fiecare cod scanat</string>
     <string name="ui_lamp" formatted="false">Lumină</string>
@@ -280,4 +281,6 @@
     <string name="ui_theme_orange" formatted="false">Soare</string>
     <string name="ui_theme_gold" formatted="false">Aur regal</string>
     <string name="ui_theme_pink" formatted="false">Inimă roz</string>
+    <string name="ui_stock_finish">Finalizează</string>
+    <string name="ui_stock_pause">Pauză</string>
 </resources>

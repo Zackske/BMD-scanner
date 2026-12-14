@@ -39,6 +39,31 @@ public class ScannerSettingsTest {
         AtomicBoolean ready=new AtomicBoolean();long end=SystemClock.elapsedRealtime()+45000;
         while(SystemClock.elapsedRealtime()<end){scenario.onActivity(a->{ScanTracker live=(ScanTracker)DeviceSupport.get(a,"live");ready.set((Boolean)DeviceSupport.get(a,"ready")&&live.visible(SystemClock.elapsedRealtime()).size()==3);});if(ready.get())return;SystemClock.sleep(200);}throw new AssertionError("Live camera must decode three separate products");
     }
+    @Test public void onlyThreeResolutionsAndAllCanBeSaved(){
+        DeviceSupport.clear();
+        try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+            for(int choice:new int[]{0,2,1}){
+                final int selected=choice;
+                scenario.onActivity(a->{
+                    android.widget.FrameLayout host=a.findViewById(android.R.id.content);
+                    ScannerSettingsPopup popup=new ScannerSettingsPopup(host,DeviceSupport.tag(host,"settings"),key->a.s(key),()->{});
+                    Switch sound=(Switch)DeviceSupport.tag(popup.content(),"scanner-settings-sound");
+                    assertEquals(selected!=2,sound.isChecked());
+                    sound.setChecked(selected!=0);
+                    assertTrue(((Switch)DeviceSupport.tag(popup.content(),"scanner-settings-vibration")).isChecked());
+                    DeviceSupport.tag(popup.content(),"scanner-settings-resolution").performClick();
+                    android.widget.PopupWindow menu=(android.widget.PopupWindow)DeviceSupport.get(popup,"choices");
+                    android.widget.ScrollView rows=(android.widget.ScrollView)menu.getContentView();
+                    assertEquals(3,((android.view.ViewGroup)rows.getChildAt(0)).getChildCount());
+                    DeviceSupport.tag(rows,"scanner-resolution-"+selected).performClick();
+                    popup.close();
+                    assertEquals(selected,a.getSharedPreferences("MainActivity",0).getInt("cameraResolution",-1));
+                    popup.dispose();
+                });
+            }
+        }
+    }
+
     @Test public void aPopupOpensAndClosesWithoutCamera()throws Exception{
         DeviceSupport.clear();final ScannerSettingsPopup[] popup={null};final android.widget.FrameLayout[] frame={null};final View[] anchor={null};
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){

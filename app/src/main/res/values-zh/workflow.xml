@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ui_historical_orders">历史订单</string>
     <string name="ui_wf_orders">订单历史</string>
     <string name="ui_wf_dossier">订单档案</string>
     <string name="ui_wf_order">订单</string>

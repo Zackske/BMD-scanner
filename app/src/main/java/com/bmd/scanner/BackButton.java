@@ -19,6 +19,7 @@ final class BackButton extends FrameLayout {
     BackButton(Context context,String label){this(context,label,false);}
     BackButton(Context context,String label,boolean camera){
         super(context);density=getResources().getDisplayMetrics().density;this.camera=camera;
+        if(camera){setLayerType(LAYER_TYPE_SOFTWARE,null);paint.setDither(true);}
         setWillNotDraw(false);setContentDescription(label);setClickable(true);setFocusable(true);
         setMinimumWidth(Math.round(44*density));setMinimumHeight(Math.round(44*density));setTag("back-button");
         String text=label==null?"":label.trim();caption=text.length()>14?context.getString(R.string.ui_back):text;

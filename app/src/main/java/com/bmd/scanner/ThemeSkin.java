@@ -22,6 +22,10 @@ final class ThemeSkin {
     static final ThemeSkin ORANGE=new ThemeSkin("orange",0xff2b1003,0xffa84910,0xff713412,0xff351602,0xffffffff,0xffe9d5c2,0xffffa44c,0xffd19b6c);
     static final ThemeSkin GOLD=new ThemeSkin("gold",0xff201803,0xff8c690d,0xff665014,0xff2e2307,0xffffffff,0xfff0e6be,0xffffd75c,0xffbfa15a);
     static final ThemeSkin PINK=new ThemeSkin("pink",0xff2c091c,0xff982657,0xff682047,0xff350f27,0xffffffff,0xfff0d5e4,0xffff8fc5,0xffc28faa);
+    static GradientDrawable activeOrderBackground(){
+        return new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0xff03251d,0xff10553d,0xff031f1a});
+    }
     static ThemeSkin active=BMD;
     final String id;final int background,halo,top,bottom,text,secondary,accent,edge;
     ThemeSkin(String id,int bg,int halo,int top,int bottom,int text,int secondary,int accent,int edge){this.id=id;background=bg;this.halo=halo;this.top=top;this.bottom=bottom;this.text=text;this.secondary=secondary;this.accent=accent;this.edge=edge;}

@@ -53,6 +53,7 @@
     <string name="ui_low" formatted="false">Niska</string>
     <string name="ui_normal" formatted="false">Normalna</string>
     <string name="ui_high" formatted="false">Wysoka</string>
+    <string name="ui_scan_sound" formatted="false">Odtwórz dźwięk</string>
     <string name="ui_vibrate" formatted="false">Wibracja po skanie</string>
     <string name="ui_vibrate_hint" formatted="false">Jedna krótka wibracja na zeskanowany kod</string>
     <string name="ui_lamp" formatted="false">Lampa</string>
@@ -280,4 +281,6 @@
     <string name="ui_theme_orange" formatted="false">Blask</string>
     <string name="ui_theme_gold" formatted="false">Złota korona</string>
     <string name="ui_theme_pink" formatted="false">Różane serce</string>
+    <string name="ui_stock_finish">Zakończ</string>
+    <string name="ui_stock_pause">Wstrzymaj</string>
 </resources>

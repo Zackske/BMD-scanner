@@ -53,6 +53,7 @@
     <string name="ui_low" formatted="false">Χαμηλή</string>
     <string name="ui_normal" formatted="false">Κανονική</string>
     <string name="ui_high" formatted="false">Υψηλή</string>
+    <string name="ui_scan_sound" formatted="false">Αναπαραγωγή ήχου</string>
     <string name="ui_vibrate" formatted="false">Δόνηση μετά τη σάρωση</string>
     <string name="ui_vibrate_hint" formatted="false">Μία σύντομη δόνηση ανά σαρωμένο κώδικα</string>
     <string name="ui_lamp" formatted="false">Φως</string>
@@ -280,4 +281,6 @@
     <string name="ui_theme_orange" formatted="false">Ηλιαχτίδα</string>
     <string name="ui_theme_gold" formatted="false">Βασιλικό</string>
     <string name="ui_theme_pink" formatted="false">Καρδιά</string>
+    <string name="ui_stock_finish">Ολοκλήρωση</string>
+    <string name="ui_stock_pause">Παύση</string>
 </resources>

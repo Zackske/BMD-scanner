@@ -78,7 +78,7 @@ public class GenericReaderDeviceTest {
             });
         }
     }
-    private Bitmap symbol(String text,BarcodeFormat format,int width,int height)throws Exception{BitMatrix bits=new MultiFormatWriter().encode(text,format,width,height);width=bits.getWidth();height=bits.getHeight();int[] rgb=new int[width*height];for(int y=0;y<height;y++)for(int x=0;x<width;x++)rgb[y*width+x]=bits.get(x,y)?Color.BLACK:Color.WHITE;return Bitmap.createBitmap(rgb,width,height,Bitmap.Config.ARGB_8888);}
+    static Bitmap symbol(String text,BarcodeFormat format,int width,int height)throws Exception{BitMatrix bits=new MultiFormatWriter().encode(text,format,width,height);width=bits.getWidth();height=bits.getHeight();int[] rgb=new int[width*height];for(int y=0;y<height;y++)for(int x=0;x<width;x++)rgb[y*width+x]=bits.get(x,y)?Color.BLACK:Color.WHITE;return Bitmap.createBitmap(rgb,width,height,Bitmap.Config.ARGB_8888);}
     @Test public void ordinaryCodesAndMedicalDataMatrixAreReadableWithoutAPicklist()throws Exception{
         for(BarcodeFormat format:new BarcodeFormat[]{BarcodeFormat.QR_CODE,BarcodeFormat.DATA_MATRIX,BarcodeFormat.CODE_128,BarcodeFormat.AZTEC,BarcodeFormat.PDF_417}){Bitmap bitmap=symbol("BMD-TEST-2610143",format,600,400);try{List<GenericCode> decoded=GenericCodeReader.read(bitmap);assertEquals(format.name(),1,decoded.size());assertEquals("BMD-TEST-2610143",decoded.get(0).value);}finally{bitmap.recycle();}}
     }

@@ -15,6 +15,9 @@ import android.widget.*;
 final class GenericResultSheet extends Dialog {
     private final LinearLayout panel;
     private boolean closing;
+    View anchor;
+    private ScrollView scroll;
+    private float fromX,fromY,small;
 
     GenericResultSheet(Context context,String title,String format,String closeLabel,LinearLayout contents){
         super(context);requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -22,15 +25,40 @@ final class GenericResultSheet extends Dialog {
         View handle=new View(context);GradientDrawable rail=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xffa0aeb9,0xffedf4f8,0xffa0aeb9});rail.setCornerRadius(dp(context,4));handle.setBackground(rail);LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(dp(context,40),dp(context,4));hp.gravity=Gravity.CENTER_HORIZONTAL;hp.bottomMargin=dp(context,20);panel.addView(handle,hp);
         LinearLayout header=new LinearLayout(context);header.setGravity(Gravity.CENTER_VERTICAL);LinearLayout titles=new LinearLayout(context);titles.setOrientation(LinearLayout.VERTICAL);
         if(format!=null&&!format.isEmpty()){TextView type=label(context,format,11,0xffbcd1dd,800);type.setLetterSpacing(.12f);LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,-2);tp.bottomMargin=dp(context,4);titles.addView(type,tp);}
-        TextView heading=label(context,title,25,Color.WHITE,850);heading.setTag("generic-result-heading");heading.setMaxLines(2);heading.setAutoSizeTextTypeUniformWithConfiguration(17,25,1,android.util.TypedValue.COMPLEX_UNIT_SP);titles.addView(heading);header.addView(titles,new LinearLayout.LayoutParams(0,-2,1));
+        HeaderWordmark heading=new HeaderWordmark(context);heading.setText(title);heading.setTextSize(25);heading.setTextColor(Color.WHITE);heading.setTypeface(ReferenceArt.face(context,false,850));heading.setPadding(0,dp(context,6),0,dp(context,6));heading.setTag("generic-result-heading");heading.setMaxLines(2);androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(heading,17,25,1,android.util.TypedValue.COMPLEX_UNIT_SP);titles.addView(heading);header.addView(titles,new LinearLayout.LayoutParams(0,-2,1));
         FrameLayout close=new FrameLayout(context);close.setTag("generic-close");close.setBackground(outline(context,99,0x45cbd5db));close.setContentDescription(closeLabel);close.setClickable(true);close.setFocusable(true);close.addView(new UiArt.Icon(context,"close",0xffd9e3ea,true),new FrameLayout.LayoutParams(dp(context,22),dp(context,22),Gravity.CENTER));close.setOnClickListener(v->close());LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(dp(context,44),dp(context,44));cp.leftMargin=dp(context,10);header.addView(close,cp);LinearLayout.LayoutParams titleSpace=new LinearLayout.LayoutParams(-1,-2);titleSpace.bottomMargin=dp(context,20);panel.addView(header,titleSpace);panel.addView(contents);
-        ScrollView scroll=new ScrollView(context){@Override protected void onMeasure(int widthSpec,int heightSpec){int cap=Math.round(getResources().getDisplayMetrics().heightPixels*.84f);if(View.MeasureSpec.getMode(heightSpec)!=View.MeasureSpec.UNSPECIFIED)cap=Math.min(cap,View.MeasureSpec.getSize(heightSpec));super.onMeasure(widthSpec,View.MeasureSpec.makeMeasureSpec(cap,View.MeasureSpec.AT_MOST));}};scroll.setFillViewport(false);scroll.setClipToOutline(true);scroll.addView(panel);setContentView(scroll);setCanceledOnTouchOutside(false);
+        scroll=new ScrollView(context){@Override protected void onMeasure(int widthSpec,int heightSpec){int cap=Math.round(getResources().getDisplayMetrics().heightPixels*.84f);if(View.MeasureSpec.getMode(heightSpec)!=View.MeasureSpec.UNSPECIFIED)cap=Math.min(cap,View.MeasureSpec.getSize(heightSpec));super.onMeasure(widthSpec,View.MeasureSpec.makeMeasureSpec(cap,View.MeasureSpec.AT_MOST));}};scroll.setFillViewport(false);scroll.setClipToOutline(true);scroll.addView(panel);setContentView(scroll);setCanceledOnTouchOutside(false);
         setOnKeyListener((d,key,event)->{if(key==KeyEvent.KEYCODE_BACK){if(event.getAction()==KeyEvent.ACTION_UP)close();return true;}return false;});
     }
-    @Override public void show(){super.show();Window window=getWindow();if(window!=null){Context c=getContext();android.util.DisplayMetrics screen=c.getResources().getDisplayMetrics();int width=Math.min(Math.min(screen.widthPixels,screen.heightPixels),dp(c,430));window.setBackgroundDrawableResource(android.R.color.transparent);window.setDimAmount(.6f);window.setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);window.setWindowAnimations(0);window.setLayout(width,WindowManager.LayoutParams.WRAP_CONTENT);}if(ValueAnimator.areAnimatorsEnabled()){panel.setAlpha(0);panel.setTranslationY(dp(getContext(),24));panel.animate().alpha(1).translationY(0).setDuration(260).setInterpolator(new PathInterpolator(.2f,.8f,.2f,1)).start();}}
-    void close(){if(closing||!isShowing())return;closing=true;if(!ValueAnimator.areAnimatorsEnabled()){dismiss();return;}panel.animate().alpha(0).translationY(dp(getContext(),24)).setDuration(200).withEndAction(this::dismiss).start();}
+    @Override public void show(){super.show();Window window=getWindow();if(window!=null){Context c=getContext();android.util.DisplayMetrics screen=c.getResources().getDisplayMetrics();int width=Math.min(Math.min(screen.widthPixels,screen.heightPixels),dp(c,430));window.setBackgroundDrawableResource(android.R.color.transparent);window.setDimAmount(.6f);window.setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);window.setWindowAnimations(0);window.setLayout(width,WindowManager.LayoutParams.WRAP_CONTENT);}if(ValueAnimator.areAnimatorsEnabled()){if(anchor!=null){openFromTile();return;}panel.setAlpha(0);panel.setTranslationY(dp(getContext(),24));panel.animate().alpha(1).translationY(0).setDuration(260).setInterpolator(new PathInterpolator(.2f,.8f,.2f,1)).start();}}
+    private void openFromTile(){
+        scroll.setAlpha(0);
+        scroll.post(()->{
+            if(closing || !isShowing())return;
+            int[] tile=new int[2],sheet=new int[2];
+            anchor.getLocationOnScreen(tile);
+            scroll.getLocationOnScreen(sheet);
+            fromX=tile[0]-sheet[0]+(anchor.getWidth()-scroll.getWidth())*.5f;
+            fromY=tile[1]-sheet[1]+(anchor.getHeight()-scroll.getHeight())*.5f;
+            small=anchor.getWidth()/(float)Math.max(1,scroll.getWidth());
+            scroll.setTranslationX(fromX);
+            scroll.setTranslationY(fromY);
+            scroll.setScaleX(small);
+            scroll.setScaleY(small);
+            scroll.animate().scaleX(1).scaleY(1).translationX(0).translationY(0)
+                .alpha(1).setDuration(460).setInterpolator(new PathInterpolator(.2f,.75f,.2f,1)).start();
+        });
+    }
+    void close(){if(closing||!isShowing())return;closing=true;if(!ValueAnimator.areAnimatorsEnabled()){dismiss();return;}if(anchor!=null){
+            scroll.animate().cancel();
+            scroll.animate().scaleX(small).scaleY(small).translationX(fromX).translationY(fromY)
+                .alpha(0).setDuration(320).setInterpolator(new PathInterpolator(.45f,0,.7f,1))
+                .withEndAction(this::dismiss).start();
+            return;
+        }
+        panel.animate().alpha(0).translationY(dp(getContext(),24)).setDuration(200).withEndAction(this::dismiss).start();}
     @Override public void onBackPressed(){close();}
-    @Override public void dismiss(){panel.animate().cancel();super.dismiss();}
+    @Override public void dismiss(){scroll.animate().cancel();panel.animate().cancel();super.dismiss();}
 
     static int dp(Context context,float value){return Math.round(value*context.getResources().getDisplayMetrics().density);}
     static TextView label(Context c,String value,int size,int colour,int weight){TextView t=new TextView(c);t.setText(value);t.setTextSize(size);t.setTextColor(colour);t.setTypeface(ReferenceArt.face(c,false,weight));t.setIncludeFontPadding(false);return t;}

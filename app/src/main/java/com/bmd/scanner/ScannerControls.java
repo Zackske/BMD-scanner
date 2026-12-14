@@ -37,8 +37,33 @@ final class ScannerControls {
         p.setStyle(Paint.Style.FILL);p.setColor(Color.WHITE);p.setShader(new LinearGradient(bounds.left,bounds.top,bounds.right,bounds.bottom,new int[]{0xffdce2e6,0xfff2f5f6,0xffaab3ba,0xffd8dfe3},new float[]{0,.28f,.73f,1},Shader.TileMode.CLAMP));c.drawPath(shape,p);p.setShader(null);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(.45f,bounds.width()/150));p.setColor(0xff9aa5ae);c.drawPath(shape,p);p.setStyle(Paint.Style.FILL);p.setColor(Color.WHITE);
     }
     static final class Gear extends View {
-        private final Paint p=new Paint(3);Gear(Context c){super(c);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
-        @Override protected void onDraw(Canvas c){float scale=Math.min(getWidth(),getHeight())/64f;c.save();c.translate((getWidth()-64*scale)/2,(getHeight()-64*scale)/2);c.scale(scale,scale);Path gear=new Path();for(int i=0;i<32;i++){double a=i*Math.PI/16-Math.PI/2;float r=i%4<2?28:23,x=32+(float)Math.cos(a)*r,y=32+(float)Math.sin(a)*r;if(i==0)gear.moveTo(x,y);else gear.lineTo(x,y);}gear.close();gear.addCircle(32,32,10,Path.Direction.CCW);gear.setFillType(Path.FillType.EVEN_ODD);metal(c,gear,p,new RectF(4,4,60,60));c.restore();}
+        private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.DITHER_FLAG);
+        private final Path gear=new Path();
+        Gear(Context c){
+            super(c);
+            setLayerType(LAYER_TYPE_SOFTWARE,null);
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            for(int i=0;i<8;i++){
+                for(int offset:new int[]{-3,-2,2,3}){
+                    double angle=i*Math.PI/4+offset*Math.PI/48;
+                    float radius=Math.abs(offset)==2?28:22;
+                    float x=32+(float)Math.cos(angle)*radius,y=32+(float)Math.sin(angle)*radius;
+                    if(gear.isEmpty())gear.moveTo(x,y);else gear.lineTo(x,y);
+                }
+            }
+            gear.close();
+            gear.addCircle(32,32,10,Path.Direction.CCW);
+            gear.setFillType(Path.FillType.EVEN_ODD);
+            p.setPathEffect(new CornerPathEffect(1.5f));
+        }
+        @Override protected void onDraw(Canvas c){
+            float scale=Math.min(getWidth(),getHeight())/64f;
+            c.save();
+            c.translate((getWidth()-64*scale)/2,(getHeight()-64*scale)/2);
+            c.scale(scale,scale);
+            satin(c,gear,p,new RectF(4,4,60,60));
+            c.restore();
+        }
     }
     static final class More extends View {
         private final Paint p=new Paint(3);More(Context c){super(c);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
@@ -72,7 +97,7 @@ final class ScannerControls {
     static final class Torch extends View {
         private final Paint paint=new Paint(3);private final String onLabel,offLabel,caption;
         private boolean lit,pending,available=true;private float phase=1;private ValueAnimator effect;
-        Torch(Context context,String on,String off,String caption){super(context);onLabel=on;offLabel=off;this.caption=caption;setClickable(true);setFocusable(true);updateDescription();}
+        Torch(Context context,String on,String off,String caption){super(context);setLayerType(LAYER_TYPE_SOFTWARE,null);paint.setDither(true);onLabel=on;offLabel=off;this.caption=caption;setClickable(true);setFocusable(true);updateDescription();}
         boolean lit(){return lit;}
         void available(boolean value){available=value;setEnabled(available&&!pending);invalidate();}
         void pending(boolean value){pending=value;setEnabled(available&&!pending);invalidate();}
@@ -80,7 +105,7 @@ final class ScannerControls {
         private void updateDescription(){setContentDescription(caption+" · "+(lit?onLabel:offLabel));if(android.os.Build.VERSION.SDK_INT>=30)setStateDescription(lit?onLabel:offLabel);}
         @Override protected void onDraw(Canvas c){super.onDraw(c);float d=getResources().getDisplayMetrics().density,w=getWidth(),h=getHeight(),cx=w/2,cy=h/2;int colour=lit?0xffffd94b:Color.WHITE;paint.setAlpha(available?255:150);paint.setTypeface(ReferenceArt.face(getContext(),false,600));paint.setTextSize(13*d);String label=lit?onLabel:offLabel;while(paint.measureText(label)+28*d>w-4*d&&paint.getTextSize()>8*d)paint.setTextSize(paint.getTextSize()-.5f*d);float text=paint.measureText(label),total=22*d+6*d+text,start=(w-total)/2;
             if(lit){paint.setStyle(Paint.Style.FILL);paint.setShader(new RadialGradient(cx,cy,Math.max(w,h)*.5f,new int[]{0x22ffd347,0x00ffd347},null,Shader.TileMode.CLAMP));c.drawRect(0,0,w,h,paint);paint.setShader(null);}if(phase<1&&lit){paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(d);paint.setColor((Math.round((1-phase)*180)<<24)|0x00ffda58);c.drawOval(cx-(19+phase*24)*d,cy-(13+phase*12)*d,cx+(19+phase*24)*d,cy+(13+phase*12)*d,paint);}
-            float spring=phase>=1?1:phase<.25f?1-phase*.7f:phase<.6f?.825f+(phase-.25f)*.85f:1.1225f-(phase-.6f)*.30625f;c.save();c.translate(start,cy-14*d);c.scale(d,d);c.scale(spring,spring,11,14);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.8f);paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeJoin(Paint.Join.ROUND);paint.setColor(colour);Path bolt=new Path();bolt.moveTo(14,0);bolt.lineTo(2,16);bolt.lineTo(10,16);bolt.lineTo(7,28);bolt.lineTo(21,11);bolt.lineTo(12,11);bolt.close();c.drawPath(bolt,paint);c.restore();paint.setStyle(Paint.Style.FILL);paint.setColor(colour);c.drawText(label,start+28*d,cy-(paint.ascent()+paint.descent())/2,paint);paint.setAlpha(255);}
+            float spring=phase>=1?1:phase<.25f?1-phase*.7f:phase<.6f?.825f+(phase-.25f)*.85f:1.1225f-(phase-.6f)*.30625f;c.save();c.translate(start,cy-14*d);c.scale(d,d);c.scale(spring,spring,11,14);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.8f);paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeJoin(Paint.Join.ROUND);paint.setColor(colour);if(!lit)paint.setShader(new LinearGradient(0,0,0,28,new int[]{0xffffffff,0xffd0e7f6,0xffffffff},null,Shader.TileMode.CLAMP));Path bolt=new Path();bolt.moveTo(14,0);bolt.lineTo(2,16);bolt.lineTo(10,16);bolt.lineTo(7,28);bolt.lineTo(21,11);bolt.lineTo(12,11);bolt.close();c.drawPath(bolt,paint);paint.setShader(null);c.restore();paint.setStyle(Paint.Style.FILL);paint.setColor(colour);c.drawText(label,start+28*d,cy-(paint.ascent()+paint.descent())/2,paint);paint.setAlpha(255);}
         @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info){super.onInitializeAccessibilityNodeInfo(info);info.setClassName("android.widget.ToggleButton");info.setCheckable(true);info.setChecked(lit);}
         @Override protected void onDetachedFromWindow(){if(effect!=null)effect.cancel();super.onDetachedFromWindow();}
     }

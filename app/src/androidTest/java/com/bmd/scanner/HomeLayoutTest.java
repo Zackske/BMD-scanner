@@ -28,10 +28,18 @@ public class HomeLayoutTest {
                 Rect hero=bounds(tagged(root,"home-identity")),scan=bounds(tagged(root,"qr")),photo=bounds(tagged(root,"photo")),results=bounds(tagged(root,"list")),settings=bounds(tagged(root,"settings")),brand=bounds(tagged(root,"home-brand"));
                 assertTrue(hero.bottom<scan.top);assertTrue(scan.bottom<results.top);assertTrue(results.bottom<brand.top);
                 assertEquals(scan.width(),photo.width(),1);assertEquals(scan.height(),results.height(),1);
-                assertEquals(results.top,settings.top);assertEquals(scan.top,photo.top);
-                assertEquals((scan.left+photo.right)/2f,brand.exactCenterX(),2f);
-                assertTrue("Photo button must be actionable",tagged(root,"photo").isClickable());
-                assertTrue("Results button must be actionable",tagged(root,"list").isClickable());
+                Rect orders=bounds(tagged(root,"product-orders")),gpt=bounds(tagged(root,"home-chatgpt"));
+                assertEquals(scan.top,orders.top);assertEquals(photo.top,results.top);
+                assertEquals(scan.left,photo.left);assertEquals(orders.left,results.left);
+                assertTrue(hero.right<settings.left&&settings.bottom<orders.top);
+                assertEquals(settings.width(),settings.height());
+                assertTrue(settings.top>=root.getTop()&&settings.centerY()<hero.centerY());
+                assertTrue(settings.right<=root.getWidth());
+                assertTrue(results.bottom<gpt.top&&gpt.bottom<brand.top);
+                assertEquals(brand.exactCenterX(),gpt.exactCenterX(),2f);
+                assertEquals((scan.left+orders.right)/2f,brand.exactCenterX(),2f);
+                assertTrue("Portal button must be actionable",tagged(root,"photo").isClickable());
+                assertTrue("Instructions button must be actionable",tagged(root,"list").isClickable());
                 assertTrue("Brand must have visible dimensions",brand.width()>100&&brand.height()>40);
                 assertTrue("Brand must stay within viewport",brand.bottom<root.getHeight());
 

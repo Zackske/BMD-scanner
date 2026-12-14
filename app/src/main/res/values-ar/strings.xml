@@ -53,6 +53,7 @@
     <string name="ui_low" formatted="false">منخفضة</string>
     <string name="ui_normal" formatted="false">عادية</string>
     <string name="ui_high" formatted="false">مرتفعة</string>
+    <string name="ui_scan_sound" formatted="false">تشغيل صوت</string>
     <string name="ui_vibrate" formatted="false">اهتزاز بعد المسح</string>
     <string name="ui_vibrate_hint" formatted="false">اهتزاز قصير واحد لكل رمز ممسوح</string>
     <string name="ui_lamp" formatted="false">المصباح</string>
@@ -280,4 +281,6 @@
     <string name="ui_theme_orange" formatted="false">شروق</string>
     <string name="ui_theme_gold" formatted="false">التاج</string>
     <string name="ui_theme_pink" formatted="false">حب</string>
+    <string name="ui_stock_finish">إنهاء</string>
+    <string name="ui_stock_pause">إيقاف مؤقت</string>
 </resources>

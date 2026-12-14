@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ui_historical_orders">Encomendas anteriores</string>
     <string name="ui_wf_orders">Histórico de pedidos</string>
     <string name="ui_wf_dossier">Dossiê do pedido</string>
     <string name="ui_wf_order">Pedido</string>

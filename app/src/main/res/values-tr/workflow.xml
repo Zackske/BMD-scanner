@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ui_historical_orders">Geçmiş siparişler</string>
     <string name="ui_wf_orders">Sipariş geçmişi</string>
     <string name="ui_wf_dossier">Sipariş dosyası</string>
     <string name="ui_wf_order">Sipariş</string>

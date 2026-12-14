@@ -68,11 +68,19 @@ public class OrderWorkflowActivity extends AppCompatActivity {
                 ?UiArt.card(ThemeSkin.active.top,ThemeSkin.active.bottom,ThemeSkin.active.edge,dp(10))
                 :UiArt.raised(ThemeSkin.active.top,ThemeSkin.active.bottom,ThemeSkin.active.accent,dp(16)));v.setTag(tag);v.setClickable(true);v.setFocusable(true);v.setOnClickListener(w->{if(busy)return;if(android.animation.ValueAnimator.areAnimatorsEnabled()){v.setScaleX(.97f);v.setScaleY(.97f);v.animate().scaleX(1).scaleY(1).setDuration(180).start();}try{action.run();}catch(Exception e){error(e);}});return v;}
     private void add(String text,String tag,Runnable action){body.addView(button(text,tag,action),new LinearLayout.LayoutParams(-1,-2));gap(body);}
-    private void base(String title){root=col();root.setPadding(dp(12),0,dp(12),dp(10));FrameLayout shell=new FrameLayout(this);UiArt.Backdrop backdrop=new UiArt.Backdrop(this);if(getIntent().hasExtra("deliveryProfileId")||getIntent().getBooleanExtra("allOrderHistory",false))backdrop.withoutBottomRibbon();shell.addView(backdrop,new FrameLayout.LayoutParams(-1,-1));shell.addView(root,new FrameLayout.LayoutParams(-1,-1));ViewCompat.setOnApplyWindowInsetsListener(shell,(v,i)->{androidx.core.graphics.Insets in=i.getInsets(WindowInsetsCompat.Type.systemBars()|WindowInsetsCompat.Type.displayCutout());v.setPadding(in.left,in.top,in.right,in.bottom);return WindowInsetsCompat.CONSUMED;});setContentView(shell);ViewCompat.requestApplyInsets(shell);MenuHeader header=new MenuHeader(this,title,s("back"),()->getOnBackPressedDispatcher().onBackPressed());root.addView(header,new LinearLayout.LayoutParams(-1,-2));if(order!=null)header.setSubtitle(order.data.optString("customerName").isEmpty()?s("wf_standalone"):order.data.optString("customerName"));body=col();body.setTag("workflow-body");ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));if(android.animation.ValueAnimator.areAnimatorsEnabled()){body.setAlpha(0);body.setTranslationY(dp(8));body.animate().alpha(1).translationY(0).setDuration(650).start();}}
+    private void base(String title){base(title,false);}
+    private void base(String title,boolean activeList){root=col();root.setPadding(dp(12),0,dp(12),dp(10));FrameLayout shell=new FrameLayout(this);UiArt.Backdrop backdrop=new UiArt.Backdrop(this);if(getIntent().hasExtra("deliveryProfileId")||getIntent().getBooleanExtra("allOrderHistory",false))backdrop.withoutBottomRibbon();if(getIntent().getBooleanExtra("allOrderHistory",false)){
+            shell.setBackground(new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                    new int[]{0xff301b11,0xff724226,0xff24150e}));
+        }else if(activeList){
+            shell.setBackground(ThemeSkin.activeOrderBackground());
+        }else shell.addView(backdrop,new FrameLayout.LayoutParams(-1,-1));
+        shell.addView(root,new FrameLayout.LayoutParams(-1,-1));ViewCompat.setOnApplyWindowInsetsListener(shell,(v,i)->{androidx.core.graphics.Insets in=i.getInsets(WindowInsetsCompat.Type.systemBars()|WindowInsetsCompat.Type.displayCutout());v.setPadding(in.left,in.top,in.right,in.bottom);return WindowInsetsCompat.CONSUMED;});setContentView(shell);ViewCompat.requestApplyInsets(shell);MenuHeader header=new MenuHeader(this,title,s("back"),()->getOnBackPressedDispatcher().onBackPressed());root.addView(header,new LinearLayout.LayoutParams(-1,-2));if(order!=null)header.setSubtitle(order.data.optString("customerName").isEmpty()?s("wf_standalone"):order.data.optString("customerName"));body=col();body.setTag("workflow-body");ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));if(android.animation.ValueAnimator.areAnimatorsEnabled()){body.setAlpha(0);body.setTranslationY(dp(8));body.animate().alpha(1).translationY(0).setDuration(650).start();}}
     void refresh(){if(isFinishing()||isDestroyed())return;try{if(orderId.isEmpty()){order=null;listPage();}else{order=OrderDossier.load(this,orderId);if(!evidenceId.isEmpty())evidencePage();else dashboard();}}catch(Exception e){error(e);}}
     private void listPage()throws Exception{
         if(getIntent().getBooleanExtra("allOrderHistory",false)){allOrderHistory();return;}
-        if(getIntent().hasExtra("deliveryProfileId")&&customerFilter!=null){customerHistoryTiles();return;}boolean active=getIntent().getBooleanExtra("activeOrders",false);base(s(active?"orders_active_list":"wf_orders"));if(!active){add(s("results"),"workflow-legacy",this::legacy);add(s("wf_new_order"),"workflow-new-order",()->identity(null));add(s("wf_start_count")+" · "+s("wf_standalone"),"workflow-standalone",()->create(null));add(s("wf_standalone"),"workflow-standalone-list",()->{customerFilter="";refresh();});if(customerFilter!=null)add(s("wf_all_orders"),"workflow-all-orders",()->{customerFilter=null;refresh();});}
+        if(getIntent().hasExtra("deliveryProfileId")&&customerFilter!=null){customerHistoryTiles();return;}boolean active=getIntent().getBooleanExtra("activeOrders",false);base(s(active?"orders_active_list":"wf_orders"),active);if(!active){add(s("results"),"workflow-legacy",this::legacy);add(s("wf_new_order"),"workflow-new-order",()->identity(null));add(s("wf_start_count")+" · "+s("wf_standalone"),"workflow-standalone",()->create(null));add(s("wf_standalone"),"workflow-standalone-list",()->{customerFilter="";refresh();});if(customerFilter!=null)add(s("wf_all_orders"),"workflow-all-orders",()->{customerFilter=null;refresh();});}
         List<OrderDossier> orders=OrderDossier.list(this,customerFilter);
         if(active) {
             orders.removeIf(item -> item.data.has("mergedInto") || (!item.inHistory()&&!item.data.has("picklist")));
@@ -194,9 +202,10 @@ public class OrderWorkflowActivity extends AppCompatActivity {
                 tile.addView(icon,new LinearLayout.LayoutParams(-1,dp(67)));
             }
             LinearLayout info=orderTileInset(tile);
+            ((android.graphics.drawable.GradientDrawable)info.getBackground()).setColor(0xff093729);
             info.setGravity(Gravity.CENTER);
             activeLine(info,name,18,Color.WHITE,2);
-            addOrderDivider(info,Color.rgb(125,210,239));
+            addOrderDivider(info,0xff76dca7);
             activeLine(info,s("wf_order")+" · "+data.optString("reference"),13,Color.rgb(216,235,247),1);
             int expected=item.rows().stream().mapToInt(p->p.quantity).sum();
             int scanned=item.counts().count();
@@ -230,9 +239,12 @@ public class OrderWorkflowActivity extends AppCompatActivity {
         if(shape==null||shape.isEmpty())return null;
         android.graphics.RectF bounds=new android.graphics.RectF();
         shape.computeBounds(bounds,true);
-        int width=dp(114),height=dp(58),pad=dp(3);
+        int width=dp(114),height=dp(58);
+        // Leave room for the outline and shadow on both order screens.
+        int inset=dp(4);
+        android.graphics.RectF frame=new android.graphics.RectF(inset,inset,width-inset,height-inset);
         android.graphics.Matrix fit=new android.graphics.Matrix();
-        fit.setRectToRect(bounds,new android.graphics.RectF(pad,pad,width-pad,height-pad),android.graphics.Matrix.ScaleToFit.CENTER);
+        fit.setRectToRect(bounds,frame,android.graphics.Matrix.ScaleToFit.CENTER);
         shape.transform(fit);
         shape.computeBounds(bounds,true);
         android.graphics.Bitmap icon=android.graphics.Bitmap.createBitmap(width,height,android.graphics.Bitmap.Config.ARGB_8888);
@@ -274,7 +286,7 @@ public class OrderWorkflowActivity extends AppCompatActivity {
     }
 
     private void allOrderHistory(){
-        base(s("wf_orders"));
+        base(s("historical_orders"));
         LinearLayout target=body;
         worker.execute(()->{
             try{
@@ -392,9 +404,9 @@ public class OrderWorkflowActivity extends AppCompatActivity {
             LinearLayout info=orderTileInset(this);
             info.setLayoutParams(new LinearLayout.LayoutParams(0,-1,60));
             configure(name,17,Color.WHITE);
-            configure(detail,13,Color.rgb(216,235,247));
+            configure(detail,13,0xffffdda6);
             info.addView(name,new LinearLayout.LayoutParams(-1,0,1));
-            addOrderDivider(info,Color.rgb(125,210,239));
+            addOrderDivider(info,0xffe6ad68);
             info.addView(detail,new LinearLayout.LayoutParams(-1,0,1));
         }
         private void configure(TextView text,int size,int colour){
@@ -715,7 +727,7 @@ public class OrderWorkflowActivity extends AppCompatActivity {
         LinearLayout details=col();
         details.setPadding(dp(4),dp(5),dp(4),dp(5));
         android.graphics.drawable.GradientDrawable inset=new android.graphics.drawable.GradientDrawable();
-        inset.setColor(Color.rgb(21,38,61));inset.setCornerRadius(dp(14));details.setBackground(inset);
+        inset.setColor(tile instanceof HistoryCard?0xff402416:Color.rgb(21,38,61));inset.setCornerRadius(dp(14));details.setBackground(inset);
         tile.addView(details,new LinearLayout.LayoutParams(-1,0,1));
         return details;
     }

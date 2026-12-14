@@ -57,7 +57,7 @@ public class ScanWizardTest {
     @Test public void scanCountOpensOrderWorkflowWithOptionalPicklist()throws Exception{
         Instrumentation inst=InstrumentationRegistry.getInstrumentation();Instrumentation.ActivityMonitor monitor=inst.addMonitor(GuidedControlActivity.class.getName(),null,false);Activity opened=null;
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-            scenario.onActivity(a->{a.chooseScan();DeviceSupport.tag(((android.app.Dialog)DeviceSupport.get(a,"dialog")).getWindow().getDecorView(),"product-scan").performClick();DeviceSupport.tag(((android.app.Dialog)DeviceSupport.get(a,"dialog")).getWindow().getDecorView(),"scan-picklist").performClick();});
+            scenario.onActivity(a->{DeviceSupport.tag(a.getWindow().getDecorView(),"qr").performClick();DeviceSupport.tag(((android.app.Dialog)DeviceSupport.get(a,"dialog")).getWindow().getDecorView(),"scan-picklist").performClick();});
             opened=monitor.waitForActivityWithTimeout(10000);assertNotNull("Scan and Count must open the resumable order workflow",opened);
         }finally{if(opened!=null){Activity a=opened;inst.runOnMainSync(a::finish);}inst.removeMonitor(monitor);}
     }

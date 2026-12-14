@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ui_historical_orders">Comenzi anterioare</string>
     <string name="ui_wf_orders">Istoric comenzi</string>
     <string name="ui_wf_dossier">Dosarul comenzii</string>
     <string name="ui_wf_order">Comandă</string>
