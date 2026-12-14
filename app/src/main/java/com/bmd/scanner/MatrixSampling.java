@@ -41,26 +41,27 @@ final class MatrixSampling {
             int[] map=new int[size*size];
             // The thresholded bounding box can be off by a fraction of a
             // module on either compressed axis. Retain the measured centre.
-            for(float stretch:new float[]{0,-.25f,.25f})
-            for(float dx:new float[]{0,-.17f,.17f})for(float dy:new float[]{0,-.17f,.17f}){
-                for(int y=0;y<size;y++)for(int x=0;x<size;x++){
-                    int xx=(int)(l+(x+.5f+dx+stretch*((2*x+1f)/size-1))*sx);
-                    int yy=(int)(t+(y+.5f+dy+stretch*((2*y+1f)/size-1))*sy);
-                    map[y*size+x]=pixels[yy*n+xx];
-                }
-                for(int threshold:new int[]{limit,limit+(high-low)/7,limit-(high-low)/7}){
-                    for(int turn=0;turn<4;turn++){
-                        if(!finder(map,size,threshold,turn))continue;
-                        BitMatrix bits=new BitMatrix(size);
-                        for(int y=0;y<size;y++)for(int x=0;x<size;x++)
-                            if(map[index(x,y,size,turn)]<threshold)bits.set(x,y);
-                        try{
-                            String text=decoder.decode(bits).getText();
-                            if(text==null)continue;
-                            StockLedger.Row item=StockLedger.identify(text);
-                            if(item!=null&&!item.gtin.isEmpty()&&!item.lot.isEmpty())
-                                return new Detection(text,"DATA MATRIX",l,t,r,b);
-                        }catch(ChecksumException|FormatException invalid){/* try the next sampling phase */}
+            for(float stretch:new float[]{0,-.25f,.25f}){
+                for(float dx:new float[]{0,-.17f,.17f})for(float dy:new float[]{0,-.17f,.17f}){
+                    for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+                        int xx=(int)(l+(x+.5f+dx+stretch*((2*x+1f)/size-1))*sx);
+                        int yy=(int)(t+(y+.5f+dy+stretch*((2*y+1f)/size-1))*sy);
+                        map[y*size+x]=pixels[yy*n+xx];
+                    }
+                    for(int threshold:new int[]{limit,limit+(high-low)/7,limit-(high-low)/7}){
+                        for(int turn=0;turn<4;turn++){
+                            if(!finder(map,size,threshold,turn))continue;
+                            BitMatrix bits=new BitMatrix(size);
+                            for(int y=0;y<size;y++)for(int x=0;x<size;x++)
+                                if(map[index(x,y,size,turn)]<threshold)bits.set(x,y);
+                            try{
+                                String text=decoder.decode(bits).getText();
+                                if(text==null)continue;
+                                StockLedger.Row item=StockLedger.identify(text);
+                                if(item!=null&&!item.gtin.isEmpty()&&!item.lot.isEmpty())
+                                    return new Detection(text,"DATA MATRIX",l,t,r,b);
+                            }catch(ChecksumException|FormatException invalid){/* try the next sampling phase */}
+                        }
                     }
                 }
             }
