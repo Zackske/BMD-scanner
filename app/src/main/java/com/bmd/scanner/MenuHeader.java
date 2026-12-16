@@ -62,6 +62,9 @@ final class MenuHeader extends ViewGroup {
     void setSubtitle(String value){
         String text=value==null?"":value;
         if(text.contentEquals(subtitle.getText()))return;
+        boolean twoLines=text.contains("\n");
+        subtitle.setSingleLine(!twoLines);
+        if(twoLines)subtitle.setMaxLines(2);
         subtitle.setText(text);subtitle.setVisibility(text.isEmpty()?GONE:VISIBLE);requestLayout();
     }
     MenuHeader compact(){compact=true;smoke.setVisibility(GONE);requestLayout();return this;}
@@ -88,7 +91,8 @@ final class MenuHeader extends ViewGroup {
         title.measure(MeasureSpec.makeMeasureSpec(Math.max(1,titleWidth),MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(dp(160),MeasureSpec.AT_MOST));
         boolean hasSubtitle=subtitle.getVisibility()!=GONE;
         subtitle.setGravity(Gravity.CENTER);
-        subtitle.measure(MeasureSpec.makeMeasureSpec(title.getMeasuredWidth(),MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(hasSubtitle?dp(24):0,MeasureSpec.AT_MOST));
+        int subtitleLimit=hasSubtitle?dp(subtitle.getMaxLines()==2?48:24):0;
+        subtitle.measure(MeasureSpec.makeMeasureSpec(title.getMeasuredWidth(),MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(subtitleLimit,MeasureSpec.AT_MOST));
         int groupHeight=title.getMeasuredHeight()+(hasSubtitle?subtitle.getMeasuredHeight()+dp(3):0);
         rowHeight=Math.max(homeSpacing?Math.round(width*300f/868)-dp(24):dp(69),Math.max(art,groupHeight)+dp(12));
         if(smoke.getVisibility()!=GONE)smoke.measure(MeasureSpec.makeMeasureSpec(Math.round(available*.92f),MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(rowHeight+dp(8),MeasureSpec.EXACTLY));

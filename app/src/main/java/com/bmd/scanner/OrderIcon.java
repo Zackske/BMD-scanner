@@ -23,6 +23,8 @@ final class OrderIcon extends Drawable {
         SAVE("M3 6Q3 4 5 4H9L11 7H19Q21 7 21 9V19Q21 21 19 21H5Q3 21 3 19ZM12 10V17M9 14L12 17L15 14"),
         HISTORY("M3 4V9H8M3 9A9 9 0 1 1 3 15M12 7V12L15 14"),
         NEXT("M9 6L15 12L9 18"),
+        REVIEWER("M12 3A4 4 0 1 1 12 11A4 4 0 1 1 12 3M4 21C4 12.4 20 12.4 20 21"),
+        CHECK("M4 12L9.4 17.4L20 6.6"),
         DONE("M9 12L11 14L15 10"),
         OPEN("");
 
@@ -37,7 +39,7 @@ final class OrderIcon extends Drawable {
         path=shape==Shape.OPEN?new Path():PathParser.createPathFromPathData(shape.path);
         stroke.setStyle(Paint.Style.STROKE);
         stroke.setColor(color);
-        stroke.setStrokeWidth(1.7f);
+        stroke.setStrokeWidth(shape==Shape.CHECK?2.6f:1.7f);
         stroke.setStrokeCap(Paint.Cap.ROUND);
         stroke.setStrokeJoin(Paint.Join.ROUND);
         if(shape==Shape.DONE||shape==Shape.OPEN)path.addCircle(12,12,10,Path.Direction.CW);

@@ -9,6 +9,9 @@ import java.util.*;
 final class CustomerIdentity {
     private static volatile JSONObject countries;
     static JSONArray register(Context context)throws Exception{
+        return new CustomerRegister(context,countryMaps(context)).read();
+    }
+    static JSONObject countryMaps(Context context)throws Exception{
         JSONObject available=countries;
         if(available==null)synchronized(CustomerIdentity.class){
             available=countries;
@@ -16,7 +19,7 @@ final class CustomerIdentity {
                 available=new JSONObject(CustomerRegister.readText(input)).getJSONObject("countries");countries=available;
             }
         }
-        return new CustomerRegister(context,available).read();
+        return available;
     }
     static Set<String> ids(JSONObject customer){
         LinkedHashSet<String> result=new LinkedHashSet<>();result.add(customer.optString("id"));

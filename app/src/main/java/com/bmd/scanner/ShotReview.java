@@ -33,6 +33,9 @@ final class ShotReview extends ScanOverlay {
         control.setOnClickListener(v->toggle(photo.left+centreX*photo.width(),photo.top+centreY*photo.height()));
         taps=new GestureDetector(context,new GestureDetector.SimpleOnGestureListener(){
             @Override public boolean onDown(MotionEvent e){return true;}
+            @Override public boolean onSingleTapConfirmed(MotionEvent e){
+                return hasOnClickListeners()&&performClick();
+            }
             @Override public boolean onDoubleTap(MotionEvent e){toggle(e.getX(),e.getY());return true;}
         });
         pinch=new ScaleGestureDetector(context,new ScaleGestureDetector.SimpleOnScaleGestureListener(){

@@ -187,8 +187,8 @@ public class OrderWorkflowActivity extends AppCompatActivity {
             String status=data.optString("packingDate");
             if(status.isEmpty())status=s("order_in_progress");
             else status=java.time.LocalDate.parse(status).format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"));
-            android.graphics.Bitmap flag=archiveFlag(country);
-            LinearLayout tile=orderTileFrame(numbers.get(data.optString("id"))+"] "+status,null,archiveColours(country),()->{
+            android.graphics.Bitmap flag=OrderCountryTile.flag(this,country);
+            LinearLayout tile=orderTileFrame(numbers.get(data.optString("id"))+"] "+status,null,OrderCountryTile.palette(this,country),()->{
                 if(item.data.optBoolean("guided"))openGuidedOrder(item);
                 else {orderId=data.optString("id");evidenceId="";refresh();}
             });
@@ -196,7 +196,7 @@ public class OrderWorkflowActivity extends AppCompatActivity {
             JSONObject map=maps.optJSONObject(country);
             if(map!=null&&flag!=null){
                 ImageView icon=new ImageView(this);
-                icon.setImageBitmap(countryIcon(map.optString("outline"),flag));
+                icon.setImageBitmap(OrderCountryTile.countryIcon(this,map.optString("outline"),flag));
                 icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 icon.setPadding(0,dp(3),0,dp(5));
                 tile.addView(icon,new LinearLayout.LayoutParams(-1,dp(67)));
@@ -234,43 +234,12 @@ public class OrderWorkflowActivity extends AppCompatActivity {
         parent.addView(line,new LinearLayout.LayoutParams(-1,0,lines));
     }
 
-    private android.graphics.Bitmap countryIcon(String outline,android.graphics.Bitmap flag){
-        android.graphics.Path shape=androidx.core.graphics.PathParser.createPathFromPathData(outline);
-        if(shape==null||shape.isEmpty())return null;
-        android.graphics.RectF bounds=new android.graphics.RectF();
-        shape.computeBounds(bounds,true);
-        int width=dp(114),height=dp(58);
-        // Leave room for the outline and shadow on both order screens.
-        int inset=dp(4);
-        android.graphics.RectF frame=new android.graphics.RectF(inset,inset,width-inset,height-inset);
-        android.graphics.Matrix fit=new android.graphics.Matrix();
-        fit.setRectToRect(bounds,frame,android.graphics.Matrix.ScaleToFit.CENTER);
-        shape.transform(fit);
-        shape.computeBounds(bounds,true);
-        android.graphics.Bitmap icon=android.graphics.Bitmap.createBitmap(width,height,android.graphics.Bitmap.Config.ARGB_8888);
-        android.graphics.Canvas canvas=new android.graphics.Canvas(icon);
-        android.graphics.Paint paint=new android.graphics.Paint(3);
-        paint.setColor(Color.WHITE);
-        paint.setStyle(android.graphics.Paint.Style.STROKE);
-        paint.setStrokeWidth(dp(1.6f));
-        paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
-        paint.setShadowLayer(dp(2),0,dp(1),0xaa00152a);
-        canvas.drawPath(shape,paint);
-        paint.clearShadowLayer();
-        paint.setStyle(android.graphics.Paint.Style.FILL);
-        android.graphics.BitmapShader fill=new android.graphics.BitmapShader(flag,android.graphics.Shader.TileMode.CLAMP,android.graphics.Shader.TileMode.CLAMP);
-        fit.setRectToRect(new android.graphics.RectF(0,0,flag.getWidth(),flag.getHeight()),bounds,android.graphics.Matrix.ScaleToFit.FILL);
-        fill.setLocalMatrix(fit);
-        paint.setShader(fill);
-        canvas.drawPath(shape,paint);
-        return icon;
-    }
 
     static final class HistoryRow {
         final String date, caption, id, number;
-        final HistoryArt art;
+        final OrderCountryTile.Art art;
         final Runnable open;
-        HistoryRow(String date,String caption,String id,String number,HistoryArt art,Runnable open){
+        HistoryRow(String date,String caption,String id,String number,OrderCountryTile.Art art,Runnable open){
             this.number=number;this.art=art;
             this.date=date;this.caption=caption;this.id=id;this.open=open;
         }
@@ -300,7 +269,7 @@ public class OrderWorkflowActivity extends AppCompatActivity {
                 try(InputStream input=getAssets().open("customer-portal/maps.json")){
                     maps=new JSONObject(CustomerRegister.readText(input)).getJSONObject("countries");
                 }
-                Map<String,HistoryArt> artwork=new HashMap<>();
+                Map<String,OrderCountryTile.Art> artwork=new HashMap<>();
                 List<JSONObject> archive=ArchivedOrderHistory.list(this);
                 Map<String,Integer> positions=new HashMap<>();
                 for(int index=archive.size()-1;index>=0;index--){
@@ -326,7 +295,7 @@ public class OrderWorkflowActivity extends AppCompatActivity {
                     }
                     String caption=customer+"\n"+(orders!=null&&orders.length()>0?s("wf_order")+" · ":"")+String.join(" · ",numbers);
                     String country=destination==null?"":destination.optString("country");
-                    HistoryArt art=artwork.computeIfAbsent(country,c->new HistoryArt(c,maps));
+                    OrderCountryTile.Art art=artwork.computeIfAbsent(country,c->new OrderCountryTile.Art(this,c,maps));
                     int position=positions.merge(cid+"/"+profile,1,Integer::sum);
                     java.util.regex.Matcher m=PORTAL_NUMBER.matcher(title);
                     String number=m.find()?m.group(1):String.valueOf(position);
@@ -350,7 +319,7 @@ public class OrderWorkflowActivity extends AppCompatActivity {
                     try{destination=CustomerIdentity.forOrder(destination,data);}
                     catch(IllegalArgumentException obsolete){ /* Use the registered parent. */ }
                     String country=destination==null?data.optString("country"):destination.optString("country");
-                    HistoryArt art=artwork.computeIfAbsent(country,c->new HistoryArt(c,maps));
+                    OrderCountryTile.Art art=artwork.computeIfAbsent(country,c->new OrderCountryTile.Art(this,c,maps));
                     String caption=(customer.isEmpty()?s("picklist_control"):customer)+"\n"+s("wf_order")+" · "+data.optString("reference");
                     if(!item.inHistory())caption+=" · "+s("order_in_progress");
                     rows.add(new HistoryRow(historyDate(data),caption,data.getString("id"),String.valueOf(numbers.get(data.getString("id"))),art,()->{
@@ -366,43 +335,20 @@ public class OrderWorkflowActivity extends AppCompatActivity {
         });
     }
 
-    private final class HistoryArt {
-        final int[] colours;
-        final android.graphics.Bitmap icon;
-        HistoryArt(String country,JSONObject maps){
-            colours=archiveColours(country);
-            JSONObject map=maps.optJSONObject(country);
-            android.graphics.Bitmap flag=archiveFlag(country);
-            icon=map==null||flag==null?null:countryIcon(map.optString("outline"),flag);
-        }
-    }
-
-    private final class HistoryCard extends LinearLayout {
+    private final class HistoryCard extends OrderCountryTile {
         final TextView badge=orderBadge(""),date=label("",14,true),name=label("",17,true),detail=label("",13,true);
-        final ImageView map=new ImageView(OrderWorkflowActivity.this);
-        final android.graphics.drawable.GradientDrawable surface=new android.graphics.drawable.GradientDrawable();
         HistoryCard(){
-            super(OrderWorkflowActivity.this);
-            setOrientation(HORIZONTAL);
-            setPadding(dp(8),dp(7),dp(7),dp(7));
+            super(OrderWorkflowActivity.this,0xff402416);
             setLayoutParams(new AbsListView.LayoutParams(-1,dp(88)));
-            surface.setOrientation(android.graphics.drawable.GradientDrawable.Orientation.TL_BR);
-            surface.setCornerRadius(dp(20));
-            surface.setStroke(dp(1),Color.rgb(211,226,238));
-            setBackground(surface);
-            LinearLayout left=col(),head=new LinearLayout(getContext());
-            left.setPadding(0,0,dp(6),0);
-            addView(left,new LinearLayout.LayoutParams(0,-1,40));
+            LinearLayout head=new LinearLayout(getContext());
             head.setGravity(Gravity.CENTER_VERTICAL);
-            left.addView(head,new LinearLayout.LayoutParams(-1,dp(25)));
+            LinearLayout.LayoutParams heading=new LinearLayout.LayoutParams(-1,dp(25));
+            heading.bottomMargin=dp(3);
+            left.addView(head,0,heading);
             head.addView(badge,new LinearLayout.LayoutParams(dp(23),dp(23)));
             configure(date,14,Color.rgb(13,28,48));
             head.addView(date,new LinearLayout.LayoutParams(0,-1,1));
-            map.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            map.setPadding(0,dp(3),0,0);
-            left.addView(map,new LinearLayout.LayoutParams(-1,0,1));
-            LinearLayout info=orderTileInset(this);
-            info.setLayoutParams(new LinearLayout.LayoutParams(0,-1,60));
+            LinearLayout info=details;
             configure(name,17,Color.WHITE);
             configure(detail,13,0xffffdda6);
             info.addView(name,new LinearLayout.LayoutParams(-1,0,1));
@@ -418,8 +364,7 @@ public class OrderWorkflowActivity extends AppCompatActivity {
             text.setAutoSizeTextTypeUniformWithConfiguration(9,size,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         }
         void bind(HistoryRow entry){
-            surface.setColors(entry.art.colours);
-            map.setImageBitmap(entry.art.icon);
+            setCountry(entry.art);
             badge.setText(entry.number);
             date.setText(entry.date.isEmpty()?s("order_in_progress"):java.time.LocalDate.parse(entry.date)
                     .format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")));
@@ -476,8 +421,8 @@ public class OrderWorkflowActivity extends AppCompatActivity {
             if(archiveId==null)add(GuidedChecks.title(item,words),"workflow-local-history-"+id,()->openGuidedOrder(item));
         }
         String country=delivery.optString("country",customer.optString("country"));
-        int[] colours=archiveColours(country);
-        android.graphics.Bitmap flag=archiveFlag(country);
+        int[] colours=OrderCountryTile.palette(this,country);
+        android.graphics.Bitmap flag=OrderCountryTile.flag(this,country);
         List<java.util.regex.Pattern> names=archiveCustomerNames(customer,delivery);
         int count=0;
         LinearLayout row=null;
@@ -530,20 +475,6 @@ public class OrderWorkflowActivity extends AppCompatActivity {
         archive.setAlpha(ready?1:.45f);
     }
 
-    private int[] archiveColours(String country){
-        try(InputStream input=getAssets().open("customer-portal/order-colours.json")){
-            JSONArray palette=new JSONObject(new String(OrderDossier.read(input,20000),StandardCharsets.UTF_8)).getJSONArray(country);
-            int[] colours=new int[3];
-            for(int i=0;i<colours.length;i++){
-                String hex=palette.getString(i);
-                if(hex.length()==4)hex="#"+hex.charAt(1)+hex.substring(1,3)+hex.substring(2,4)+hex.charAt(3);
-                colours[i]=Color.parseColor(hex);
-            }
-            return colours;
-        }catch(Exception missing){
-            return new int[]{ThemeSkin.active.accent,ThemeSkin.active.top,ThemeSkin.active.bottom};
-        }
-    }
 
     static List<java.util.regex.Pattern> archiveCustomerNames(JSONObject owner,JSONObject delivery){
         Set<String> names=new LinkedHashSet<>();
@@ -649,15 +580,6 @@ public class OrderWorkflowActivity extends AppCompatActivity {
         return text;
     }
 
-    private android.graphics.Bitmap archiveFlag(String country){
-        String path="customer-portal/images/art-flags-"+country.toLowerCase(Locale.ROOT);
-        for(String extension:new String[]{".webp","-native.png"}){
-            try(InputStream input=getAssets().open(path+extension)){
-                return android.graphics.BitmapFactory.decodeStream(input);
-            }catch(IOException missing){}
-        }
-        return null;
-    }
 
     private TextView orderBadge(String value){
         TextView number=label(value,11,true);
@@ -727,7 +649,7 @@ public class OrderWorkflowActivity extends AppCompatActivity {
         LinearLayout details=col();
         details.setPadding(dp(4),dp(5),dp(4),dp(5));
         android.graphics.drawable.GradientDrawable inset=new android.graphics.drawable.GradientDrawable();
-        inset.setColor(tile instanceof HistoryCard?0xff402416:Color.rgb(21,38,61));inset.setCornerRadius(dp(14));details.setBackground(inset);
+        inset.setColor(Color.rgb(21,38,61));inset.setCornerRadius(dp(14));details.setBackground(inset);
         tile.addView(details,new LinearLayout.LayoutParams(-1,0,1));
         return details;
     }
@@ -960,7 +882,7 @@ public class OrderWorkflowActivity extends AppCompatActivity {
         if(tab.equals("evidence")){evidenceList();return;}if(tab.equals("transfer")){transferPage();return;}
         if(order.rows().isEmpty()){body.addView(label(s("wf_picklist_optional"),15,false));add(s("wf_add_picklist"),"workflow-picklist",this::picklist);add(s("wf_skip_picklist"),"workflow-skip-picklist",()->newPhase(null));}else{add(s("pl_picklist"),"workflow-picklist",this::picklist);body.addView(label(s("wf_count")+" · "+counts.count()+" / "+order.rows().stream().mapToInt(r->r.quantity).sum(),23,true));}
         add(s("wf_new_phase"),"workflow-new-phase",()->newPhase(null));JSONArray phases=order.data.getJSONArray("phases");for(int i=0;i<phases.length();i++){JSONObject p=phases.getJSONObject(i);String id=p.getString("id");LinearLayout card=col();card.setPadding(dp(10),dp(8),dp(10),dp(10));card.setBackground(UiArt.card(ThemeSkin.active.top,ThemeSkin.active.bottom,ThemeSkin.active.accent,dp(18)));String title=s("wf_phase")+" "+(i+1)+" · "+s(p.getString("mode").equals("box")?"wf_in_box":"wf_before_packing");card.addView(label(title,18,true));if(p.has("accepted")){JSONObject accepted=p.getJSONObject("accepted");card.addView(label(s("wf_count")+": "+accepted.getInt("count")+" · "+accepted.optString("reviewer")+"\n"+words.time(accepted.optLong("time")),15,false));card.addView(button(s("wf_originals"),"workflow-phase-originals-"+id,()->files(p.optJSONObject("accepted").optJSONArray("files"))));}if(p.has("draft"))card.addView(label(s("wf_previous_kept"),14,false));card.addView(button(s(p.has("draft")?"wf_resume":"wf_recapture"),"workflow-phase-"+id,()->{if(p.has("draft"))openPhase(id,p.optString("mode"),p.optString("draft"));else newPhase(id);}));if(p.has("draft")||!p.has("accepted"))card.addView(button(s("wf_discard"),"workflow-discard-"+id,()->work(()->OrderDossier.load(this,orderId).discardDraft(id))));body.addView(card);gap(body);}
-        Map<String,Integer> expected=PicklistData.expected(order.rows()),observed=counts.totals();Set<String> keys=new LinkedHashSet<>(expected.keySet());keys.addAll(observed.keySet());ProductCatalog colours=new ProductCatalog();for(String key:keys){String[] parts=key.split("\\|",-1);TextView row=label(parts[0]+" · "+parts[1]+" · "+parts[2]+"\n"+observed.getOrDefault(key,0)+" / "+(expected.containsKey(key)?expected.get(key):0),15,true);row.setTextColor(colours.colour(parts[1]));row.setTag("workflow-line-"+key);body.addView(row);}if(counts.unknown()>0)body.addView(label(s("wf_unassigned")+": "+counts.unknown(),16,true));if(!order.rows().isEmpty())add(s("pl_mapping"),"workflow-mapping",this::mapping);
+        Map<String,Integer> expected=PicklistData.expected(order.rows()),observed=PicklistData.forComparison(expected,counts.totals());Set<String> keys=new LinkedHashSet<>(expected.keySet());keys.addAll(observed.keySet());ProductCatalog colours=new ProductCatalog();for(String key:keys){String[] parts=key.split("\\|",-1);TextView row=label(parts[0]+" · "+parts[1]+(parts[2].isEmpty()?"":" · "+parts[2])+"\n"+observed.getOrDefault(key,0)+" / "+(expected.containsKey(key)?expected.get(key):0),15,true);row.setTextColor(colours.colour(parts[1]));row.setTag("workflow-line-"+key);body.addView(row);}if(counts.unknown()>0)body.addView(label(s("wf_unassigned")+": "+counts.unknown(),16,true));if(!order.rows().isEmpty())add(s("pl_mapping"),"workflow-mapping",this::mapping);
         TextView finish=button(s("wf_close_count"),"workflow-finish",()->reviewer(who->work(()->OrderDossier.load(this,orderId).confirmCount(who))));finish.setEnabled(order.canConfirmCount());finish.setAlpha(finish.isEnabled()?1:.45f);body.addView(finish);gap(body);add(s(order.data.optString("customerId").isEmpty()?"wf_link_order":"wf_reference"),"workflow-link",()->identity(order));
     }
     private void newPhase(String existing){String[] choices={s("wf_in_box"),s("wf_before_packing")};new android.app.AlertDialog.Builder(this).setTitle(s(existing==null?"wf_new_phase":"wf_recapture")).setItems(choices,(d,n)->{String mode=n==0?"box":"stack";try{OrderDossier current=OrderDossier.load(this,orderId);String id=existing==null?current.newPhase(mode):existing;if(existing!=null){current.phase(id).put("mode",mode);current.save(true,true);}openPhase(id,mode,null);}catch(Exception e){error(e);}}).setNegativeButton(s("back"),null).show();}

@@ -27,7 +27,7 @@ final class PicklistJob {
         if(!j.captureMode.equals("box")&&!j.captureMode.equals("stack"))throw new IOException("Capture mode");
         if(j.isPicking()&&!j.captureMode.equals("stack"))throw new IOException("Picking mode");
         j.mappingHistory=o.optJSONArray("mappingHistory");if(j.mappingHistory==null)j.mappingHistory=new JSONArray();j.capacity=o.getInt("capacity");JSONArray allocation=o.optJSONArray("allocation");if(allocation!=null){j.allocation=new int[allocation.length()];for(int n=0;n<allocation.length();n++)j.allocation[n]=allocation.getInt(n);}j.order=o.optString("order");j.confirmed=o.optBoolean("confirmed");
-        JSONArray rs=o.getJSONArray("rows");for(int n=0;n<rs.length();n++){JSONObject r=rs.getJSONObject(n);j.rows.add(new PicklistData.Row(r.getString("article"),r.getString("lot"),r.getString("expiry"),r.getInt("quantity"),r.optBoolean("manual")));}
+        JSONArray rs=o.getJSONArray("rows");for(int n=0;n<rs.length();n++){JSONObject r=rs.getJSONObject(n);j.rows.add(new PicklistData.Row(r.getString("article"),r.getString("lot"),r.getString("expiry"),r.getInt("quantity"),r.optBoolean("manual"),r.optBoolean("undated")));}
         JSONObject maps=o.getJSONObject("gtinArticles");for(Iterator<String> it=maps.keys();it.hasNext();){String key=it.next();j.gtinArticles.put(key,maps.getString(key));}
         JSONObject boxes=o.getJSONObject("cartons");for(Iterator<String> it=boxes.keys();it.hasNext();){String key=it.next();String folder=boxes.getString(key);File f=new File(folder).getCanonicalFile();if(!new File(c.getFilesDir(),"boxes").getCanonicalFile().equals(f.getParentFile()))throw new IOException("Carton");j.cartons.put(Integer.parseInt(key),folder);}
         if(new HashSet<>(j.cartons.values()).size()!=j.cartons.size())throw new IOException("Duplicate carton session");if(!j.rows.isEmpty()){if(j.confirmed)j.plan();else new CartonPlan(j.total(),j.capacity);}else if(j.confirmed)throw new IOException("Rows");return j;
@@ -36,7 +36,7 @@ final class PicklistJob {
     int total(){int n=0;for(PicklistData.Row row:rows)n=Math.addExact(n,row.quantity);return n;}
     JSONObject json()throws JSONException{
         JSONObject o=new JSONObject().put("version",2).put("controlMode",controlMode).put("captureMode",captureMode).put("order",order).put("capacity",capacity).put("confirmed",confirmed).put("shipmentApproved",false).put("scannedDate",scannedDate);
-        if(allocation!=null){JSONArray amounts=new JSONArray();for(int n:allocation)amounts.put(n);o.put("allocation",amounts);}JSONArray rs=new JSONArray();for(PicklistData.Row r:rows)rs.put(new JSONObject().put("article",r.article).put("lot",r.lot).put("expiry",r.expiry).put("quantity",r.quantity).put("manual",r.manual));
+        if(allocation!=null){JSONArray amounts=new JSONArray();for(int n:allocation)amounts.put(n);o.put("allocation",amounts);}JSONArray rs=new JSONArray();for(PicklistData.Row r:rows)rs.put(new JSONObject().put("article",r.article).put("lot",r.lot).put("expiry",r.expiry).put("undated",r.expiry.isEmpty()).put("quantity",r.quantity).put("manual",r.manual));
         JSONObject boxes=new JSONObject();for(Map.Entry<Integer,String> e:cartons.entrySet())boxes.put(e.getKey().toString(),e.getValue());
         o.put("mappingHistory",mappingHistory).put("rows",rs).put("gtinArticles",new JSONObject(gtinArticles)).put("cartons",boxes);return o;
     }
@@ -45,7 +45,7 @@ final class PicklistJob {
     static String article(String raw){java.util.regex.Matcher m=java.util.regex.Pattern.compile("\\bPRO\\d{4}\\b",java.util.regex.Pattern.CASE_INSENSITIVE).matcher(raw);return m.find()?m.group().toUpperCase(Locale.ROOT):"";}
     String reference(String gtin,String raw){String direct=article(raw);return direct.isEmpty()?gtinArticles.getOrDefault(gtin,""):direct;}
     String key(String article,String lot,String expiry){return article+"|"+lot+"|"+PicklistData.date(expiry);}
-    List<String> candidates(String lot,String expiry){Set<String> result=new LinkedHashSet<>();for(PicklistData.Row row:rows)if(row.lot.equals(lot)&&row.expiry.equals(PicklistData.date(expiry)))result.add(row.article);return new ArrayList<>(result);}
+    List<String> candidates(String lot,String expiry){Set<String> result=new LinkedHashSet<>();for(PicklistData.Row row:rows)if(row.lot.equals(lot)&&!PicklistData.date(expiry).isEmpty()&&(row.expiry.isEmpty()||row.expiry.equals(PicklistData.date(expiry))))result.add(row.article);return new ArrayList<>(result);}
     /** Returns null for missing/uncertain identification or a changed, incomplete carton. */
     Map<String,Integer> observed(int index)throws Exception{
         if(!cartons.containsKey(index))return null;
@@ -65,6 +65,6 @@ final class PicklistJob {
         }
         return result;
     }
-    Map<String,Integer> totals()throws Exception{Map<String,Integer> result=new LinkedHashMap<>();for(int i=0;i<plan().boxes;i++){Map<String,Integer> count=observed(i);if(count!=null)for(Map.Entry<String,Integer> e:count.entrySet())result.put(e.getKey(),result.getOrDefault(e.getKey(),0)+e.getValue());}return result;}
+    Map<String,Integer> totals()throws Exception{Map<String,Integer> result=new LinkedHashMap<>();for(int i=0;i<plan().boxes;i++){Map<String,Integer> count=observed(i);if(count!=null)for(Map.Entry<String,Integer> e:count.entrySet())result.put(e.getKey(),result.getOrDefault(e.getKey(),0)+e.getValue());}return PicklistData.forComparison(PicklistData.expected(rows),result);}
     boolean complete()throws Exception{if(!confirmed)return false;for(int i=0;i<plan().boxes;i++)if(observed(i)==null)return false;return totals().equals(PicklistData.expected(rows));}
 }

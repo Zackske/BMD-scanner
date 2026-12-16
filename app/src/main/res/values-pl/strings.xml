@@ -220,6 +220,7 @@
     <string name="ui_wizard_new_scan" formatted="false">Nowy skan</string>
     <string name="ui_pl_step" formatted="false">Krok %1$d · %2$s</string>
     <string name="ui_pl_picklist" formatted="false">Lista kompletacyjna</string>
+    <string name="ui_pl_confirm_title">Potwierdź listę kompletacyjną</string>
     <string name="ui_pl_picklist_short" formatted="false">Lista kompletacyjna</string>
     <string name="ui_pl_products" formatted="false">Produkty</string>
     <string name="ui_pl_capture" formatted="false">Skanuj listę kompletacyjną</string>

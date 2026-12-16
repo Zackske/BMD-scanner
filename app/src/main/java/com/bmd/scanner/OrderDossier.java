@@ -108,7 +108,7 @@ final class OrderDossier {
             }result.confirm(phase.getString("id"),new WorkflowCounts.Phase(lines,ps.length(),unknown));
         }return result;
     }
-    List<PicklistData.Row> rows()throws Exception{List<PicklistData.Row> result=new ArrayList<>();JSONArray rows=data.getJSONArray("rows");for(int i=0;i<rows.length();i++){JSONObject r=rows.getJSONObject(i);result.add(new PicklistData.Row(r.getString("article"),r.getString("lot"),r.getString("expiry"),r.getInt("quantity"),r.optBoolean("manual")));}return result;}
+    List<PicklistData.Row> rows()throws Exception{List<PicklistData.Row> result=new ArrayList<>();JSONArray rows=data.getJSONArray("rows");for(int i=0;i<rows.length();i++){JSONObject r=rows.getJSONObject(i);result.add(new PicklistData.Row(r.getString("article"),r.getString("lot"),r.getString("expiry"),r.getInt("quantity"),r.optBoolean("manual"),r.optBoolean("undated")));}return result;}
     boolean pendingDraft()throws Exception{JSONArray ps=data.getJSONArray("phases");for(int i=0;i<ps.length();i++)if(ps.getJSONObject(i).has("draft")||!ps.getJSONObject(i).has("accepted"))return true;return false;}
     boolean canConfirmCount()throws Exception{
         WorkflowCounts counts=counts();
@@ -121,7 +121,7 @@ final class OrderDossier {
     void confirmCount(String reviewer)throws Exception{if(reviewer.trim().isEmpty()||!canConfirmCount())throw new IOException("Count incomplete");data.put("countConfirmed",true).put("operator",reviewer.trim());save(true,false);}
     void attachPicklist(PicklistJob job,String reviewer)throws Exception{
         if(reviewer.trim().isEmpty())throw new IOException("Picklist reviewer");
-        if(job.rows.isEmpty())throw new IOException("Picklist rows");JSONArray rows=new JSONArray();for(PicklistData.Row r:job.rows)rows.put(new JSONObject().put("article",r.article).put("lot",r.lot).put("expiry",r.expiry).put("quantity",r.quantity).put("manual",r.manual));
+        if(job.rows.isEmpty())throw new IOException("Picklist rows");JSONArray rows=new JSONArray();for(PicklistData.Row r:job.rows)rows.put(new JSONObject().put("article",r.article).put("lot",r.lot).put("expiry",r.expiry).put("undated",r.expiry.isEmpty()).put("quantity",r.quantity).put("manual",r.manual));
         if(!job.order.isEmpty()&&!data.getString("reference").startsWith("BMD-")&&!data.getString("reference").equalsIgnoreCase(job.order))throw new IOException("Wrong picklist order");
         String rel="Documenten/picklist/"+UUID.randomUUID();File dir=child(rel);if(!dir.mkdirs())throw new IOException();JSONArray files=new JSONArray();for(File f:Objects.requireNonNull(job.directory.listFiles()))if(f.isFile()&&(f.getName().startsWith("source-")||f.getName().startsWith("page-"))){File target=new File(dir,f.getName());copy(f,target);files.put(fileInfo(target,rel+"/"+f.getName()));}
         if(!data.optBoolean("guided")&&!data.has("packingDate")&&!job.scannedDate.isEmpty())data.put("packingDate",java.time.LocalDate.parse(job.scannedDate).toString());

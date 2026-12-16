@@ -220,6 +220,7 @@
     <string name="ui_wizard_new_scan" formatted="false">مسح جديد</string>
     <string name="ui_pl_step" formatted="false">الخطوة %1$d · %2$s</string>
     <string name="ui_pl_picklist" formatted="false">قائمة التجهيز</string>
+    <string name="ui_pl_confirm_title">تأكيد قائمة التجهيز</string>
     <string name="ui_pl_picklist_short" formatted="false">قائمة التجهيز</string>
     <string name="ui_pl_products" formatted="false">المنتجات</string>
     <string name="ui_pl_capture" formatted="false">مسح قائمة التجهيز</string>

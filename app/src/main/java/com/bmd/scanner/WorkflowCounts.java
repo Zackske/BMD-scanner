@@ -17,6 +17,6 @@ final class WorkflowCounts {
     int count(){int total=0;for(Phase p:phases.values())total=Math.addExact(total,p.count);return total;}
     int unknown(){int n=0;for(Phase p:phases.values())n=Math.addExact(n,p.unknown);return n;}
     Map<String,Integer> totals(){Map<String,Integer> totals=new LinkedHashMap<>();for(Phase p:phases.values())for(Map.Entry<String,Integer> e:p.lines.entrySet())totals.put(e.getKey(),Math.addExact(totals.getOrDefault(e.getKey(),0),e.getValue()));return totals;}
-    boolean matches(Map<String,Integer> expected){return !phases.isEmpty()&&unknown()==0&&totals().equals(expected);}
+    boolean matches(Map<String,Integer> expected){return !phases.isEmpty()&&unknown()==0&&PicklistData.forComparison(expected,totals()).equals(expected);}
     static String csv(String value){String safe=value==null?"":value,trimmed=safe.trim();if(!trimmed.isEmpty()&&"=+@-".indexOf(trimmed.charAt(0))>=0)safe="'"+safe;return "\""+safe.replace("\"","\"\"")+"\"";}
 }

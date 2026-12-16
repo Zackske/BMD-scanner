@@ -156,7 +156,7 @@ jobs:
             classes: com.bmd.scanner.CustomerPortalTest#shippingTermsAndProviderStayInSeparateColumnsAcrossThemesAndLanguages
           - suite: scanner-settings
             artifact: BMD-Scan-scanner-checks
-            classes: com.bmd.scanner.PinchCameraZoomTest,com.bmd.scanner.ScannerSettingsTest,com.bmd.scanner.StackThemeScreensTest,com.bmd.scanner.BoxCaptureFlowTest,com.bmd.scanner.PicklistFlowTest,com.bmd.scanner.GenericReaderDeviceTest
+            classes: com.bmd.scanner.PinchCameraZoomTest,com.bmd.scanner.ScannerSettingsTest,com.bmd.scanner.StackThemeScreensTest,com.bmd.scanner.BoxCaptureFlowTest,com.bmd.scanner.PicklistFlowTest,com.bmd.scanner.PicklistCustomerTest,com.bmd.scanner.PicklistPreviewTest,com.bmd.scanner.GenericReaderDeviceTest
           - suite: baseline
             artifact: BMD-Scan-baseline-checks
             classes: com.bmd.scanner.DesignValidationTest,com.bmd.scanner.CameraControlsTest,com.bmd.scanner.NativeBulkTest,com.bmd.scanner.GuidedBoxTest,com.bmd.scanner.ScanWizardTest,com.bmd.scanner.MetalRenderingTest
@@ -293,7 +293,7 @@ jobs:
         with:
           name: android-build-reports
           path: verification-reports
-      - name: Require all 122 Android and 90 unit checks without failures or skips
+      - name: Require all 130 Android and 102 unit checks without failures or skips
         run: python3 ci/verify-android-results.py test-evidence verification-reports ci-verification.json
       - name: Verify release APK identity
         env:

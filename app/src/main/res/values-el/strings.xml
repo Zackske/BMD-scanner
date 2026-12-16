@@ -220,6 +220,7 @@
     <string name="ui_wizard_new_scan" formatted="false">Νέα σάρωση</string>
     <string name="ui_pl_step" formatted="false">Βήμα %1$d · %2$s</string>
     <string name="ui_pl_picklist" formatted="false">Λίστα συλλογής</string>
+    <string name="ui_pl_confirm_title">Επιβεβαίωση λίστας συλλογής</string>
     <string name="ui_pl_picklist_short" formatted="false">Λίστα συλλογής</string>
     <string name="ui_pl_products" formatted="false">Προϊόντα</string>
     <string name="ui_pl_capture" formatted="false">Σάρωση λίστας συλλογής</string>

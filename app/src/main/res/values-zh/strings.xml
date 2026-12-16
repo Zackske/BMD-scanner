@@ -220,6 +220,7 @@
     <string name="ui_wizard_new_scan" formatted="false">新扫描</string>
     <string name="ui_pl_step" formatted="false">步骤 %1$d · %2$s</string>
     <string name="ui_pl_picklist" formatted="false">拣货单</string>
+    <string name="ui_pl_confirm_title">确认拣货单</string>
     <string name="ui_pl_picklist_short" formatted="false">拣货单</string>
     <string name="ui_pl_products" formatted="false">产品</string>
     <string name="ui_pl_capture" formatted="false">扫描拣货单</string>
