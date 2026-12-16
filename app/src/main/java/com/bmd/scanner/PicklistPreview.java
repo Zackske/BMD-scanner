@@ -67,7 +67,8 @@ final class PicklistPreview extends Dialog {
         heading.setIncludeFontPadding(false);
         heading.setGravity(Gravity.CENTER);
         heading.setMaxLines(1);
-        heading.setAutoSizeTextTypeUniformWithConfiguration(11,21,1,TypedValue.COMPLEX_UNIT_SP);
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                heading,11,21,1,TypedValue.COMPLEX_UNIT_SP);
         FrameLayout.LayoutParams head=new FrameLayout.LayoutParams(-1,dp(43),Gravity.TOP|Gravity.CENTER_HORIZONTAL);
         head.setMargins(dp(68),dp(21),dp(68),0);
         controls.addView(heading,head);
